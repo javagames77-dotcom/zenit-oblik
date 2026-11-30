@@ -200,6 +200,85 @@
     return '';
   }
 
+  // ---------- скан табло проходной своим телефоном (v1.12) ----------
+  const GQ = 'za-emp-gq';
+  const gq = () => { try { return JSON.parse(localStorage.getItem(GQ)) || []; } catch (e) { return []; } };
+  const gqSave = q => { try { localStorage.setItem(GQ, JSON.stringify(q)); } catch (e) {} };
+  async function flushGate() {
+    if (!S || !S.token || !navigator.onLine) return;
+    let q = gq(); if (!q.length) return;
+    for (const b of q.slice()) {
+      try { await API.gate(S.token, Object.assign({ offline: true }, b)); q = q.filter(x => x.scan_id !== b.scan_id); gqSave(q); }
+      catch (e) { if (e.net) return; q = q.filter(x => x.scan_id !== b.scan_id); gqSave(q); }
+    }
+  }
+  window.addEventListener('online', flushGate);
+  function gateScan(after) {
+    const ov = document.createElement('div'); ov.className = 'gs-ov';
+    ov.innerHTML = `<video playsinline muted></video><div class="gs-vf"></div>
+      <div class="gs-tx">${t('gs_hint')}</div><div class="gs-err hidden"></div>
+      <button class="btn big" type="button" data-x>${t('cancel')}</button>`;
+    document.body.appendChild(ov);
+    let stream = null, loop = null, done = false, det = null;
+    const stop = () => { clearTimeout(loop); if (stream) stream.getTracks().forEach(x => x.stop()); stream = null; };
+    const close = () => { stop(); ov.remove(); };
+    ov.querySelector('[data-x]').onclick = close;
+    const err = msg => { const e = ov.querySelector('.gs-err'); e.textContent = msg; e.classList.remove('hidden'); };
+    const result = (cls, title, sub) => {
+      stop();
+      ov.className = 'gs-ov res ' + cls;
+      ov.innerHTML = `<div class="gs-res"><div class="gs-ic">${cls === 'ok' ? '✓' : cls === 'gr' ? '…' : '!'}</div><h2>${esc(title)}</h2><p>${esc(sub || '')}</p>
+        <button class="btn big" type="button" data-x>${t('gs_done')}</button></div>`;
+      ov.querySelector('[data-x]').onclick = close;
+      try { navigator.vibrate && navigator.vibrate(cls === 'ok' ? 60 : [80, 60, 80]); } catch (e) {}
+      setTimeout(() => { if (document.body.contains(ov)) close(); }, 8000);
+      after && after();
+    };
+    const send = async code => {
+      const body = { code, event: curEv(), scanned_at: new Date(nowSrv() * 1000).toISOString(), scan_id: API.uuid() };
+      try {
+        const r = await API.gate(S.token, body);
+        const place = [pick(r.branch), pick(r.gate)].filter(Boolean).join(' · ');
+        if (r.status === 'duplicate') return result('ok', `${t('gs_dup')} ${r.at ? I18N.hm(r.at) : ''}`, place);
+        if (r.verdict === 'NO_ACCESS') return result('er', t('gs_noacc'), place);
+        if (r.verdict === 'GATE_LATE') return result('wa', `${t('ev_' + r.event)} · ${I18N.hm(r.at)}`, t('gs_late'));
+        return result('ok', `${t('ev_' + r.event)} · ${I18N.hm(r.at)}`, `${t('gs_ok')} · ${place}`);
+      } catch (e) {
+        if (e.net) { const q = gq(); q.push(body); gqSave(q); return result('gr', t('gs_queued'), ''); }
+        if (e.auth) { close(); S = null; saveS(); return renderActivate(); }
+        return result('er', e.message || t('gs_notgate'), '');
+      }
+    };
+    const onText = txt => {
+      if (done || !txt) return;
+      if (!/^TT1\.G\./.test(txt)) return err(t('gs_notgate'));
+      done = true; send(txt.trim());
+    };
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        const v = ov.querySelector('video'); v.srcObject = stream; await v.play();
+        if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+        const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+        const step = async () => {
+          if (!stream || done) return;
+          if (v.readyState >= 2) {
+            try {
+              if (det) { const r = await det.detect(v); if (r[0]) onText(r[0].rawValue); }
+              else if (window.jsQR) {
+                const w = 640, h = Math.round(640 * v.videoHeight / v.videoWidth) || 360; cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+                const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); if (r && r.data) onText(r.data);
+              }
+            } catch (e) {}
+          }
+          loop = setTimeout(step, 160);
+        };
+        step();
+      } catch (e) { err(t('gs_cam_err')); }
+    })();
+    window.__gateTest = onText; // для автотестов
+  }
+
   async function viewCode(v) {
     const e = S.employee;
     v.innerHTML = `<span class="stat off" id="st">…</span>
@@ -209,7 +288,9 @@
         <div class="qrbox" id="qr" role="img" aria-label="QR"></div>
         <div class="tm"><div class="bar"><div id="qb" style="width:100%"></div></div><div class="row"><span id="ql"></span><span class="mono" id="qn"></span></div></div></div>
       <div class="hint">${t('code_hint')}</div>
+      <button class="btn big gsb" type="button" id="gs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg> ${t('gs_btn')}</button>
       <div class="net hidden" id="net">${t('offline_note')}</div>`;
+    v.querySelector('#gs').onclick = () => gateScan(() => { choice = null; status(); });
     let ts = 0;
     // ---- выбор события: подсказка по времени и последней отметке, сотрудник может сменить ----
     const paint = () => {
@@ -266,6 +347,7 @@
       } catch (err) { if (err.auth) { S = null; saveS(); renderActivate(); } }
     };
     status(); timers.push(setInterval(status, 5000));
+    flushGate();
   }
 
   async function viewHist(v) {

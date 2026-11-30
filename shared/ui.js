@@ -45,7 +45,7 @@
       catch (e) { window.prompt('Copy:', text); }
     },
     verdictPill(v) {
-      const cls = { PWA_LIVE: 'p-ok', PWA_SCREEN: 'p-wa', STATIC: 'p-wa', REPLAY: 'p-er', INVALID: 'p-er', DUPLICATE: 'p-mu', NO_ACCESS: 'p-er', PASS_OK: 'p-bl', PASS_SCREEN: 'p-wa', PASS_DENIED: 'p-er' }[v] || 'p-mu';
+      const cls = { PWA_LIVE: 'p-ok', PWA_SCREEN: 'p-wa', STATIC: 'p-wa', REPLAY: 'p-er', INVALID: 'p-er', DUPLICATE: 'p-mu', NO_ACCESS: 'p-er', PASS_OK: 'p-bl', PASS_SCREEN: 'p-wa', PASS_DENIED: 'p-er', GATE_QR: 'p-ok', GATE_LATE: 'p-wa' }[v] || 'p-mu';
       return `<span class="pill ${cls}">${esc(I18N.t('v_' + v))}</span>`;
     },
     // дерево «филиал → проходные» с галочками; value = массив gateId

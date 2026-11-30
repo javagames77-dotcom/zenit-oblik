@@ -123,7 +123,7 @@
         <a href="../employee/index.html" target="_blank">PWA</a><a href="../scanner/index.html" target="_blank">Scanner</a></div>` : ''}
       <div class="layout">
         <nav class="side" aria-label="Меню">${ROUTES.map(([r, k]) => `<a class="si" href="#${r}" data-r="${r}"><span data-i18n="${k}"></span>${r === 'sb' ? '<span class="b p-wa" id="sbBadge"></span>' : ''}${r === 'devices' ? '<span class="b p-er" id="devBadge"></span>' : ''}</a>`).join('')}
-          <div class="ver"><span data-i18n="version"></span> 1.7</div></nav>
+          <div class="ver"><span data-i18n="version"></span> 1.8</div></nav>
         <main class="main" id="view"></main>
       </div>`;
     I18N.apply();
@@ -441,7 +441,7 @@
           <a class="card kpi e" href="#sb"><div class="l">${t('k_noaccess')}</div><div class="v">${d.noAccess}</div><div class="s">${t('noaccess_sub')}</div></a>
           <a class="card kpi e" href="#sb"><div class="l">${t('k_rejected')}</div><div class="v">${d.rejected + d.replay}</div><div class="s">${t('rejected_sub')}</div></a>`;
         document.querySelectorAll('#ff button').forEach(b => b.classList.toggle('on', b.dataset.f === state.feedFilter));
-        const feed = d.feed.filter(r => state.feedFilter === 'all' || (state.feedFilter === 'flag' ? !['PWA_LIVE', 'PASS_OK'].includes(r.verdict) : ['INVALID', 'REPLAY', 'NO_ACCESS', 'PASS_DENIED'].includes(r.verdict)));
+        const feed = d.feed.filter(r => state.feedFilter === 'all' || (state.feedFilter === 'flag' ? !['PWA_LIVE', 'PASS_OK', 'GATE_QR'].includes(r.verdict) : ['INVALID', 'REPLAY', 'NO_ACCESS', 'PASS_DENIED'].includes(r.verdict)));
         const top = feed[0] && feed[0].id;
         document.getElementById('feedB').innerHTML = feed.length ? feed.map((r, i) => rowPunch(r, state.lastFeedTop && i === 0 && top !== state.lastFeedTop)).join('') : `<tr><td colspan="6" class="empty">—</td></tr>`;
         state.lastFeedTop = top;
@@ -465,7 +465,7 @@
           <label class="f"><span>${t('date_to')}</span><input class="in" type="date" id="pt" value="${today()}"></label>
           <label class="f"><span>${t('c_branch')}</span>${branchSelect('pb', state.branchId)}</label>
           <label class="f"><span>${t('f_verdict')}</span><select class="in" id="pv"><option value="">${t('any')}</option><option value="flag">${t('f_flag')}</option>
-            ${['PWA_LIVE', 'PWA_SCREEN', 'STATIC', 'NO_ACCESS', 'REPLAY', 'INVALID', 'PASS_OK', 'PASS_SCREEN', 'PASS_DENIED'].map(x => `<option value="${x}">${t('v_' + x)}</option>`).join('')}</select></label>
+            ${['PWA_LIVE', 'GATE_QR', 'PWA_SCREEN', 'GATE_LATE', 'STATIC', 'NO_ACCESS', 'REPLAY', 'INVALID', 'PASS_OK', 'PASS_SCREEN', 'PASS_DENIED'].map(x => `<option value="${x}">${t('v_' + x)}</option>`).join('')}</select></label>
           <label class="f" style="flex:1 1 200px"><span>${t('c_emp')}</span><input class="in" id="pq" data-i18n-ph="search_emp"></label>
           <button class="btn pri" type="button" id="pcsv">${t('export_csv')}</button></div></div>
         <section class="card" style="overflow:hidden"><div class="tw"><table>${punchHead()}<tbody id="pB"></tbody></table></div><div id="pg"></div></section>`;
@@ -962,6 +962,7 @@
     UI.modal(`<h2>${e ? esc(pick(e.name)) : t('add_emp')}</h2>
       ${e ? `<div class="tabs2"><button type="button" data-tb="data" class="${startTab && startTab !== 'data' ? '' : 'on'}">${t('tab_data')}</button><button type="button" data-tb="access" class="${startTab === 'access' ? 'on' : ''}">${t('tab_access')}</button><button type="button" data-tb="disc" class="${startTab === 'disc' ? 'on' : ''}">${t('tab_disc')}</button><button type="button" data-tb="abs" class="${startTab === 'abs' ? 'on' : ''}">${t('abs_tab')}</button></div>` : `<p>${t('emp_card')}</p>`}
       <div id="tb-data" class="${startTab && startTab !== 'data' ? 'hidden' : ''}">
+      ${e && e.appPending ? `<div class="hint pendbox" style="display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--wa-bg,#FDEBDD);border-radius:12px;padding:10px 14px;margin-bottom:12px"><span>${t('pend_admin')}</span><button class="btn sm pri" type="button" id="pconf">${t('pend_admin_btn')}</button></div>` : ''}
       <div class="grid2">
         <label class="f">${t('c_tab')}<input class="in mono" id="m_tab" value="${e ? esc(e.tab) : ''}" required></label>
         <label class="f">${t('c_branch')}<select class="in" id="m_br">${state.branches.map(b => `<option value="${b.id}" ${e && e.branchId === b.id ? 'selected' : ''}>${esc(pick(b.name))}</option>`).join('')}</select></label>
@@ -987,6 +988,8 @@
           if (k === 'access' && !m.querySelector('#tb-access').innerHTML) accessPanel(m.querySelector('#tb-access'), e.id, done); };
         m.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => showTab(b.dataset.tb));
         if (startTab && startTab !== 'data') showTab(startTab);
+        const pc = m.querySelector('#pconf');
+        if (pc) pc.onclick = async () => { if (!confirm(t('pend_admin_q'))) return; try { await API.admin.confirmPending(e.id); e.appPending = false; e.appActive = true; pc.closest('.pendbox').remove(); UI.toast(t('pend_admin_ok')); } catch (err) { UI.toast(err.message); } };
         m.querySelector('#m_save').onclick = async () => {
           const g = id => m.querySelector(id).value.trim();
           if (!g('#m_tab') || !g('#m_nu')) { UI.toast(t('c_tab') + ' / ' + t('c_name')); return; }

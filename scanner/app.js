@@ -2,7 +2,7 @@
 (function () {
   const C = window.ZA_CONFIG, t = k => I18N.t(k), pick = o => I18N.pick(o), esc = UI.esc;
   const app = document.getElementById('app');
-  const DKEY = 'za-scanner', QKEY = 'za-scanner-queue', VERSION = '1.3.0', PIN = '1234';
+  const DKEY = 'za-scanner', QKEY = 'za-scanner-queue', VERSION = '1.4.0', PIN = '1234';
   UI.theme.set('light');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -44,30 +44,39 @@
     I18N.apply();
     document.getElementById('rf').onsubmit = async e => {
       e.preventDefault();
-      try { const r = await API.deviceRegister(document.getElementById('rc').value); D = { token: r.device_token, device: r.device, branch: r.branch, gate: r.gate }; sv(DKEY, D); renderMain(); }
+      try { const r = await API.deviceRegister(document.getElementById('rc').value); D = { token: r.device_token, device: r.device, branch: r.branch, gate: r.gate, device_id: r.device_id, board_secret: r.board_secret, mode: 'scan' }; sv(DKEY, D); renderMain(); }
       catch (err2) { renderReg(true); }
     };
   }
 
   // ---------- главный экран ----------
+  let boardTimers = [];
+  const isBoard = () => D && D.mode === 'board';
   async function renderMain() {
+    boardTimers.forEach(clearInterval); boardTimers = [];
     const demoEmps = API.mock ? await API.admin.demoEmployees() : [];
-    app.innerHTML = `<div class="wrap">
-      <section class="cam" id="cam"><video id="vid" playsinline muted></video>
+    app.innerHTML = `<div class="wrap${isBoard() ? ' is-board' : ''}">
+      ${isBoard() ? `<section class="cam board" id="cam">
+        <div class="bq" id="bq"></div>
+        <div class="btx"><b>${t('board_title')}</b><span>${t('board_sub')}</span><div class="bbar"><div id="bb"></div></div></div>
+        <div class="bfeed" id="bfeed"></div>
+        <input id="usb" aria-label="USB" autocomplete="off">
+      </section>` : `<section class="cam" id="cam"><video id="vid" playsinline muted></video>
         <div class="vf"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><div class="laser"></div></div>
         <div class="tx"><b>${t('scan_title')}</b><span>${t('scan_sub')}</span></div>
         <div class="camerr hidden" id="camerr"></div>
         <input id="usb" aria-label="USB" autocomplete="off">
-      </section>
+      </section>`}
       <aside class="pane">
         <span class="brand">${UI.brandHtml('../')}</span>
+        <div class="seg modes" role="group" aria-label="Режим"><button type="button" data-mode="scan" aria-pressed="${isBoard() ? 'false' : 'true'}">📷 ${t('mode_scan')}</button><button type="button" data-mode="board" aria-pressed="${isBoard() ? 'true' : 'false'}">▦ ${t('mode_board')}</button></div>
         <div style="margin-top:14px;font-size:15px;color:var(--mu)">${esc(pick(D.branch))}</div>
         <div style="font-size:22px;font-weight:800">${esc(pick(D.gate))}</div>
         <div class="clock" id="clock"></div>
         <div style="font-size:16px;color:var(--mu);margin-top:6px" id="date"></div>
-        <div style="font-size:15px;font-weight:700;margin:18px 0 10px">${t('event')}</div>
+        ${isBoard() ? '' : `<div style="font-size:15px;font-weight:700;margin:18px 0 10px">${t('event')}</div>
         <button class="auto" type="button" data-ev="AUTO">${t('ev_AUTO')}<small>${t('auto_sub')}</small></button>
-        <div class="evs">${['IN', 'OUT', 'BREAK_OUT', 'BREAK_IN', 'DUTY_OUT', 'DUTY_IN'].map(e => `<button type="button" data-ev="${e}">${t('ev_' + e)}</button>`).join('')}</div>
+        <div class="evs">${['IN', 'OUT', 'BREAK_OUT', 'BREAK_IN', 'DUTY_OUT', 'DUTY_IN'].map(e => `<button type="button" data-ev="${e}">${t('ev_' + e)}</button>`).join('')}</div>`}
         ${API.mock ? `<details class="demo"><summary><b>${t('demo_panel')}</b></summary>
           <select class="in" id="demp" aria-label="${t('employee')}">${demoEmps.sort((a, b) => (b.appActive - a.appActive)).map(e => `<option value="${esc(e.tab)}" ${e.appActive ? '' : 'data-noapp="1"'}>${esc(e.tab)} · ${esc(pick(e.name).split(' ').slice(0, 2).join(' '))}${e.appActive ? '' : ' (без PWA)'}</option>`).join('')}</select>
           <div class="row"><button class="btn sm" type="button" data-demo="live">${t('d_live')}</button><button class="btn sm" type="button" data-demo="screen">${t('d_screen')}</button>
@@ -81,6 +90,7 @@
     I18N.apply();
     setEvent('AUTO');
     app.querySelector('.pane').addEventListener('click', async e => {
+      const md = e.target.closest('[data-mode]'); if (md) { if (md.dataset.mode !== (D.mode || 'scan')) { D.mode = md.dataset.mode; sv(DKEY, D); stopCam(); renderMain(); } return; }
       const b = e.target.closest('[data-ev]'); if (b) { setEvent(b.dataset.ev); return; }
       const d = e.target.closest('[data-demo]');
       if (d) {
@@ -96,7 +106,34 @@
     usb.focus({ preventScroll: true });
     tickClock(); setInterval(tickClock, 1000);
     updStatus();
-    startCam();
+    if (isBoard()) startBoard(); else startCam();
+  }
+
+  // ---------- табло: код проходной для телефона сотрудника ----------
+  function startBoard() {
+    const box = document.getElementById('bq');
+    if (!D.board_secret || !D.device_id) { box.innerHTML = `<p class="bwait">${t('board_wait')}</p>`; ping(); return; }
+    const R = C.QR_REFRESH_SEC || 10; let ts = 0, after = null;
+    const nowS = () => Math.floor((Date.now() + (OFF || 0)) / 1000);
+    const draw = async () => { ts = nowS(); const code = await API.makeGateCode(D.board_secret, D.device_id, ts); const b = document.getElementById('bq'); if (b) b.innerHTML = UI.qrSvg(code, { ecc: 'M', margin: 1 }); };
+    const tick = () => { const left = R - (nowS() - ts); if (left <= 0) draw(); const bb = document.getElementById('bb'); if (bb) bb.style.width = (100 * Math.max(0, Math.min(R, left <= 0 ? R : left)) / R) + '%'; };
+    // кто отметился по табло — крупно на экране
+    const poll = async () => {
+      if (!isOnline()) return;
+      try {
+        const list = await API.board(D.token, after);
+        list.forEach(p => {
+          after = p.rcv; const f = document.getElementById('bfeed'); if (!f) return;
+          const ok = p.verdict === 'GATE_QR', bad = p.verdict === 'NO_ACCESS';
+          const el = document.createElement('div'); el.className = 'bitem ' + (ok ? 'ok' : bad ? 'bad' : 'wa');
+          el.innerHTML = `<b>${esc(pick(p.name).split(' ').slice(0, 2).join(' '))}</b><span>${t('ev_' + p.event)} · ${I18N.hm(p.at)}${bad ? ' · ' + t('v_NO_ACCESS') : ''}</span>`;
+          f.prepend(el); setTimeout(() => el.remove(), 6000);
+          beep({ verdict: ok ? 'PWA_LIVE' : bad ? 'INVALID' : 'PWA_SCREEN' });
+        });
+      } catch (e) { if (e.auth) { D = null; sv(DKEY, null); renderReg(); } }
+    };
+    draw(); tick();
+    boardTimers.push(setInterval(tick, 1000), setInterval(poll, 3000));
   }
 
   function setEvent(ev) {
@@ -281,7 +318,11 @@
   async function ping() {
     if (!D || !isOnline()) return;
     syncTime();
-    try { await API.devicePing(D.token, { queue: queue.length, battery, version: VERSION }); } catch (e) { if (e.auth) { D = null; sv(DKEY, null); renderReg(); } }
+    try {
+      const r = await API.devicePing(D.token, { queue: queue.length, battery, version: VERSION });
+      // секрет табло приходит с сервера (у старых сканеров — с первым пингом)
+      if (r && r.board_secret && r.board_secret !== D.board_secret) { D.board_secret = r.board_secret; D.device_id = r.device_id; sv(DKEY, D); if (isBoard()) renderMain(); }
+    } catch (e) { if (e.auth) { D = null; sv(DKEY, null); renderReg(); } }
   }
   if (navigator.getBattery) navigator.getBattery().then(b => { const u = () => { battery = Math.round(b.level * 100); updStatus(); }; u(); b.addEventListener('levelchange', u); }).catch(() => {});
   if ('wakeLock' in navigator) { const wl = () => navigator.wakeLock.request('screen').catch(() => {}); wl(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wl(); }); }

@@ -110,6 +110,20 @@ h2.t{margin:0;font-size:24px;font-weight:800}
 @media (prefers-reduced-motion:reduce){.iosdemo .fr,.steps.anim li,.pulse::after,.hl::after,.iosdemo .tap{animation:none}.iosdemo .f1{opacity:1}}
 .pend{background:#1B1B1B;color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
 .pend b{color:var(--or)}
+/* скан табло (v1.12) */
+.gsb{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+.gs-ov{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.gs-ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gs-vf{position:absolute;left:50%;top:42%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.gs-tx{position:relative;color:#fff;font-size:18px;font-weight:700;text-align:center}
+.gs-err{position:relative;background:#B3261E;color:#fff;border-radius:12px;padding:10px 14px;text-align:center}
+.gs-ov .btn{position:relative;width:100%;max-width:420px}
+.gs-ov.res{justify-content:center}
+.gs-ov.ok{background:#1E7B34}.gs-ov.wa{background:#C2560F}.gs-ov.er{background:#B3261E}.gs-ov.gr{background:#3A3D44}
+.gs-res{color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px}
+.gs-ic{width:96px;height:96px;border-radius:50%;background:#fff;color:#111;font-size:54px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.gs-ov.ok .gs-ic{color:#1E7B34}.gs-ov.er .gs-ic{color:#B3261E}.gs-ov.wa .gs-ic{color:#C2560F}
+.gs-res h2{margin:0;font-size:28px}.gs-res p{margin:0;font-size:17px;opacity:.95}
 </style>
 </head>
 <body>
@@ -117,6 +131,7 @@ h2.t{margin:0;font-size:24px;font-weight:800}
 <script src="../shared/config.js"></script>
 <script src="../shared/i18n.js"></script>
 <script src="../shared/vendor/qrcode.js"></script>
+<script src="../shared/vendor/jsQR.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../shared/api.js"></script>
 <script src="app.js"></script>

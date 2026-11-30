@@ -45,6 +45,12 @@
              : `TT1.D.${tab}.${ts}.${await hmac16(secret, `D.${tab}.${ts}`)}`;
   }
 
+  // Код табло проходной (показывает сканер, сканирует телефон сотрудника): TT1.G.<сканер>.<время>.<подпись>
+  async function makeGateCode(secret, dev, ts) {
+    ts = ts || nowS();
+    return `TT1.G.${dev}.${ts}.${await hmac16(secret, `G.${dev}.${ts}`)}`;
+  }
+
   // ---------- демо-данные ----------
   function seed() {
     const B = [
@@ -549,6 +555,8 @@
     deviceRegister: code => call('/scanner', { action: 'register', code }).then(data),
     devicePing: (t, info) => call('/scanner', Object.assign({ action: 'ping' }, info), t).then(data),
     scan: (body, t) => call('/scanner', Object.assign({ action: 'scan' }, body), t).then(data),
+    board: (t, after) => call('/scanner', { action: 'board', after: after || null }, t).then(data),
+    gate: (t, body) => call('/app', Object.assign({ action: 'gate' }, body), t).then(data),
     passInfo: code => call('/pass?code=' + encodeURIComponent(code || ''), null, null, 'GET').then(data),
     admin: {
       login: (login, password) => call('/admin/login', { login, password }),
@@ -574,6 +582,7 @@
       saveDevice: (id, name, gateId) => A('device_save', { id, name, gateId }),
       deleteDevice: id => A('device_delete', { id }),
       employeeGet: id => A('employee_get', { id }),
+      confirmPending: id => A('confirm_pending', { id }),
       absences: f => A('absences', f || {}),
       saveAbsence: o => A('absence_save', o),
       deleteAbsence: id => A('absence_delete', { id }),
@@ -615,5 +624,5 @@
     if (b) { if (REAL.admin[b]) API.admin[b] = REAL.admin[b]; } else if (REAL[a]) API[a] = REAL[a];
   });
   const live = name => !C.MOCK || (C.LIVE || []).includes(name);
-  window.API = Object.assign(API, { mock: !!C.MOCK, live, makeLiveCode, makePassCode, uuid, hmac16, IN_SET });
+  window.API = Object.assign(API, { mock: !!C.MOCK, live, makeLiveCode, makePassCode, makeGateCode, uuid, hmac16, IN_SET });
 })();
