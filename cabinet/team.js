@@ -172,7 +172,7 @@
             <h1 style="margin:0">${esc(p.name_uk)}</h1>
             <p class="lead" style="margin:4px 0 0">${esc(p.tab)} · ${esc(p.pos_uk || '')} · ${esc(p.branch_uk || '')}</p>
             <p style="margin:8px 0 0;color:var(--mu);font-size:14px">${t('manager')}: <b style="color:var(--ink)">${esc(p.manager || '—')}</b>${p.phone_tel ? ` · <a href="tel:${esc(p.phone_tel)}" style="color:var(--ink)">${esc(p.phone_tel)}</a>` : ''} · ${t('app')}: ${n.phone ? t('linked') : `<span style="color:var(--er)">${t('not_linked')}</span>`}</p></div>
-          <div class="pc-b">${d.can_task ? `<a class="btn pri" href="#new-${p.id}">${ic('plus')} ${t('give_task')}</a>` : ''}${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
+          <div class="pc-b">${d.can_task ? `<a class="btn pri" href="#new-${p.id}">${ic('plus')} ${t('give_task')}</a>` : ''}<a class="btn" href="#chat-e-${p.id}">${ic('msg')} ${lang() === 'ru' ? 'Написать' : 'Написати'}</a>${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
         <div class="card pc-g">
           <div class="pc-t"><p>${t('today')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stPill(n)}${n.late ? `<span class="pill p-er">${t('late')} ${n.late} ${t('min')}</span>` : ''}</div>
             <p style="font-size:13px">${(p.today || []).length ? p.today.map(x => `${esc(x.at)} ${t('e_' + x.event).toLowerCase()}`).join(' · ') : t('no_punch')}</p></div>

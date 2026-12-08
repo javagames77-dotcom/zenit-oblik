@@ -1,8 +1,8 @@
 // Service worker PWA сотрудника: экран с кодом открывается без интернета
-const CACHE = 'za-emp-v20';
-const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './manifest.webmanifest',
+const CACHE = 'za-emp-v21';
+const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './crm-chats.js', './manifest.webmanifest',
   '../shared/config.js', '../shared/i18n.js', '../shared/ui.js', '../shared/ui.css', '../shared/api.js',
-  '../shared/zacrm-media.js', '../shared/vendor/qrcode.js', '../shared/vendor/jsQR.js', '../shared/logo.svg', '../shared/icon-192.png'];
+  '../shared/zacrm-media.js', '../shared/zachat.js', '../shared/vendor/qrcode.js', '../shared/vendor/jsQR.js', '../shared/logo.svg', '../shared/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith('zacrm-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -27,6 +27,8 @@ self.addEventListener('push', e => {
     const opt = { icon: '../shared/icon-192.png', badge: '../shared/icon-192.png', lang: 'uk' };
     if (!items.length) return self.registration.showNotification('Зеніт-Авто', Object.assign({ body: (a && a.lang === 'ru') ? 'Новое уведомление' : 'Нове сповіщення', tag: 'zacrm', data: { url: './#tasks' } }, opt));
     const n = items[0];
+    if (n.chat_id) return self.registration.showNotification('Зеніт-Авто', Object.assign({ body: n.text, tag: 'zachat-' + n.chat_id, renotify: true,
+      data: { url: './#chat-' + n.chat_id } }, opt));
     return self.registration.showNotification('Зеніт-Авто', Object.assign({ body: n.text + (unread > 1 ? ' (+' + (unread - 1) + ')' : ''), tag: 'zacrm', renotify: true,
       data: { url: n.task_id ? './#tasks-' + n.task_id : './#tasks' } }, opt));
   })());

@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.13';
+  const VER = '1.14';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -20,7 +20,7 @@
       by_qr: 'Увійти через застосунок', wait: 'Чекаємо на скан', scanned: 'підтвердіть на телефоні', ok: 'Підтверджено — відкриваємо кабінет',
       denied: 'Вхід відхилено на телефоні', expired: 'Код застарів — оновлюємо', renew: 'Код оновиться через', net: 'Немає зв’язку з сервером. Пробуємо ще…',
       login: 'Логін', login_ph: 'табельний або логін гостя', password: 'Пароль', enter: 'Увійти',
-      g_tasks: 'Завдання', g_people: 'Люди', g_rep: 'Звіти', summary: 'Зведення', g_admin: 'Адміністрування', g_mod: 'Модулі',
+      chats: 'Чати', g_tasks: 'Завдання', g_people: 'Люди', g_rep: 'Звіти', summary: 'Зведення', g_admin: 'Адміністрування', g_mod: 'Модулі',
       home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
       queues: 'Черги розробників', rules: 'Нагадування', users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
       m_users: 'Користувачі (облік)', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
@@ -50,7 +50,7 @@
       by_qr: 'Войти через приложение', wait: 'Ждём скан', scanned: 'подтвердите на телефоне', ok: 'Подтверждено — открываем кабинет',
       denied: 'Вход отклонён на телефоне', expired: 'Код устарел — обновляем', renew: 'Код обновится через', net: 'Нет связи с сервером. Пробуем ещё…',
       login: 'Логин', login_ph: 'табельный или логин гостя', password: 'Пароль', enter: 'Войти',
-      g_tasks: 'Задачи', g_people: 'Люди', g_rep: 'Отчёты', summary: 'Сводка', g_admin: 'Администрирование', g_mod: 'Модули',
+      chats: 'Чаты', g_tasks: 'Задачи', g_people: 'Люди', g_rep: 'Отчёты', summary: 'Сводка', g_admin: 'Администрирование', g_mod: 'Модули',
       home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
       queues: 'Очереди разработчиков', rules: 'Напоминания', users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
       m_users: 'Пользователи (облік)', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
@@ -207,11 +207,11 @@
   ];
   function side() {
     const r = S.route;
-    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) || (id === 'team' && (r.startsWith('person-') || r.startsWith('team-'))) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
+    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) || (id === 'team' && (r.startsWith('person-') || r.startsWith('team-'))) || (id === 'chats' && r.startsWith('chat-')) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
-      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
+      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${window.ZAChats && !has('guest') ? it('chats', 'msg', 'chats', true, 'chats') : ''}${it('new', 'plus', 'new_t', true)}
       ${has('head') || has('lead') || has('admin') || has('hr') || has('pm') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
       ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_rep')}</div>${it('summary', 'chart', 'summary', true)}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs', true)}${it('rules', 'bell', 'rules', true)}` : ''}
@@ -225,13 +225,14 @@
 
   async function renderShell() {
     stopLogin();
+    if (window.ZAChats) ZAChats.leave();
     if (!S.token) return renderLogin();
     if (!S.user) {
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
     if (S.route === 'queues') S.route = 'team-queues'; if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
-    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(queues|ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'queues', 'new', 'team', 'abs', 'ts', 'summary'].concat(has('admin') ? ['users', 'dirs', 'rules'] : []).includes(S.route)) S.route = 'home';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^chat-(e-)?\d+$/.test(S.route) && !/^team-(queues|ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'chats', 'queues', 'new', 'team', 'abs', 'ts', 'summary'].concat(has('admin') ? ['users', 'dirs', 'rules'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -244,6 +245,7 @@
     const TK = window.ZATasks ? ZATasks.api({ web, esc, ic, lang: () => lang, has, refreshCounts, me: () => S.user && S.user.id }) : null;
     document.getElementById('bell').onclick = e => { if (TK) TK.bell(e.currentTarget); };
     refreshCounts();
+    if (window.ZAChats && (S.route === 'chats' || S.route.startsWith('chat-'))) return ZAChats.mount(m, chatCtx(), S.route);
     if (S.route === 'users' && window.ZAUsers) return ZAUsers.mount(m, { web, esc, ic, lang: () => lang, tr: t });
     if (TK && S.route === 'my') return TK.my(m);
     if (TK && S.route === 'board') return TK.board(m);
@@ -263,8 +265,19 @@
     if (TM && S.route.startsWith('person-')) return TM.person(m, +S.route.slice(7));
     renderHome(m);
   }
+  // чати: лічильник у меню, Ctrl+K — «кому написати» з будь-якої сторінки
+  function setUnread(n) { const el = document.querySelector('[data-cnt=chats]'); if (el) el.textContent = n ? (n > 99 ? '99+' : n) : ''; }
+  const chatCtx = () => ({ web, lang: () => lang, me: () => S.user && S.user.id, has, setUnread });
+  async function chatCount() { if (!S.token || !S.user || !window.ZAChats || !S.user.id || has('guest')) return; try { setUnread((await web('chat_poll', {})).unread); } catch (e) {} }
+  setInterval(() => { if (document.visibilityState === 'visible' && !(S.route === 'chats' || S.route.startsWith('chat-'))) chatCount(); }, 30000);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK') && S.token && S.user && S.user.id && !has('guest') && window.ZAChats) {
+      if (document.querySelector('.zch-ov')) return; e.preventDefault(); ZAChats.find(chatCtx());
+    }
+  });
   let CNT = {};
   async function refreshCounts() {
+    chatCount();
     try { CNT = await web('task_counts'); } catch (e) { return; }
     const bc = document.getElementById('bc'); if (bc) { bc.textContent = CNT.notif > 99 ? '99+' : CNT.notif; bc.style.display = CNT.notif ? '' : 'none'; }
     const my = document.querySelector('[data-cnt=my]'); if (my) my.textContent = (CNT.mine + CNT.check) || '';

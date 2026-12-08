@@ -1,4 +1,4 @@
-// Зеніт-Авто · CRM · фото й відео до завдань (Cloudinary) · v1.0
+// Зеніт-Авто · CRM · фото й відео до завдань (Cloudinary) · v1.1
 // Файл іде з телефона/комп’ютера прямо в Cloudinary (unsigned preset, папка CRM), потім реєструється на сервері.
 // Фото стискаються тут: довга сторона до 1600 px, JPEG. Відео — перевірка розміру й тривалості.
 (function () {
@@ -114,5 +114,5 @@
     const d = ov.querySelector('[data-d]'); if (d) d.onclick = async () => { if (!confirm(t('del_q'))) return; close(); await onDelete(m); };
   }
 
-  window.ZAMedia = { picker, grid, view, cfg, t };
+  window.ZAMedia = { picker, grid, view, cfg, t, upload, shrink, videoLen };
 })();

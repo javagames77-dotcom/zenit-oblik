@@ -6,7 +6,7 @@
   UI.theme.init();
   let S = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } })();
   const saveS = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
-  let tab = /^#tasks/.test(location.hash) ? 'tasks' : 'code', timers = [], wakeLock = null;
+  let tab = /^#tasks/.test(location.hash) ? 'tasks' : /^#chat/.test(location.hash) ? 'chats' : 'code', timers = [], wakeLock = null;
   let headChecked = false; const headFlag = () => { try { return localStorage.getItem('zacrm-head') === '1'; } catch (e) { return false; } };
   const clear = () => { timers.forEach(x => clearInterval(x)); timers = []; if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } };
   const nowSrv = () => Math.floor((Date.now() + (S && S.offset || 0)) / 1000);
@@ -167,12 +167,12 @@
     // меню як у макеті: іконки, короткі назви, лічильники; налаштування — шестерня вгорі
     const TI = { code: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
       team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
-      tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>', hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+      tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>', chats: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
     const icn = k => `<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>`;
     const ru = I18N.lang === 'ru';
-    const TL = { code: t('my_code'), team: window.ZACRM && ZACRM.teamLabel ? ZACRM.teamLabel() : '', tasks: window.ZACRM && ZACRM.tasksLabel ? ZACRM.tasksLabel() : '', hist: ru ? 'Отметки' : 'Відмітки' };
+    const TL = { code: t('my_code'), team: window.ZACRM && ZACRM.teamLabel ? ZACRM.teamLabel() : '', tasks: window.ZACRM && ZACRM.tasksLabel ? ZACRM.tasksLabel() : '', chats: window.ZACRM && ZACRM.chatsLabel ? ZACRM.chatsLabel() : '', hist: ru ? 'Отметки' : 'Відмітки' };
     const crm = window.ZACRM && !S.pending;
-    const tabs = ['code'].concat(crm && ZACRM.teamView && headFlag() ? ['team'] : []).concat(crm && ZACRM.tasksView ? ['tasks'] : []).concat(['hist']);
+    const tabs = ['code'].concat(crm && ZACRM.teamView && headFlag() ? ['team'] : []).concat(crm && ZACRM.tasksView ? ['tasks'] : []).concat(crm && ZACRM.chatsView ? ['chats'] : []).concat(['hist']);
     app.innerHTML = `<header class="abar"><span class="brand">${UI.brandHtml('../')}</span>
         <button type="button" class="gear ${tab === 'prof' ? 'on' : ''}" id="gear" aria-label="${ru ? 'Настройки' : 'Налаштування'}"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
       <main class="scr" id="scr"></main>
@@ -181,9 +181,11 @@
     if (app.querySelector('.tabbar')) app.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderMain(); } };
     if (tab === 'tasks' && !(window.ZACRM && ZACRM.tasksView && !S.pending)) tab = 'code';
     if (tab === 'team' && !(window.ZACRM && ZACRM.teamView && !S.pending && headFlag())) tab = 'code';
-    ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S), team: v => ZACRM.teamView(v, S) })[tab](document.getElementById('scr'));
+    if (tab === 'chats' && !(window.ZACRM && ZACRM.chatsView && !S.pending)) tab = 'code';
+    ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S), chats: v => ZACRM.chatsView(v, S), team: v => ZACRM.teamView(v, S) })[tab](document.getElementById('scr'));
     if (window.ZACRM && ZACRM.teamMe && !S.pending && !headChecked) { headChecked = true; ZACRM.teamMe(S).then(u => { if (!u) return; const h = ZACRM.isHead(u) ? '1' : '0'; if (h !== (headFlag() ? '1' : '0')) { try { localStorage.setItem('zacrm-head', h); } catch (e) {} renderMain(); } }); }
     if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
+    if (window.ZACRM && ZACRM.chatsBadge && tab !== 'chats' && !S.pending) ZACRM.chatsBadge(S);
     if (window.ZACRM && ZACRM.teamBadge && tab !== 'team' && headFlag()) ZACRM.teamBadge(S);
   }
 
