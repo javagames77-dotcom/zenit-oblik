@@ -1,0 +1,289 @@
+// Зеніт-Авто · веб-кабінет · v1.0 (крок 3: вхід і каркас)
+// Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
+(function () {
+  'use strict';
+  const VER = '1.0';
+  const CFG = window.ZA_CONFIG || {};
+  const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
+  const esc = UI.esc;
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ---------- тексти UA / RU ----------
+  const T = {
+    uk: {
+      cab: 'Кабінет', login_h: 'Вхід у кабінет', st1: 'Відкрийте застосунок Зеніт-Авто.облік на телефоні',
+      st2: 'Шестерня → <b>Увійти на комп’ютері</b>', st3: 'Наведіть камеру на код праворуч', st4: 'Підтвердіть вхід на телефоні',
+      no_app: 'Немає застосунку?', by_pw: 'Увійти за паролем', pw_for: 'для гостей і запасного входу адміністратора.',
+      by_qr: 'Увійти через застосунок', wait: 'Чекаємо на скан', scanned: 'підтвердіть на телефоні', ok: 'Підтверджено — відкриваємо кабінет',
+      denied: 'Вхід відхилено на телефоні', expired: 'Код застарів — оновлюємо', renew: 'Код оновиться через', net: 'Немає зв’язку з сервером. Пробуємо ще…',
+      login: 'Логін', login_ph: 'табельний або логін гостя', password: 'Пароль', enter: 'Увійти',
+      g_tasks: 'Завдання', g_people: 'Люди', g_admin: 'Адміністрування', g_mod: 'Модулі',
+      home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
+      users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
+      m_users: 'Користувачі (облік)', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
+      hello: 'Вітаємо', home_lead: 'Кабінет Зеніт-Авто: завдання, команда, відсутності й табель. Розділи з’являються поступово.',
+      your_roles: 'Ваші ролі', next: 'Що з’явиться далі',
+      t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
+      t_team: 'Моя команда', t_team_p: 'Хто на роботі, запізнення, відсутності — з «обліку».',
+      t_abs: 'Відсутності й табель', t_abs_p: 'Відпустки, лікарняні, заявки від працівників, табель за місяць.',
+      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.',
+      profile: 'Профіль і налаштування', data: 'Мої дані', tab: 'Табельний', pos: 'Посада', branch: 'Філія', roles: 'Ролі',
+      from_hr: 'Дані з кадрів. Змінити може лише адміністратор.', sessions: 'Мої входи', sess_lead: 'Комп’ютери, де ви зараз увійшли.',
+      this_pc: 'цей комп’ютер', logout_one: 'Вийти', logout_all: 'Вийти скрізь', no_sess: 'Немає інших входів.',
+      cab_t: 'Веб-кабінет', adm_t: 'Адмінка «облік»', in_at: 'увійшли', active: 'активність', by_password: 'за паролем',
+      lang: 'Мова', theme: 'Тема', light: 'Світла', dark: 'Темна', logout: 'Вийти з кабінету', closed: 'Закрито входів: ',
+      confirm_all: 'Вийти на всіх комп’ютерах, включно з цим?', yes: 'Так, вийти скрізь', cancel: 'Скасувати',
+      r_emp: 'Співробітник', r_head: 'Керівник', r_driver: 'Водій', r_exec: 'Виконавець заявок', r_pm: 'ПМ', r_dev: 'Розробник',
+      r_sb: 'СБ', r_lead: 'Керівництво', r_admin: 'Адмін', r_guest: 'Гість', r_hr: 'Кадри', err: 'Помилка'
+    },
+    ru: {
+      cab: 'Кабинет', login_h: 'Вход в кабинет', st1: 'Откройте приложение Зеніт-Авто.облік на телефоне',
+      st2: 'Шестерёнка → <b>Увійти на комп’ютері</b>', st3: 'Наведите камеру на код справа', st4: 'Подтвердите вход на телефоне',
+      no_app: 'Нет приложения?', by_pw: 'Войти по паролю', pw_for: 'для гостей и запасного входа администратора.',
+      by_qr: 'Войти через приложение', wait: 'Ждём скан', scanned: 'подтвердите на телефоне', ok: 'Подтверждено — открываем кабинет',
+      denied: 'Вход отклонён на телефоне', expired: 'Код устарел — обновляем', renew: 'Код обновится через', net: 'Нет связи с сервером. Пробуем ещё…',
+      login: 'Логин', login_ph: 'табельный или логин гостя', password: 'Пароль', enter: 'Войти',
+      g_tasks: 'Задачи', g_people: 'Люди', g_admin: 'Администрирование', g_mod: 'Модули',
+      home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
+      users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
+      m_users: 'Пользователи (облік)', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
+      hello: 'Здравствуйте', home_lead: 'Кабинет Зеніт-Авто: задачи, команда, отсутствия и табель. Разделы появляются постепенно.',
+      your_roles: 'Ваши роли', next: 'Что появится дальше',
+      t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
+      t_team: 'Моя команда', t_team_p: 'Кто на работе, опоздания, отсутствия — из «обліку».',
+      t_abs: 'Отсутствия и табель', t_abs_p: 'Отпуска, больничные, заявки сотрудников, табель за месяц.',
+      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.',
+      profile: 'Профиль и настройки', data: 'Мои данные', tab: 'Табельный', pos: 'Должность', branch: 'Филиал', roles: 'Роли',
+      from_hr: 'Данные из кадров. Изменить может только администратор.', sessions: 'Мои входы', sess_lead: 'Компьютеры, где вы сейчас вошли.',
+      this_pc: 'этот компьютер', logout_one: 'Выйти', logout_all: 'Выйти везде', no_sess: 'Нет других входов.',
+      cab_t: 'Веб-кабинет', adm_t: 'Админка «облік»', in_at: 'вошли', active: 'активность', by_password: 'по паролю',
+      lang: 'Язык', theme: 'Тема', light: 'Светлая', dark: 'Тёмная', logout: 'Выйти из кабинета', closed: 'Закрыто входов: ',
+      confirm_all: 'Выйти на всех компьютерах, включая этот?', yes: 'Да, выйти везде', cancel: 'Отмена',
+      r_emp: 'Сотрудник', r_head: 'Руководитель', r_driver: 'Водитель', r_exec: 'Исполнитель заявок', r_pm: 'ПМ', r_dev: 'Разработчик',
+      r_sb: 'СБ', r_lead: 'Руководство', r_admin: 'Админ', r_guest: 'Гость', r_hr: 'Кадры', err: 'Ошибка'
+    }
+  };
+  let lang = LS.get('zacrm-lang') || CFG.DEFAULT_LANG || 'uk';
+  const t = k => (T[lang] && T[lang][k]) || T.uk[k] || k;
+  const nm = u => (lang === 'ru' ? u.name_ru : u.name_uk) || u.name_uk || '';
+  const fdt = s => { if (!s) return ''; const d = new Date(s); return d.toLocaleString(lang === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+
+  // ---------- іконки (лінійні SVG) ----------
+  const P = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.5"/>',
+    cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', tag: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', check: '<path d="M5 12l5 5L20 7"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>'
+  };
+  const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+
+  // ---------- сервер ----------
+  async function call(ep, body, token) {
+    const h = { 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    const r = await fetch(API + '/' + ep, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+    let j = null; try { j = await r.json(); } catch (e) { j = null; }
+    if (!j) throw Object.assign(new Error(t('net')), { status: r.status, net: true });
+    if (!j.success) throw Object.assign(new Error(j.error || t('err')), { status: r.status });
+    return j.data || {};
+  }
+  const web = async (action, body) => {
+    try { return await call('web', Object.assign({ action }, body || {}), S.token); }
+    catch (e) { if (e.status === 401) { logoutLocal(); } throw e; }
+  };
+
+  // ---------- стан ----------
+  const S = { token: LS.get('zacrm-token'), user: null, route: '' };
+  function browserKey() {
+    let k = LS.get('zacrm-bk');
+    if (!k || k.length < 32) {
+      const a = new Uint8Array(24); crypto.getRandomValues(a);
+      k = Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); LS.set('zacrm-bk', k);
+    }
+    return k;
+  }
+  function logoutLocal() { S.token = null; S.user = null; LS.set('zacrm-token', null); stopLogin(); renderLogin(); }
+  const app = () => document.getElementById('app');
+  const brand = (h) => `<a class="brand" href="#home"><img src="../shared/logo.svg" alt="Зеніт-Авто" style="height:${h || 36}px"><span class="wm">Зеніт-Авто<span>.облік</span></span></a>`;
+
+  // ---------- вхід ----------
+  const L = { code: null, exp: 0, poll: null, tick: null, mode: 'qr', busy: false };
+  function stopLogin() { clearInterval(L.poll); clearInterval(L.tick); L.poll = L.tick = null; }
+  function renderLogin(err) {
+    stopLogin();
+    document.title = 'Зеніт-Авто — ' + t('login_h');
+    app().innerHTML = `<div class="lg"><div class="lg-box">
+      <div class="lg-l">${brand(34)}<h1>${t('login_h')}</h1>
+        ${L.mode === 'qr' ? `<ol><li>${t('st1')}</li><li>${t('st2')}</li><li>${t('st3')}</li><li>${t('st4')}</li></ol>
+          <div class="lg-alt">${t('no_app')} <button data-act="pw">${t('by_pw')}</button> — ${t('pw_for')}</div>`
+        : `<form class="pw" id="pwf" autocomplete="on">
+            <label class="f">${t('login')}<input class="in" name="login" placeholder="${t('login_ph')}" autocomplete="username" required></label>
+            <label class="f">${t('password')}<input class="in" name="password" type="password" autocomplete="current-password" required></label>
+            ${err ? `<div class="err">${esc(err)}</div>` : ''}
+            <button class="btn pri" type="submit">${t('enter')}</button></form>
+          <div class="lg-alt"><button data-act="qr">${t('by_qr')}</button></div>`}
+        <div class="seg" style="align-self:flex-start">${['uk', 'ru'].map(l => `<button data-lang="${l}" aria-pressed="${l === lang}">${l === 'uk' ? 'УКР' : 'РУС'}</button>`).join('')}</div>
+      </div>
+      ${L.mode === 'qr' ? `<div class="lg-r"><div class="qrimg" id="qr"></div><div id="st" class="st st-w">${ic('clock')}${t('wait')}</div><div class="tmr" id="tmr"></div></div>` : ''}
+    </div></div>`;
+    const root = app();
+    root.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('zacrm-lang', lang); renderLogin(); });
+    const pw = root.querySelector('[data-act=pw]'); if (pw) pw.onclick = () => { L.mode = 'pw'; renderLogin(); };
+    const qr = root.querySelector('[data-act=qr]'); if (qr) qr.onclick = () => { L.mode = 'qr'; renderLogin(); };
+    const f = root.querySelector('#pwf');
+    if (f) f.onsubmit = async e => {
+      e.preventDefault(); if (L.busy) return; L.busy = true;
+      try { const d = await call('auth', { action: 'login', login: f.login.value.trim(), password: f.password.value }); signedIn(d); }
+      catch (x) { renderLogin(x.message); } finally { L.busy = false; }
+    };
+    if (L.mode === 'qr') newCode();
+  }
+  function setState(cls, icon, text) { const el = document.getElementById('st'); if (el) { el.className = 'st ' + cls; el.innerHTML = ic(icon) + esc(text); } }
+  async function newCode() {
+    stopLogin();
+    try {
+      const d = await call('auth', { action: 'qr_new', target: 'cabinet', browser_key: browserKey() });
+      L.code = d.code; L.exp = Date.now() + (d.expires_in || 120) * 1000;
+      const box = document.getElementById('qr'); if (!box) return;
+      box.innerHTML = UI.qrSvg(d.qr, { margin: 1 }); box.dataset.code = d.code;
+      setState('st-w', 'clock', t('wait'));
+      L.tick = setInterval(tick, 1000); tick();
+      L.poll = setInterval(poll, 2000);
+    } catch (e) {
+      setState('st-er', 'x', e.net ? t('net') : e.message);
+      L.tick = setTimeout(newCode, 5000);
+    }
+  }
+  function tick() {
+    const s = Math.max(0, Math.round((L.exp - Date.now()) / 1000)); const el = document.getElementById('tmr');
+    if (el) el.textContent = `${t('renew')} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s <= 0) newCode();
+  }
+  async function poll() {
+    if (!L.code || L.busy) return; L.busy = true;
+    try {
+      const d = await call('auth', { action: 'qr_wait', code: L.code, browser_key: browserKey() });
+      if (d.state === 'scanned') setState('st-s', 'phone', `${d.name_uk || ''} — ${t('scanned')}`);
+      else if (d.state === 'expired') { setState('st-w', 'clock', t('expired')); newCode(); }
+      else if (d.state === 'denied') { stopLogin(); setState('st-er', 'x', t('denied')); setTimeout(newCode, 4000); }
+      else if (d.state === 'ok') { stopLogin(); setState('st-ok', 'check', t('ok')); setTimeout(() => signedIn(d), 600); }
+    } catch (e) {
+      if (e.status === 410 || e.status === 404) newCode(); else setState('st-er', 'x', e.net ? t('net') : e.message);
+    } finally { L.busy = false; }
+  }
+  function signedIn(d) {
+    S.token = d.token; S.user = d.user; LS.set('zacrm-token', d.token);
+    if (d.user && d.user.lang && !LS.get('zacrm-lang')) lang = d.user.lang;
+    L.mode = 'qr'; location.hash = '#home'; renderShell();
+  }
+
+  // ---------- каркас ----------
+  const has = r => S.user && (S.user.roles || []).includes(r);
+  const MOD = [
+    ['m_users', 'users', '../admin/index.html', () => has('admin') || has('hr') || has('sb')],
+    ['m_log', 'truck', 'https://zenith-to.onrender.com/logist.html', () => true],
+    ['m_gps', 'pin', 'https://zenit-lmm.extranet.club/admin/index.html', () => has('admin') || has('lead') || has('sb') || has('head')],
+    ['m_photo', 'cam', 'https://zenith-to.onrender.com/admin.html', () => true]
+  ];
+  function side() {
+    const r = S.route;
+    const it = (id, icon, label, on) => on ? `<a class="si ${r === id ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span></a>`
+      : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
+    return `<nav class="side">
+      ${it('home', 'home', 'home', true)}
+      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my')}${it('board', 'board', 'board')}${it('new', 'plus', 'new_t')}
+      ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team')}${it('abs', 'cal', 'abs')}${it('ts', 'grid', 'ts')}` : ''}
+      ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users')}${it('dirs', 'tag', 'dirs')}` : ''}
+      <div class="sg">${t('g_mod')}</div>
+      ${MOD.filter(m => m[3]()).map(m => `<a class="si" href="${m[2]}" target="_blank" rel="noopener">${ic(m[1])}<span>${t(m[0])}</span>${ic('ext').replace('class="ico"', 'class="ico ext"')}</a>`).join('')}
+      <div style="margin-top:auto;padding:16px 14px 0;font-size:12px;color:var(--mu)">v${VER}</div>
+    </nav>`;
+  }
+  function initials(u) { return (nm(u).split(/\s+/).slice(0, 2).map(x => x[0] || '').join('') || '?').toUpperCase(); }
+  function rolesTxt(u) { return (u.roles || []).map(r => `<span class="pill p-mu">${esc(t('r_' + r))}</span>`).join(''); }
+
+  async function renderShell() {
+    stopLogin();
+    if (!S.token) return renderLogin();
+    if (!S.user) {
+      try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
+    }
+    S.route = (location.hash || '#home').slice(1) || 'home';
+    if (!['home', 'profile'].includes(S.route)) S.route = 'home';
+    const u = S.user;
+    document.title = 'Зеніт-Авто — ' + t('cab');
+    app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
+        <button class="ib" title="${t('t_notif')}" disabled>${ic('bell')}</button>
+        <div class="who"><div class="av">${esc(initials(u))}</div><div><b>${esc(nm(u))}</b><span>${esc((lang === 'ru' ? u.pos_ru : u.pos_uk) || u.company || '')}</span></div></div>
+        <a class="ib" href="#profile" title="${t('profile')}">${ic('gear')}</a></header>
+      <div class="layout">${side()}<main class="main" id="main"></main></div>`;
+    const m = document.getElementById('main');
+    if (S.route === 'profile') return renderProfile(m);
+    renderHome(m);
+  }
+  function renderHome(m) {
+    const u = S.user;
+    m.innerHTML = `<h1>${t('hello')}, ${esc(nm(u).split(/\s+/)[1] || nm(u))}</h1><p class="lead">${t('home_lead')}</p>
+      <div class="pills"><b style="margin-right:6px">${t('your_roles')}:</b>${rolesTxt(u)}</div>
+      <h2 style="margin:8px 0 0;font-size:18px">${t('next')}</h2>
+      <div class="grid">${[['t_tasks', 'list'], ['t_team', 'team'], ['t_abs', 'cal'], ['t_notif', 'bell']].map(x =>
+        `<div class="card tile">${ic(x[1])}<b>${t(x[0])}</b><p>${t(x[0] + '_p')}</p></div>`).join('')}</div>`;
+  }
+  async function renderProfile(m) {
+    const u = S.user;
+    m.innerHTML = `<h1>${t('profile')}</h1>
+      <section class="card sec"><h2>${t('data')}</h2>
+        <div class="kv"><span>ПІБ</span><b>${esc(nm(u))}</b>
+          ${u.tab ? `<span>${t('tab')}</span><span class="mono" style="color:var(--ink)">${esc(u.tab)}</span>` : ''}
+          ${u.pos_uk ? `<span>${t('pos')}</span><span style="color:var(--ink)">${esc(lang === 'ru' ? u.pos_ru : u.pos_uk)}</span>` : ''}
+          ${u.branch_uk ? `<span>${t('branch')}</span><span style="color:var(--ink)">${esc(lang === 'ru' ? u.branch_ru : u.branch_uk)}</span>` : ''}
+          <span>${t('roles')}</span><div class="pills">${rolesTxt(u)}</div></div>
+        <p style="margin:0;color:var(--mu);font-size:13px">${t('from_hr')}</p></section>
+      ${u.kind === 'emp' ? `<section class="card sec" id="sess"><h2>${t('sessions')}</h2><p style="margin:0;color:var(--mu)">${t('sess_lead')}</p><div id="sl">…</div></section>` : ''}
+      <section class="card sec"><h2>${t('lang')} · ${t('theme')}</h2>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="seg">${['uk', 'ru'].map(l => `<button data-lang="${l}" aria-pressed="${l === lang}">${l === 'uk' ? 'УКР' : 'РУС'}</button>`).join('')}</div>
+          <div class="seg">${['light', 'dark'].map(x => `<button data-theme="${x}" aria-pressed="${UI.theme.get() === x}">${t(x)}</button>`).join('')}</div>
+        </div></section>
+      <div><button class="btn" id="lo">${t('logout')}</button></div>`;
+    m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('zacrm-lang', lang); renderShell(); });
+    m.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { UI.theme.set(b.dataset.theme); renderShell(); });
+    m.querySelector('#lo').onclick = async () => { try { await web('logout'); } catch (e) {} logoutLocal(); };
+    if (u.kind === 'emp') loadSessions();
+  }
+  async function loadSessions() {
+    const box = document.getElementById('sl'); if (!box) return;
+    try {
+      const items = (await web('my_sessions')).items || [];
+      box.innerHTML = (items.length ? items.map(s => `<div class="sess">${ic(s.target === 'cabinet' ? 'home' : 'users')}
+          <div class="t"><b>${s.target === 'cabinet' ? t('cab_t') : t('adm_t')}${s.current ? ` <span class="pill p-ok">${t('this_pc')}</span>` : ''}${s.via === 'password' ? ` <span class="pill p-wa">${t('by_password')}</span>` : ''}</b>
+          <span>${esc(s.device || '')}${s.ip ? ' · ' + esc(s.ip) : ''} · ${t('in_at')} ${fdt(s.created)} · ${t('active')} ${fdt(s.last)}</span></div>
+          <button class="btn sm" data-id="${esc(s.id)}">${t('logout_one')}</button></div>`).join('') : `<p>${t('no_sess')}</p>`)
+        + (items.length > 1 ? `<div><button class="btn sm" id="all">${t('logout_all')}</button></div>` : '');
+      box.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+        const cur = items.find(x => x.id === b.dataset.id && x.current);
+        try { const d = await web('session_revoke', { id: b.dataset.id }); UI.toast(t('closed') + d.closed); } catch (e) { return UI.toast(e.message); }
+        if (cur) logoutLocal(); else loadSessions();
+      });
+      const all = box.querySelector('#all');
+      if (all) all.onclick = () => UI.modal(`<h2>${t('logout_all')}</h2><p>${t('confirm_all')}</p><div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="y">${t('yes')}</button></div>`,
+        (el, close) => { el.querySelector('#y').onclick = async () => { close(); try { await web('session_revoke', { all: true }); } catch (e) {} logoutLocal(); }; });
+    } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+
+  // ---------- старт ----------
+  UI.theme.init();
+  window.addEventListener('hashchange', () => { if (S.token) renderShell(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.token && L.mode === 'qr' && Date.now() > L.exp) newCode(); });
+  S.token ? renderShell() : renderLogin();
+})();
