@@ -62,8 +62,10 @@
         <div class="tabs3" id="tt"></div><div id="tc">…</div>`;
       m.querySelector('#tabs_a').onclick = () => absForm(null, () => team(m, sub));
       let d = { items: [], counts: {} }, reqs = [];
-      try { d = await web('team'); } catch (e) { if (sub === 'list') { m.querySelector('#tc').innerHTML = `<div class="err">${esc(e.message)}</div>`; } }
-      try { reqs = (await web('absence_reqs')).items || []; } catch (e) { reqs = []; }
+      // список і заявки — паралельно; відмітки дня й підсумки місяця догружаються окремо, сторінка не чекає на них
+      const [r1, r2] = await Promise.allSettled([web('team'), web('absence_reqs')]);
+      if (r1.status === 'fulfilled') d = r1.value; else if (sub === 'list') { m.querySelector('#tc').innerHTML = `<div class="err">${esc(r1.reason.message)}</div>`; }
+      reqs = r2.status === 'fulfilled' ? (r2.value.items || []) : [];
       const c = d.counts || {}, items = d.items || [];
       const k = (n, l, col) => `<div><b style="color:${col || 'var(--ink)'}">${n}</b><span>${l}</span></div>`;
       m.querySelector('#tk').innerHTML = k(`${c.in || 0} ${t('of')} ${c.total || 0}`, t('c_in'), 'var(--ok)') + k(c.late || 0, t('c_late'), '#B45309') + k(c.none || 0, t('c_none'), 'var(--er)') + k(c.away || 0, t('c_away')) + k(reqs.length, t('c_req'), 'var(--or-ink)');
@@ -86,9 +88,9 @@
       tc.innerHTML = items.length ? `<div class="card tw"><table class="tt2"><thead><tr><th>${t('emp')}</th><th>${t('today')}</th><th>${t('marks')}</th><th>${moLong()}</th><th>${t('lates_h')}</th><th>${t('tasks_h')}</th><th></th></tr></thead><tbody>
           ${items.map(x => `<tr data-id="${x.id}"><td style="padding-left:${14 + (x.depth - 1) * 28}px"><span style="display:flex;align-items:center;gap:10px">${av(x.name, 32)}<span><b>${esc(x.name)}</b><br><span class="mu" style="font-size:13px">${esc(x.pos || '')}${x.depth > 1 && x.manager ? ' · ' + t('sub_of') + ' ' + esc(x.manager) : ''}</span></span></span></td>
             <td>${stPill(x.now)}<div class="mu" style="font-size:13px;margin-top:3px">${x.now.late ? `${t('late')} ${x.now.late} ${t('min')} · ` : ''}${esc(x.now.arrival || '')}</div></td>
-            <td class="mu" style="font-size:13px;max-width:260px">${marks(x) || '—'}</td>
-            <td style="white-space:nowrap">${x.month ? Math.round(x.month.worked_min / 60) + ' ' + t('h') : '—'}</td>
-            <td style="${x.month && x.month.late ? 'color:var(--er);font-weight:700' : ''}">${x.month && x.month.late || '—'}</td>
+            <td class="mu" style="font-size:13px;max-width:260px" data-mk="${x.id}">…</td>
+            <td style="white-space:nowrap" data-mh="${x.id}">…</td>
+            <td data-ml="${x.id}">…</td>
             <td>${x.tasks ? `<a href="#person-${x.id}">${x.tasks}</a>` : '—'}</td>
             <td style="text-align:right;white-space:nowrap">${x.now.state === 'none' ? `<button class="btn sm" data-ask="${x.id}">${t('ask')}</button> ` : ''}<a class="btn sm" href="#new-${x.id}">${t('task_b')}</a> <button class="btn sm" data-abs="${x.id}" data-n="${esc(x.name)}">${t('absence')}</button></td></tr>`).join('')}</tbody></table></div>
           <p class="mu" style="margin:10px 0 0;font-size:13px">${t('foot')}</p>`
@@ -96,6 +98,10 @@
       tc.querySelectorAll('tr[data-id]').forEach(r => r.onclick = e => { if (e.target.closest('button,a')) return; location.hash = '#person-' + r.dataset.id; });
       tc.querySelectorAll('[data-abs]').forEach(b => b.onclick = () => absForm({ id: +b.dataset.abs, name: b.dataset.n }, () => team(m, sub)));
       tc.querySelectorAll('[data-ask]').forEach(b => b.onclick = async () => { try { await web('where_ask', { emp_id: +b.dataset.ask }); UI.toast(t('asked')); } catch (e) { UI.toast(e.message); } });
+      if (items.length) web('team_stats').then(r => (r.items || []).forEach(x => {
+        const set = (a, v, st) => { const el = tc.querySelector(`[${a}="${x.id}"]`); if (el) { el.innerHTML = v; if (st) el.style.cssText += st; } };
+        set('data-mk', esc(marks(x)) || '—'); set('data-mh', Math.round(x.month.worked_min / 60) + ' ' + t('h')); set('data-ml', x.month.late || '—', x.month.late ? ';color:var(--er);font-weight:700' : '');
+      })).catch(() => tc.querySelectorAll('[data-mk],[data-mh],[data-ml]').forEach(el => { el.textContent = '—'; }));
     }
 
     // ---------- форма відсутності (керівник) ----------

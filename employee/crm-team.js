@@ -51,8 +51,9 @@
     v.innerHTML = `<h2 class="t">${t('tab')}</h2><div id="tmb">…</div>`;
     const box = v.querySelector('#tmb'); box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
     let d, rq = [];
-    try { d = await call(S.token, 'team'); } catch (e) { box.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; return; }
-    try { rq = (await call(S.token, 'absence_reqs')).items || []; } catch (e) {}
+    const [r1, r2] = await Promise.allSettled([call(S.token, 'team'), call(S.token, 'absence_reqs')]);   // паралельно
+    if (r1.status !== 'fulfilled') { box.innerHTML = `<div class="zc-err">${esc(r1.reason.message)}</div>`; return; }
+    d = r1.value; rq = r2.status === 'fulfilled' ? (r2.value.items || []) : [];
     const c = d.counts || {};
     box.innerHTML = `<div class="tm-c"><div><b>${c.in || 0}</b>${t('c_in')}</div><div class="${c.none ? 'er' : ''}"><b>${c.none || 0}</b>${t('c_none')}</div>
         <div><b>${c.late || 0}</b>${t('c_late')}</div><div><b>${c.away || 0}</b>${t('c_away')}</div></div>

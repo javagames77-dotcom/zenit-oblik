@@ -22,7 +22,7 @@
       who: 'Кому доручити', who_ph: 'Почніть вводити ПІБ', send_req: 'Надіслати', auto: 'Виконавця буде призначено автоматично.', choose: 'Оберіть вид',
       empty: 'Тут поки порожньо', loading: 'Завантаження…', author: 'Від', exec: 'Виконавець', no_exec: 'у черзі', due: 'Строк', overdue: 'прострочено',
       chat: 'Обговорення', msg_ph: 'Написати…', reason: 'Напишіть причину', ok: 'Готово', cancel: 'Скасувати', sent: 'Надіслано',
-      queued: 'Немає зв’язку. Збережено на телефоні — відправимо, щойно з’явиться зв’язок.', queue_n: 'Чекають відправки:', blocker: 'Блокер', back: 'Назад',
+      queued: 'Немає зв’язку. Збережено на телефоні — відправимо, щойно з’явиться зв’язок.', queue_n: 'Чекають відправки:', blocker: 'Блокер', back: 'Назад', coex: 'Співвиконавці', coex_add: 'Додати людей', coex_ph: 'ПІБ або табельний №', rm_q: 'Прибрати з завдання?', added: 'Додано',
       push: 'Сповіщення на телефоні', push_on: 'увімкнено', push_off: 'вимкнено', push_ask: 'Увімкніть сповіщення, щоб одразу знати про нові завдання.', push_btn: 'Увімкнути',
       push_denied: 'Сповіщення заборонено в налаштуваннях телефону. Дозвольте їх для цього застосунку.', push_ios: 'На iPhone сповіщення працюють, лише якщо застосунок додано на головний екран: Поділитися → «На початковий екран».',
       push_nokey: 'Сповіщення ще не налаштовано на сервері.', push_ok: 'Сповіщення увімкнено', push_off_ok: 'Сповіщення вимкнено', push_test: 'Надіслати тестове сповіщення', push_test_ok: 'Надіслано — прийде протягом хвилини. Можна згорнути застосунок.'
@@ -37,7 +37,7 @@
       who: 'Кому поручить', who_ph: 'Начните вводить ФИО', send_req: 'Отправить', auto: 'Исполнитель назначится автоматически.', choose: 'Выберите вид',
       empty: 'Здесь пока пусто', loading: 'Загрузка…', author: 'От', exec: 'Исполнитель', no_exec: 'в очереди', due: 'Срок', overdue: 'просрочено',
       chat: 'Обсуждение', msg_ph: 'Написать…', reason: 'Напишите причину', ok: 'Готово', cancel: 'Отмена', sent: 'Отправлено',
-      queued: 'Нет связи. Сохранено на телефоне — отправим, как только появится связь.', queue_n: 'Ждут отправки:', blocker: 'Блокер', back: 'Назад',
+      queued: 'Нет связи. Сохранено на телефоне — отправим, как только появится связь.', queue_n: 'Ждут отправки:', blocker: 'Блокер', back: 'Назад', coex: 'Соисполнители', coex_add: 'Добавить людей', coex_ph: 'ФИО или табельный №', rm_q: 'Убрать из задачи?', added: 'Добавлено',
       push: 'Уведомления на телефоне', push_on: 'включены', push_off: 'выключены', push_ask: 'Включите уведомления, чтобы сразу знать о новых задачах.', push_btn: 'Включить',
       push_denied: 'Уведомления запрещены в настройках телефона. Разрешите их для этого приложения.', push_ios: 'На iPhone уведомления работают, только если приложение добавлено на главный экран: Поделиться → «На экран «Домой»».',
       push_nokey: 'Уведомления ещё не настроены на сервере.', push_ok: 'Уведомления включены', push_off_ok: 'Уведомления выключены', push_test: 'Отправить тестовое уведомление', push_test_ok: 'Отправлено — придёт в течение минуты. Можно свернуть приложение.'
@@ -69,6 +69,7 @@
 .zt-in{width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
 .zt-lb{font-size:14px;font-weight:700;margin-bottom:-6px}
 .zt-ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600}.zt-ck input{width:22px;height:22px;accent-color:var(--or)}
+.zt-ppc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.zt-ppx{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}.zt-ppx button{border:0;background:none;width:28px;height:28px;font-size:17px;color:var(--mu)}.zt-kv .zt-ppx,.zt-kv .zt-ppc{color:var(--ink)}.zt-ppadd{width:34px;height:34px;border-radius:50%;border:1px dashed var(--or);background:none;color:var(--or-ink);font-size:20px;font-weight:700}
 .zt-pk{display:flex;flex-direction:column;gap:6px}.zt-pk button{text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink)}
 .zt-pk button small{display:block;color:var(--mu)}
 .zt-steps{display:flex;gap:3px}.zt-steps div{flex:1;height:6px;border-radius:3px;background:var(--bd)}.zt-steps .d{background:var(--ok)}.zt-steps .c{background:var(--or)}
@@ -155,6 +156,23 @@
   }
 
   // ---------- нова заявка ----------
+  // вибір людей (сторінка): повертає масив {id, name}
+  function pickPeople(S, title, onDone) {
+    const el = page(title, `<div class="zt-ppc" id="pc"></div><input class="zt-in" id="pq" placeholder="${t('coex_ph')}" autocomplete="off"><div class="zt-pk" id="pl"></div>
+      <div class="zc-acts"><button class="btn pri" type="button" id="pok">${t('ok')}</button></div>`);
+    let sel = [], tm = null; const pq = el.querySelector('#pq'), pl = el.querySelector('#pl'), pc = el.querySelector('#pc');
+    const draw = () => { pc.innerHTML = sel.map(p => `<span class="zt-ppx">${esc(p.name)}<button type="button" data-rm="${p.id}">×</button></span>`).join('');
+      pc.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sel = sel.filter(p => p.id !== +b.dataset.rm); draw(); }); };
+    pq.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
+      if (pq.value.trim().length < 2) { pl.innerHTML = ''; return; }
+      try { const items = ((await call(S.token, 'people', { q: pq.value.trim() })).items || []).filter(x => !sel.some(p => p.id === x.id));
+        pl.innerHTML = items.slice(0, 8).map(x => `<button type="button" data-p="${x.id}" data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos || '')} · ${esc(x.branch || '')}</small></button>`).join('');
+        pl.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { sel.push({ id: +r.dataset.p, name: r.dataset.n }); pq.value = ''; pl.innerHTML = ''; draw(); });
+      } catch (x) { pl.innerHTML = `<div class="zc-err">${esc(x.message)}</div>`; } }, 250); };
+    el.querySelector('#pok').onclick = () => { el.remove(); onDone(sel); };
+    pq.focus();
+  }
+
   function createPage(S, roles, done, preset) {
     const types = preset ? ['order'] : (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car']);
     let type = null, execId = null;
@@ -167,12 +185,15 @@
       frm.innerHTML = `${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : `<p class="zc-mu">${t('auto')}</p>`}
         <div class="zt-lb">${t('what')}</div><input class="zt-in" id="ti" maxlength="200" placeholder="${t('what_ph')}">
         <div class="zt-lb">${t('more')}</div><textarea class="zt-in" id="bo" rows="3"></textarea>
+        <div class="zt-lb">${t('coex')}</div><div class="zt-ppc" id="cxc"></div><button class="btn" type="button" id="cxb">+ ${t('coex_add')}</button>
         <div id="med"></div>
         <label class="zt-ck"><input type="checkbox" id="ur"> ${t('urgent')}</label>
         <div class="zc-err" id="er" hidden></div>
         <div class="zc-acts" style="margin-top:4px"><button class="btn pri" type="button" id="go">${t('send_req')}</button></div>`;
       const pk = window.ZAMedia ? ZAMedia.picker((ac, bd) => call(S.token, ac, bd), { toast: UI.toast }) : null;
       if (pk) frm.querySelector('#med').appendChild(pk.el);
+      let cx = []; const cxDraw = () => { frm.querySelector('#cxc').innerHTML = cx.map(p => `<span class="zt-ppx">${esc(p.name)}</span>`).join(''); };
+      frm.querySelector('#cxb').onclick = () => pickPeople(S, t('coex'), sel => { sel.forEach(p => { if (!cx.some(q => q.id === p.id)) cx.push(p); }); cxDraw(); });
       const who = frm.querySelector('#who');
       if (who) {
         let tm = null;
@@ -194,6 +215,7 @@
         try {
           const r = await send(S.token, 'task_new', { type, title, body: frm.querySelector('#bo').value, priority: frm.querySelector('#ur').checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
           if (r && pk && pk.ids().length) { try { await call(S.token, 'media_attach', { task_id: r.id, ids: pk.ids() }); } catch (x) { UI.toast(x.message); } }
+          if (r && cx.length) { try { await call(S.token, 'member_add', { id: r.id, emp_ids: cx.map(p => p.id) }); } catch (x) { UI.toast(x.message); } }
           vibe(40); el.remove(); if (r) UI.toast(t('sent') + ' · #' + r.id); done && done();
         } catch (x) { er.textContent = x.message; er.hidden = false; busy = false; }
       };
@@ -221,6 +243,7 @@
         ${tk.body ? `<div class="zt-body">${esc(tk.body)}</div>` : ''}
         <div id="tmed"></div>
         <div class="zt-kv"><span>${t('author')}</span><b>${esc(tk.author && tk.author.name || '')}</b><span>${t('exec')}</span><b>${tk.exec ? esc(tk.exec.name) : t('no_exec')}</b>
+          ${(tk.members || []).length || a.includes('members') ? `<span>${t('coex')}</span><span class="zt-ppc">${(tk.members || []).map(p => `<span class="zt-ppx">${esc(p.name)}${a.includes('members') ? `<button type="button" data-mrm="${p.id}">×</button>` : ''}</span>`).join('')}${a.includes('members') && !['closed', 'cancelled'].includes(tk.status) ? `<button type="button" class="zt-ppadd" id="madd">+</button>` : ''}</span>` : ''}
           ${tk.due ? `<span>${t('due')}</span><span class="${tk.overdue ? 'zt-od' : ''}">${fd(tk.due)}${tk.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}</div>
         <div class="zt-acts">${main ? `<button class="btn pri" type="button" data-a="${main}">${t('a_' + main)}</button>` : ''}
           ${a.includes('return') ? `<button class="btn" type="button" data-a="return">${t('a_return')}</button>` : ''}
@@ -231,6 +254,8 @@
         <div class="zt-send"><textarea class="zt-in" id="mt" rows="1" placeholder="${t('msg_ph')}"></textarea><button type="button" id="ms" aria-label="${t('ok')}">${ic('send', 22)}</button></div>`;
       cb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
       loadMedia();
+      cb.querySelectorAll('[data-mrm]').forEach(b => b.onclick = async () => { if (!confirm(t('rm_q'))) return; try { tk = (await call(S.token, 'member_remove', { id: tk.id, emp_id: +b.dataset.mrm })).task; paint(); } catch (e) { UI.toast(e.message); } });
+      const ma = cb.querySelector('#madd'); if (ma) ma.onclick = () => pickPeople(S, t('coex'), async sel => { if (!sel.length) return; try { tk = (await call(S.token, 'member_add', { id: tk.id, emp_ids: sel.map(p => p.id) })).task; paint(); UI.toast(t('added')); } catch (e) { UI.toast(e.message); } });
       cb.querySelector('#ms').onclick = async () => {
         const txt = cb.querySelector('#mt').value.trim(); if (!txt) return;
         try { const r = await send(S.token, 'msg_add', { id: tk.id, text: txt, client_op_id: uuid() }); if (r) { tk = r.task; paint(); } else cb.querySelector('#mt').value = ''; }

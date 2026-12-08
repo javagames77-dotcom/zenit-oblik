@@ -40,10 +40,10 @@
 
   Object.assign(TX.uk, { f_open: 'Відкриті', f_cl: 'Закриті', f_all: 'Усі', n_tasks: 'завдань', c_task: 'Завдання', c_status: 'Статус', c_parts: 'Учасники', c_due: 'Строк',
     wait_you: 'чекає вас', k_open: 'Відкритих завдань', k_work: 'В роботі', k_check: 'На перевірці', k_blk: 'Блокери', k_closed: 'Закрито за тиждень',
-    all_dirs: 'Напрям: усі', all_kinds: 'Вид: усі', only_mine: 'Лише мої', add_task: 'Додати завдання', exec_l: 'Виконавець', drag_hint: 'Перетягніть картку, щоб змінити етап', pool_l: 'Черга заявок' });
+    all_dirs: 'Напрям: усі', all_kinds: 'Вид: усі', only_mine: 'Лише мої', add_task: 'Додати завдання', exec_l: 'Виконавець', drag_hint: 'Перетягніть картку, щоб змінити етап', pool_l: 'Черга заявок', coex: 'Співвиконавці', coex_hint: 'Можна додати кілька людей — вони бачать завдання, пишуть в обговорення, можуть взяти й здати роботу.', coex_add: 'Додати', coex_ph: 'ПІБ або табельний №, від 2 літер', ev_member: 'учасники', rm_q: 'Прибрати з завдання?', added: 'Додано', removed: 'Прибрано', close: 'Закрити' });
   Object.assign(TX.ru, { f_open: 'Открытые', f_cl: 'Закрытые', f_all: 'Все', n_tasks: 'задач', c_task: 'Задача', c_status: 'Статус', c_parts: 'Участники', c_due: 'Срок',
     wait_you: 'ждёт вас', k_open: 'Открытых задач', k_work: 'В работе', k_check: 'На проверке', k_blk: 'Блокеры', k_closed: 'Закрыто за неделю',
-    all_dirs: 'Направление: все', all_kinds: 'Тип: все', only_mine: 'Только мои', add_task: 'Добавить задачу', exec_l: 'Исполнитель', drag_hint: 'Перетащите карточку, чтобы сменить этап', pool_l: 'Очередь заявок' });
+    all_dirs: 'Направление: все', all_kinds: 'Тип: все', only_mine: 'Только мои', add_task: 'Добавить задачу', exec_l: 'Исполнитель', drag_hint: 'Перетащите карточку, чтобы сменить этап', pool_l: 'Очередь заявок', coex: 'Соисполнители', coex_hint: 'Можно добавить несколько человек — они видят задачу, пишут в обсуждение, могут взять и сдать работу.', coex_add: 'Добавить', coex_ph: 'ФИО или табельный №, от 2 букв', ev_member: 'участники', rm_q: 'Убрать из задачи?', added: 'Добавлено', removed: 'Убрано', close: 'Закрыть' });
   const TYPES = ['order', 'it', 'aho', 'car'];
   const TYPE_IC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck' };
   const ST_CLS = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
@@ -73,9 +73,9 @@
     const av = (p, sz) => { if (!p || !p.name) return ''; const w = p.name.trim().split(/\s+/); const ini = ((w[0] || '')[0] || '') + ((w[1] || '')[0] || '');
       let h = 0; for (const c of p.name) h = (h * 31 + c.charCodeAt(0)) >>> 0; const c = PAL[h % PAL.length];
       return `<span class="tav" title="${esc(p.name)}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px;background:${c[0]};color:${c[1]}">${esc(ini.toUpperCase())}</span>`; };
-    const avs = (x, sz) => { const ps = [x.author, x.exec].filter((p, i, a) => p && p.name && a.findIndex(q => q && q.kind === p.kind && q.id === p.id) === i); return `<span class="tavs">${ps.map(p => av(p, sz)).join('')}</span>`; };
+    const avs = (x, sz) => { const ps = [x.author, x.exec].concat(x.members || []).filter((p, i, a) => p && p.name && a.findIndex(q => q && q.kind === p.kind && q.id === p.id) === i); return `<span class="tavs">${ps.map(p => av(p, sz)).join('')}</span>`; };
     const meId = () => ctx.me ? ctx.me() : null;
-    const waits = x => { const me = meId(); return me && ((x.exec && x.exec.kind === 'emp' && x.exec.id === me && ['new', 'work'].includes(x.status)) || (x.author && x.author.kind === 'emp' && x.author.id === me && x.status === 'check')); };
+    const waits = x => { const me = meId(); return me && ((((x.exec && x.exec.kind === 'emp' && x.exec.id === me) || (x.members || []).some(p => p && p.kind === 'emp' && p.id === me)) && ['new', 'work'].includes(x.status)) || (x.author && x.author.kind === 'emp' && x.author.id === me && x.status === 'check')); };
     const dchip = x => x.direction ? `<span class="pill p-mu">${esc(x.direction)}</span>` : '';
 
     // ---------- мої завдання ----------
@@ -130,7 +130,7 @@
           <div class="bf">${avs(x, 26)}<span class="meta">${x.msgs ? `<span>${ic('msg')}${x.msgs}</span>` : ''}${x.media ? `<span>${ic('clip')}${x.media}</span>` : ''}${x.due ? `<span class="${x.overdue ? 'od' : ''}">${ic('cal')}${fd(x.due)}</span>` : ''}</span></div></a>`;
       const paint = () => {
         const me = meId(), box = m.querySelector('#bd');
-        const items = st.mine ? all.filter(x => [x.author, x.exec].some(p => p && p.kind === 'emp' && p.id === me)) : all;
+        const items = st.mine ? all.filter(x => [x.author, x.exec].concat(x.members || []).some(p => p && p.kind === 'emp' && p.id === me)) : all;
         const open = all.filter(x => !['closed', 'cancelled'].includes(x.status));
         const k = (n, l, c) => `<div><b style="color:${c || 'var(--ink)'}">${n}</b><span>${l}</span></div>`;
         m.querySelector('#kp').innerHTML = k(open.length, t('k_open')) + k(open.filter(x => x.status === 'work').length, t('k_work'), '#B45309') + k(open.filter(x => x.status === 'check').length, t('k_check'), '#2350B8')
@@ -170,6 +170,24 @@
       load();
     }
 
+
+    // вибір кількох людей: чіпи + пошук
+    function peoplePicker(box, init) {
+      let sel = (init || []).slice(), tm = null;
+      box.innerHTML = `<div class="ppk"><div class="ppc"></div><input class="in" placeholder="${t('coex_ph')}" autocomplete="off"><div class="ppl"></div></div>`;
+      const chips = box.querySelector('.ppc'), inp = box.querySelector('input'), list = box.querySelector('.ppl');
+      const draw = () => { chips.innerHTML = sel.map(p => `<span class="ppx">${esc(p.name)}<button type="button" data-rm="${p.id}">×</button></span>`).join('');
+        chips.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sel = sel.filter(p => p.id !== +b.dataset.rm); draw(); }); };
+      inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
+        if (inp.value.trim().length < 2) { list.innerHTML = ''; return; }
+        try { const items = ((await web('people', { q: inp.value.trim() })).items || []).filter(x => !sel.some(p => p.id === x.id));
+          list.innerHTML = items.slice(0, 8).map(x => `<div class="sess" style="cursor:pointer;padding:8px 0" data-p="${x.id}" data-n="${esc(x.name)}"><div class="t"><b>${esc(x.name)}</b><span>${esc(x.tab)} · ${esc(x.pos || '')} · ${esc(x.branch || '')}</span></div></div>`).join('');
+          list.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { sel.push({ id: +r.dataset.p, name: r.dataset.n }); inp.value = ''; list.innerHTML = ''; draw(); inp.focus(); });
+        } catch (e) { list.innerHTML = `<div class="err">${esc(e.message)}</div>`; } }, 250); };
+      draw();
+      return { ids: () => sel.map(p => p.id) };
+    }
+
     // ---------- нове завдання ----------
     async function create(m, forId) {
       let types = TYPES.filter(x => x !== 'order' || has('head') || has('lead') || has('admin'));
@@ -183,6 +201,7 @@
           <div class="tgrid">${types.map(x => `<button class="card tcard ${type === x ? 'on' : ''}" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
           ${type ? `<form class="card sec" id="nf" style="max-width:760px">
             ${type === 'order' ? `<label class="f">${t('who')}<input class="in" id="who" placeholder="${t('who_ph')}" autocomplete="off" value="${esc(forName)}"><input type="hidden" name="exec"></label><div id="whol"></div>` : `<p style="margin:0;color:var(--mu)">${t('auto_exec')}</p>`}
+            <div class="f">${t('coex')}<div id="ncx"></div><span style="font-size:13px;color:var(--mu);font-weight:400">${t('coex_hint')}</span></div>
             <label class="f">${t('title')}<input class="in" name="title" placeholder="${t('title_ph')}" maxlength="200" required></label>
             <label class="f">${t('body')}<textarea class="in" name="body" rows="4" style="height:auto;padding:10px 14px"></textarea></label>
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -195,6 +214,7 @@
         const f = m.querySelector('#nf'); if (!f) return;
         const pk = window.ZAMedia ? ZAMedia.picker(web, { toast: UI.toast }) : null;
         if (pk) f.querySelector('#nmed').appendChild(pk.el);
+        const cx = peoplePicker(f.querySelector('#ncx'), []);
         const who = f.querySelector('#who');
         if (who) {
           let tm = null;
@@ -216,6 +236,7 @@
           try {
             const d = await web('task_new', { type, title: f.title.value, body: f.body.value, due: f.due.value, direction_id: f.dir.value, priority: f.urgent.checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
             if (pk && pk.ids().length) { try { await web('media_attach', { task_id: d.id, ids: pk.ids() }); } catch (x) { UI.toast(x.message); } }
+            if (cx.ids().length) { try { await web('member_add', { id: d.id, emp_ids: cx.ids() }); } catch (x) { UI.toast(x.message); } }
             UI.toast(t('created') + ' #' + d.id); location.hash = '#task-' + d.id;
           } catch (x) { const er = m.querySelector('#ne'); er.textContent = x.message; er.hidden = false; busy = false; }
         };
@@ -251,15 +272,21 @@
             <div class="card sec"><div class="kv" style="grid-template-columns:110px 1fr">
               <span>${t('author')}</span><b>${esc(tk.author && tk.author.name || '')}</b>
               <span>${t('exec')}</span><b>${tk.exec ? esc(tk.exec.name) : `<i style="font-weight:400">${t('no_exec')}</i>`}</b>
+              <span>${t('coex')}</span><span class="ppc">${(tk.members || []).map(p => `<span class="ppx">${esc(p.name)}${a.includes('members') || p.id === meId() ? `<button type="button" data-mrm="${p.id}" title="${t('rm_q')}">×</button>` : ''}</span>`).join('') || (a.includes('members') ? '' : '—')}${a.includes('members') && !['closed', 'cancelled'].includes(tk.status) ? `<button type="button" class="btn sm" id="madd">+ ${t('coex_add')}</button>` : ''}</span>
               ${tk.due ? `<span>${t('due')}</span><span class="${tk.overdue ? 'od' : ''}">${fd(tk.due)}${tk.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}
               ${tk.direction ? `<span>${t('dir')}</span><span>${esc(tk.direction)}</span>` : ''}
               ${tk.branch ? `<span>${t('branch')}</span><span>${esc(tk.branch)}</span>` : ''}
               <span>${t('created_at')}</span><span>${fdt(tk.created)}</span><span>${t('source')}</span><span>${t('src_' + tk.source)}</span></div></div>
             <div class="card sec"><h2>${t('history')}</h2>${(tk.events || []).slice().reverse().map(e => `<div class="ev"><span>${fdt(e.at)}</span><b>${esc(e.actor || '')}</b>
-              <span>${e.kind === 'status' || e.kind === 'create' ? (e.new && e.new.status ? t('s_' + e.new.status) : t('ev_' + e.kind)) : t('ev_' + e.kind)}${e.new && e.new.comment ? ' — ' + esc(e.new.comment) : ''}</span></div>`).join('')}</div>
+              <span>${e.kind === 'status' || e.kind === 'create' ? (e.new && e.new.status ? t('s_' + e.new.status) : t('ev_' + e.kind)) : t('ev_' + e.kind)}${e.new && e.new.comment ? ' — ' + esc(e.new.comment) : ''}${e.kind === 'member' && e.new ? (e.new.add ? ' + ' + esc(e.new.add) : ' − ' + esc(e.new.remove || '')) : ''}</span></div>`).join('')}</div>
           </div></div>`;
         m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
         loadMedia();
+        m.querySelectorAll('[data-mrm]').forEach(b => b.onclick = async () => { if (!confirm(t('rm_q'))) return; try { tk = (await web('member_remove', { id: tk.id, emp_id: +b.dataset.mrm })).task; paint(); UI.toast(t('removed')); } catch (x) { UI.toast(x.message); } });
+        const ma = m.querySelector('#madd'); if (ma) ma.onclick = () => UI.modal(`<h2>${t('coex')}</h2><div id="mpk"></div><div class="acts"><button class="btn" data-close>${t('close')}</button><button class="btn pri" id="mok">${t('coex_add')}</button></div>`, (el, close) => {
+          const pp = peoplePicker(el.querySelector('#mpk'), []); el.querySelector('#mpk input').focus();
+          el.querySelector('#mok').onclick = async () => { if (!pp.ids().length) return; try { tk = (await web('member_add', { id: tk.id, emp_ids: pp.ids() })).task; close(); paint(); UI.toast(t('added')); } catch (x) { UI.toast(x.message); } };
+        });
         const mf = m.querySelector('#mf');
         mf.onsubmit = async e => {
           e.preventDefault(); if (!mf.text.value.trim()) return;
@@ -319,7 +346,8 @@
     return { table, my, board, create, card, bell, t };
   }
 
-  const CSS = `.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.tbl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mu{color:var(--mu);font-size:14px}
+  const CSS = `.ppk{display:flex;flex-direction:column;gap:8px}.ppc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ppx{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px;font-weight:600}.ppx button{border:0;background:none;width:24px;height:24px;border-radius:50%;cursor:pointer;color:var(--mu);font-size:15px}.ppx button:hover{background:var(--card);color:var(--ink)}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.tbl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mu{color:var(--mu);font-size:14px}
 .seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:2px}.seg button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--mu);font-size:14px;display:flex;align-items:center}.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}.seg .cn:not(:empty){margin-left:6px;background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;padding:1px 7px}
 .tw{overflow-x:auto;padding:0}.tt2{width:100%;border-collapse:collapse;min-width:720px}.tt2 th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:left;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--bd)}.tt2 td{padding:12px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}.tt2 tbody tr{cursor:pointer}.tt2 tbody tr:hover{background:var(--bg)}.tt2 tbody tr:last-child td{border-bottom:0}
 .tl2{color:var(--ink);font-weight:700;text-decoration:none;font-size:15.5px}.tl2:hover{color:var(--or-ink)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.p-wy{background:var(--or);color:#1B1B1B}

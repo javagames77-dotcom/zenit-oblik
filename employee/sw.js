@@ -1,5 +1,5 @@
 // Service worker PWA сотрудника: экран с кодом открывается без интернета
-const CACHE = 'za-emp-v16';
+const CACHE = 'za-emp-v17';
 const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './manifest.webmanifest',
   '../shared/config.js', '../shared/i18n.js', '../shared/ui.js', '../shared/ui.css', '../shared/api.js',
   '../shared/zacrm-media.js', '../shared/vendor/qrcode.js', '../shared/vendor/jsQR.js', '../shared/logo.svg', '../shared/icon-192.png'];
