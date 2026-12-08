@@ -16,7 +16,7 @@
       chat: 'Обговорення', msg_ph: 'Напишіть повідомлення…', send: 'Надіслати', internal: 'Внутрішнє (не бачить автор)', internal_tag: 'внутрішнє',
       history: 'Історія', reason: 'Причина', reason_ph: 'Напишіть причину', blocker_ph: 'Що заважає?', ok: 'Готово', cancel: 'Скасувати', back: 'Назад',
       overdue: 'прострочено', notif: 'Сповіщення', read_all: 'Прочитати все', no_notif: 'Нових сповіщень немає', msgs: 'повідомлень',
-      ev_create: 'створено', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'змінено', closed7: 'закриті за 7 днів',
+      ev_create: 'створено', ev_media: 'фото/відео', media: 'Фото й відео', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'змінено', closed7: 'закриті за 7 днів',
       pick_exec: 'Новий виконавець', board_lead: 'Відкриті доручення й заявки, які ви бачите. Закриті — за останні 7 днів.'
     },
     ru: {
@@ -33,7 +33,7 @@
       chat: 'Обсуждение', msg_ph: 'Напишите сообщение…', send: 'Отправить', internal: 'Внутреннее (не видит автор)', internal_tag: 'внутреннее',
       history: 'История', reason: 'Причина', reason_ph: 'Напишите причину', blocker_ph: 'Что мешает?', ok: 'Готово', cancel: 'Отмена', back: 'Назад',
       overdue: 'просрочено', notif: 'Уведомления', read_all: 'Прочитать всё', no_notif: 'Новых уведомлений нет', msgs: 'сообщений',
-      ev_create: 'создано', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'изменено', closed7: 'закрытые за 7 дней',
+      ev_create: 'создано', ev_media: 'фото/видео', media: 'Фото и видео', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'изменено', closed7: 'закрытые за 7 дней',
       pick_exec: 'Новый исполнитель', board_lead: 'Открытые поручения и заявки, которые вы видите. Закрытые — за последние 7 дней.'
     }
   };
@@ -115,10 +115,12 @@
               <label class="f">${t('due')}<input class="in" type="date" name="due" style="width:auto"></label>
               <label class="f">${t('dir')}<select class="in" name="dir" style="width:auto"><option value="">${t('none')}</option>${ds.map(d => `<option value="${d.id}">${esc(lang() === 'ru' ? d.name_ru : d.name_uk)}</option>`).join('')}</select></label>
               <label class="chk" style="height:44px"><input type="checkbox" name="urgent"> ${t('urgent')}</label>
-            </div><div class="err" id="ne" hidden></div>
+            </div><div id="nmed"></div><div class="err" id="ne" hidden></div>
             <div><button class="btn pri" type="submit">${t('create')}</button></div></form>` : ''}`;
         m.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { type = b.dataset.ty; execId = null; paint(); const f = m.querySelector('#nf'); if (f) (f.querySelector('#who') || f.title).focus(); });
         const f = m.querySelector('#nf'); if (!f) return;
+        const pk = window.ZAMedia ? ZAMedia.picker(web, { toast: UI.toast }) : null;
+        if (pk) f.querySelector('#nmed').appendChild(pk.el);
         const who = f.querySelector('#who');
         if (who) {
           let tm = null;
@@ -134,9 +136,12 @@
         }
         let busy = false;
         f.onsubmit = async e => {
-          e.preventDefault(); if (busy) return; busy = true;
+          e.preventDefault(); if (busy) return;
+          if (pk && pk.busy()) { const er = m.querySelector('#ne'); er.textContent = pk.waitMsg; er.hidden = false; return; }
+          busy = true;
           try {
             const d = await web('task_new', { type, title: f.title.value, body: f.body.value, due: f.due.value, direction_id: f.dir.value, priority: f.urgent.checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
+            if (pk && pk.ids().length) { try { await web('media_attach', { task_id: d.id, ids: pk.ids() }); } catch (x) { UI.toast(x.message); } }
             UI.toast(t('created') + ' #' + d.id); location.hash = '#task-' + d.id;
           } catch (x) { const er = m.querySelector('#ne'); er.textContent = x.message; er.hidden = false; busy = false; }
         };
@@ -162,6 +167,7 @@
             ${a.includes('blocker') ? `<button class="btn" data-a="${tk.blocker ? 'blocker_clear' : 'blocker'}">${t(tk.blocker ? 'a_blocker_clear' : 'a_blocker')}</button>` : ''}${btn('cancel')}</div>
           <div class="tcols"><div style="display:flex;flex-direction:column;gap:14px">
             ${tk.body ? `<div class="card sec"><div style="white-space:pre-wrap">${esc(tk.body)}</div></div>` : ''}
+            <div class="card sec" id="tmed" style="display:none"><h2>${t('media')}</h2><div id="tmedb"></div></div>
             <div class="card sec"><h2>${t('chat')}</h2><div class="msgs">${(tk.messages || []).map(x => `<div class="msg ${x.internal ? 'int' : ''}"><div class="mhd"><b>${esc(x.author && x.author.name || '')}</b><span>${fdt(x.at)}</span>${x.internal ? `<span class="pill p-wa">${t('internal_tag')}</span>` : ''}</div><div style="white-space:pre-wrap">${esc(x.text)}</div></div>`).join('') || `<p style="margin:0;color:var(--mu)">—</p>`}</div>
               <form id="mf" style="display:flex;flex-direction:column;gap:8px"><textarea class="in" name="text" rows="2" placeholder="${t('msg_ph')}" style="height:auto;padding:10px 14px"></textarea>
                 <div style="display:flex;gap:10px;align-items:center">${tk.can_internal ? `<label class="chk" style="font-size:14px"><input type="checkbox" name="internal"> ${t('internal')}</label>` : ''}<span style="flex:1"></span><button class="btn pri" type="submit">${t('send')}</button></div></form></div>
@@ -177,12 +183,23 @@
               <span>${e.kind === 'status' || e.kind === 'create' ? (e.new && e.new.status ? t('s_' + e.new.status) : t('ev_' + e.kind)) : t('ev_' + e.kind)}${e.new && e.new.comment ? ' — ' + esc(e.new.comment) : ''}</span></div>`).join('')}</div>
           </div></div>`;
         m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+        loadMedia();
         const mf = m.querySelector('#mf');
         mf.onsubmit = async e => {
           e.preventDefault(); if (!mf.text.value.trim()) return;
           try { tk = (await web('msg_add', { id: tk.id, text: mf.text.value, internal: mf.internal ? mf.internal.checked : false, client_op_id: uuid() })).task; paint(); }
           catch (x) { UI.toast(x.message); }
         };
+      };
+      const loadMedia = async () => {
+        const sec = m.querySelector('#tmed'), box = m.querySelector('#tmedb'); if (!box || !window.ZAMedia) return;
+        let items = [];
+        try { items = (await web('media_list', { task_id: tk.id })).items || []; } catch (e) { return; }
+        const open = !['closed', 'cancelled'].includes(tk.status);
+        if (!items.length && !open) return;
+        sec.style.display = ''; box.innerHTML = ''; box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+        if (items.length) box.appendChild(ZAMedia.grid(items, async x => { try { await web('media_delete', { id: x.id }); } catch (e) { UI.toast(e.message); } loadMedia(); }));
+        if (open) box.appendChild(ZAMedia.picker(web, { toast: UI.toast, onUploaded: async x => { try { await web('media_attach', { task_id: tk.id, ids: [x.id] }); } catch (e) { UI.toast(e.message); } } }).el);
       };
       const move = async (to, extra) => { try { tk = (await web('task_move', Object.assign({ id: tk.id, to }, extra || {}))).task; paint(); ctx.refreshCounts(); } catch (x) { UI.toast(x.message); } };
       const ask = (title, ph, cb) => UI.modal(`<h2>${title}</h2><textarea class="in" id="rt" rows="3" placeholder="${ph}" style="height:auto;padding:10px 14px"></textarea>

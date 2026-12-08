@@ -1,4 +1,4 @@
-// Зеніт-Авто · CRM у застосунку працівника · вкладка «Завдання» і push-сповіщення · v1.1
+// Зеніт-Авто · CRM у застосунку працівника · вкладка «Завдання», push, фото й відео · v1.2
 // Заявки IT / АГЧ / ремонт машини, доручення, взяти / здати / прийняти / повернути, обговорення.
 // Без зв’язку дії складаються в чергу на телефоні й відправляються, коли зв’язок з’явиться (кожна має свій id — дублів не буде).
 (function () {
@@ -167,9 +167,12 @@
       frm.innerHTML = `${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : `<p class="zc-mu">${t('auto')}</p>`}
         <div class="zt-lb">${t('what')}</div><input class="zt-in" id="ti" maxlength="200" placeholder="${t('what_ph')}">
         <div class="zt-lb">${t('more')}</div><textarea class="zt-in" id="bo" rows="3"></textarea>
+        <div id="med"></div>
         <label class="zt-ck"><input type="checkbox" id="ur"> ${t('urgent')}</label>
         <div class="zc-err" id="er" hidden></div>
         <div class="zc-acts" style="margin-top:4px"><button class="btn pri" type="button" id="go">${t('send_req')}</button></div>`;
+      const pk = window.ZAMedia ? ZAMedia.picker((ac, bd) => call(S.token, ac, bd), { toast: UI.toast }) : null;
+      if (pk) frm.querySelector('#med').appendChild(pk.el);
       const who = frm.querySelector('#who');
       if (who) {
         let tm = null;
@@ -186,9 +189,11 @@
         if (busy) return; const er = frm.querySelector('#er'); er.hidden = true;
         const title = frm.querySelector('#ti').value.trim();
         if (title.length < 3) { er.textContent = t('what'); er.hidden = false; return frm.querySelector('#ti').focus(); }
+        if (pk && pk.busy()) { er.textContent = pk.waitMsg; er.hidden = false; return; }
         busy = true;
         try {
           const r = await send(S.token, 'task_new', { type, title, body: frm.querySelector('#bo').value, priority: frm.querySelector('#ur').checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
+          if (r && pk && pk.ids().length) { try { await call(S.token, 'media_attach', { task_id: r.id, ids: pk.ids() }); } catch (x) { UI.toast(x.message); } }
           vibe(40); el.remove(); if (r) UI.toast(t('sent') + ' · #' + r.id); done && done();
         } catch (x) { er.textContent = x.message; er.hidden = false; busy = false; }
       };
@@ -212,6 +217,7 @@
         <div class="zt-steps">${steps.map((s, i) => `<div class="${i < cur ? 'd' : i === cur ? 'c' : ''}"></div>`).join('')}</div>
         ${tk.blocker ? `<div class="zc-err"><b>${t('blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
         ${tk.body ? `<div class="zt-body">${esc(tk.body)}</div>` : ''}
+        <div id="tmed"></div>
         <div class="zt-kv"><span>${t('author')}</span><b>${esc(tk.author && tk.author.name || '')}</b><span>${t('exec')}</span><b>${tk.exec ? esc(tk.exec.name) : t('no_exec')}</b>
           ${tk.due ? `<span>${t('due')}</span><span class="${tk.overdue ? 'zt-od' : ''}">${fd(tk.due)}${tk.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}</div>
         <div class="zt-acts">${main ? `<button class="btn pri" type="button" data-a="${main}">${t('a_' + main)}</button>` : ''}
@@ -222,11 +228,24 @@
         ${(tk.messages || []).map(m => `<div class="zt-msg"><div class="h"><b>${esc(m.author && m.author.name || '')}</b> · ${fdt(m.at)}</div><div style="white-space:pre-wrap">${esc(m.text)}</div></div>`).join('')}
         <div class="zt-send"><textarea class="zt-in" id="mt" rows="1" placeholder="${t('msg_ph')}"></textarea><button type="button" id="ms" aria-label="${t('ok')}">${ic('send', 22)}</button></div>`;
       cb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+      loadMedia();
       cb.querySelector('#ms').onclick = async () => {
         const txt = cb.querySelector('#mt').value.trim(); if (!txt) return;
         try { const r = await send(S.token, 'msg_add', { id: tk.id, text: txt, client_op_id: uuid() }); if (r) { tk = r.task; paint(); } else cb.querySelector('#mt').value = ''; }
         catch (e) { UI.toast(e.message); }
       };
+    };
+    const loadMedia = async () => {
+      const box = cb.querySelector('#tmed'); if (!box || !window.ZAMedia) return;
+      const c2 = (ac, bd) => call(S.token, ac, bd);
+      let items = [];
+      try { items = (await c2('media_list', { task_id: tk.id })).items || []; } catch (e) { return; }
+      box.innerHTML = ''; box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+      if (items.length) box.appendChild(ZAMedia.grid(items, async m => { try { await c2('media_delete', { id: m.id }); } catch (e) { UI.toast(e.message); } loadMedia(); }));
+      if (!['closed', 'cancelled'].includes(tk.status)) {
+        const pk = ZAMedia.picker(c2, { toast: UI.toast, onUploaded: async m => { try { await c2('media_attach', { task_id: tk.id, ids: [m.id] }); } catch (e) { UI.toast(e.message); } } });
+        box.appendChild(pk.el);
+      }
     };
     const move = async (to, extra) => {
       try { const r = await send(S.token, 'task_move', Object.assign({ id: tk.id, to }, extra || {})); vibe(40); if (r) { tk = r.task; paint(); } done && done(); }

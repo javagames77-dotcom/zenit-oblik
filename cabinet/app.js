@@ -1,8 +1,8 @@
-// Зеніт-Авто · веб-кабінет · v1.3 (вхід, каркас, користувачі, завдання, push)
+// Зеніт-Авто · веб-кабінет · v1.4 (вхід, каркас, користувачі, завдання, push, фото й відео)
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.3';
+  const VER = '1.4';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -29,7 +29,7 @@
       t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
       t_team: 'Моя команда', t_team_p: 'Хто на роботі, запізнення, відсутності — з «обліку».',
       t_abs: 'Відсутності й табель', t_abs_p: 'Відпустки, лікарняні, заявки від працівників, табель за місяць.',
-      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок', push_h: 'Push-сповіщення', push_mine: 'Мої пристрої', push_pending: 'Чекають відправки', push_lasterr: 'Остання помилка', push_test: 'Надіслати тестове на мій телефон', push_refresh: 'Оновити', push_test_ok: 'Поставлено в чергу — прийде протягом хвилини', push_keys: 'Ключі', push_yes: 'створено', push_no: 'ще не створено', push_people: 'Людей підписано (пристроїв)', push_sent: 'Надіслано за добу', push_fail: 'помилок',
+      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок', md_h: 'Фото й відео (Cloudinary)', md_files: 'Файлів у завданнях', md_todel: 'Чекають видалення', md_del30: 'Видалено за 30 днів', md_keep: 'Зберігати після закриття, днів', md_save: 'Зберегти', md_saved: 'Збережено', md_folder: 'папка', md_lead: 'Той самий Cloudinary, що в застосунку фотографа. Прибрані з завдань файли приховуються одразу, а з Cloudinary видаляються воркфлоу «06б».', push_h: 'Push-сповіщення', push_mine: 'Мої пристрої', push_pending: 'Чекають відправки', push_lasterr: 'Остання помилка', push_test: 'Надіслати тестове на мій телефон', push_refresh: 'Оновити', push_test_ok: 'Поставлено в чергу — прийде протягом хвилини', push_keys: 'Ключі', push_yes: 'створено', push_no: 'ще не створено', push_people: 'Людей підписано (пристроїв)', push_sent: 'Надіслано за добу', push_fail: 'помилок',
       push_lead: 'Ключі створюються тут, у браузері. Закритий ключ показується один раз — його треба вставити в n8n і більше ніде не зберігати.',
       push_gen: 'Створити ключі', push_regen: 'Створити нові ключі', push_regen_q: 'Нові ключі: усі телефони підпишуться заново автоматично, але старий ключ у n8n треба буде замінити. Продовжити?',
       push_copy_h: 'Закритий ключ — вставте в n8n', push_steps: '<li>n8n → Credentials → New → <b>Crypto</b></li><li>Назва: <b>ZA · Push</b></li><li>Поле <b>Private Key</b> — вставити ключ нижче → Save</li><li>Воркфлоу «ZA-CRM · 05 · Push»: у вузлі «Подпись» вибрати ZA · Push і ввімкнути воркфлоу</li>',
@@ -59,7 +59,7 @@
       t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
       t_team: 'Моя команда', t_team_p: 'Кто на работе, опоздания, отсутствия — из «обліку».',
       t_abs: 'Отсутствия и табель', t_abs_p: 'Отпуска, больничные, заявки сотрудников, табель за месяц.',
-      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок', push_h: 'Push-уведомления', push_mine: 'Мои устройства', push_pending: 'Ждут отправки', push_lasterr: 'Последняя ошибка', push_test: 'Отправить тестовое на мой телефон', push_refresh: 'Обновить', push_test_ok: 'Поставлено в очередь — придёт в течение минуты', push_keys: 'Ключи', push_yes: 'созданы', push_no: 'ещё не созданы', push_people: 'Людей подписано (устройств)', push_sent: 'Отправлено за сутки', push_fail: 'ошибок',
+      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок', md_h: 'Фото и видео (Cloudinary)', md_files: 'Файлов в задачах', md_todel: 'Ждут удаления', md_del30: 'Удалено за 30 дней', md_keep: 'Хранить после закрытия, дней', md_save: 'Сохранить', md_saved: 'Сохранено', md_folder: 'папка', md_lead: 'Тот же Cloudinary, что в приложении фотографа. Убранные из задач файлы скрываются сразу, а из Cloudinary удаляются воркфлоу «06б».', push_h: 'Push-уведомления', push_mine: 'Мои устройства', push_pending: 'Ждут отправки', push_lasterr: 'Последняя ошибка', push_test: 'Отправить тестовое на мой телефон', push_refresh: 'Обновить', push_test_ok: 'Поставлено в очередь — придёт в течение минуты', push_keys: 'Ключи', push_yes: 'созданы', push_no: 'ещё не созданы', push_people: 'Людей подписано (устройств)', push_sent: 'Отправлено за сутки', push_fail: 'ошибок',
       push_lead: 'Ключи создаются здесь, в браузере. Закрытый ключ показывается один раз — его нужно вставить в n8n и больше нигде не хранить.',
       push_gen: 'Создать ключи', push_regen: 'Создать новые ключи', push_regen_q: 'Новые ключи: все телефоны переподпишутся автоматически, но старый ключ в n8n нужно будет заменить. Продолжить?',
       push_copy_h: 'Закрытый ключ — вставьте в n8n', push_steps: '<li>n8n → Credentials → New → <b>Crypto</b></li><li>Имя: <b>ZA · Push</b></li><li>Поле <b>Private Key</b> — вставить ключ ниже → Save</li><li>Воркфлоу «ZA-CRM · 05 · Push»: в узле «Подпись» выбрать ZA · Push и включить воркфлоу</li>',
@@ -285,12 +285,13 @@
           <div class="seg">${['light', 'dark'].map(x => `<button data-theme="${x}" aria-pressed="${UI.theme.get() === x}">${t(x)}</button>`).join('')}</div>
         </div></section>
       ${has('admin') ? `<section class="card sec" id="push"><h2>${t('push_h')}</h2><div id="pb">…</div></section>` : ''}
+      ${has('admin') ? `<section class="card sec" id="media"><h2>${t('md_h')}</h2><div id="mdb">…</div></section>` : ''}
       <div><button class="btn" id="lo">${t('logout')}</button></div>`;
     m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('zacrm-lang', lang); renderShell(); });
     m.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { UI.theme.set(b.dataset.theme); renderShell(); });
     m.querySelector('#lo').onclick = async () => { try { await web('logout'); } catch (e) {} logoutLocal(); };
     if (u.kind === 'emp') loadSessions();
-    if (has('admin')) loadPush();
+    if (has('admin')) { loadPush(); loadMediaCfg(); }
   }
   async function loadSessions() {
     const box = document.getElementById('sl'); if (!box) return;
@@ -345,6 +346,17 @@
         document.getElementById('pc').onclick = () => UI.copy(pem, t('push_copied'));
       } catch (e) { UI.toast(e.message); }
     };
+  }
+  // ---------- фото й відео: Cloudinary (адмін) ----------
+  async function loadMediaCfg() {
+    const box = document.getElementById('mdb'); if (!box) return;
+    let d; try { d = await web('media_status'); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    box.innerHTML = `<div class="kv"><span>${t('md_files')}</span><span style="color:var(--ink)">${d.files} · ${d.mb} МБ</span>
+        <span>${t('md_todel')}</span><span style="color:var(--ink)">${d.to_delete}</span><span>${t('md_del30')}</span><span style="color:var(--ink)">${d.deleted_30d}</span>
+        ${d.last_error ? `<span>${t('push_lasterr')}</span><span style="color:var(--er)">${esc(d.last_error)}</span>` : ''}</div>
+      <div class="kv"><span>Cloudinary</span><span style="color:var(--ink)">${esc(d.cloud || '')} · ${esc(d.preset || '')} · ${t('md_folder')} ${esc(d.folder)}</span><span>${t('md_keep')}</span><span style="color:var(--ink)">${d.keep_days}</span></div>
+      <p style="margin:0;color:var(--mu);font-size:14px">${t('md_lead')}</p>`;
+
   }
   // ---------- старт ----------
   UI.theme.init();
