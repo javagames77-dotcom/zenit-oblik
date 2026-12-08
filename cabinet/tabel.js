@@ -52,7 +52,8 @@
 .ts-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mu);align-items:center}.ts-lg i{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;border-radius:5px;margin-right:5px;font-style:normal;font-weight:700;font-size:11px;border:1px solid var(--bd)}`;
   let cssOn = false;
 
-  function mount(m, ctx) {
+  function mount(m, ctx, opt) {
+    opt = opt || {};
     const { web, esc, ic, lang } = ctx;
     const t = k => TX[lang()][k] || TX.uk[k] || k;
     if (!cssOn) { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); cssOn = true; }
@@ -84,7 +85,8 @@
     };
 
     const shell = () => {
-      m.innerHTML = `<div class="mh"><div><h1>${t('title')}</h1><p class="lead" style="margin:4px 0 0">${t('lead')}</p></div><button class="btn pri" id="xl" disabled>${ic('down') || ''} ${t('excel')}</button></div>
+      m.innerHTML = opt.embedded ? `<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div class="ts-bar" id="bar" style="margin:0"></div><button class="btn pri" id="xl" disabled>${ic('down') || ''} ${t('excel')}</button></div><div id="tb" style="margin-top:12px">${t('loading')}</div>`
+        : `<div class="mh"><div><h1>${t('title')}</h1><p class="lead" style="margin:4px 0 0">${t('lead')}</p></div><button class="btn pri" id="xl" disabled>${ic('down') || ''} ${t('excel')}</button></div>
         <div class="ts-bar" id="bar"></div><div id="tb">${t('loading')}</div>`;
       m.querySelector('#xl').onclick = excel;
     };

@@ -3,7 +3,7 @@
   'use strict';
   const TX = {
     uk: {
-      team: 'Моя команда', lead: 'Хто зараз на роботі — з відміток «обліку». Підлеглі підлеглих — з відступом.', c_in: 'На роботі', c_late: 'Запізнилися',
+      of: 'з', req_from: 'Заявка працівника', subs: 'Підлеглі', ts_tab: 'Табель', team_tasks: 'Завдання команди', emp: 'Співробітник', marks: 'Відмітки', lates_h: 'Запізнення', tasks_h: 'Завдання', sub_of: 'підлеглий', task_b: 'Завдання', foot: 'Підлеглі — з кадрів (керівник у картці). Відмітки — з прохідної, як у застосунку «облік».', team: 'Моя команда', lead: 'Хто зараз на роботі — з відміток «обліку». Підлеглі підлеглих — з відступом.', c_in: 'На роботі', c_late: 'Запізнилися',
       c_none: 'Не відмітилися', c_away: 'Відсутні', c_req: 'Чекають рішення', search: 'Пошук: ПІБ або табельний', empty: 'Підлеглих поки немає. Керівника вказує адміністратор у «Користувачі».',
       s_in: 'На роботі', s_lunch: 'Обід', s_duty: 'По службі', s_out: 'Пішов', s_off: 'Вихідний', s_none: 'Не відмітився', s_notyet: 'Ще не прийшов', s_nocontrol: 'Не підключений', s_away: 'Відсутній',
       k_vacation: 'Відпустка', k_sick: 'Лікарняний', k_trip: 'Відрядження', k_leave: 'Відгул', k_unpaid: 'Без збереження з/п', k_remote: 'З дому', k_other: 'Інше',
@@ -17,7 +17,7 @@
       e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', h: 'год', req_new: 'чекає', req_approved: 'погоджено', req_rejected: 'відхилено'
     },
     ru: {
-      team: 'Моя команда', lead: 'Кто сейчас на работе — по отметкам «обліку». Подчинённые подчинённых — с отступом.', c_in: 'На работе', c_late: 'Опоздали',
+      of: 'из', req_from: 'Заявка сотрудника', subs: 'Подчинённые', ts_tab: 'Табель', team_tasks: 'Задачи команды', emp: 'Сотрудник', marks: 'Отметки', lates_h: 'Опоздания', tasks_h: 'Задачи', sub_of: 'подчинён', task_b: 'Задача', foot: 'Подчинённые — из кадров (руководитель в карточке). Отметки — с проходной, как в приложении «облік».', team: 'Моя команда', lead: 'Кто сейчас на работе — по отметкам «обліку». Подчинённые подчинённых — с отступом.', c_in: 'На работе', c_late: 'Опоздали',
       c_none: 'Не отметились', c_away: 'Отсутствуют', c_req: 'Ждут решения', search: 'Поиск: ФИО или табельный', empty: 'Подчинённых пока нет. Руководителя указывает администратор в «Пользователи».',
       s_in: 'На работе', s_lunch: 'Обед', s_duty: 'По службе', s_out: 'Ушёл', s_off: 'Выходной', s_none: 'Не отметился', s_notyet: 'Ещё не пришёл', s_nocontrol: 'Не подключён', s_away: 'Отсутствует',
       k_vacation: 'Отпуск', k_sick: 'Больничный', k_trip: 'Командировка', k_leave: 'Отгул', k_unpaid: 'Без сохранения з/п', k_remote: 'Из дома', k_other: 'Другое',
@@ -34,7 +34,9 @@
   const KINDS = ['vacation', 'sick', 'leave', 'remote', 'trip', 'unpaid', 'other'];
   const ST_CLS = { in: 'p-ok', lunch: 'p-wa', duty: 'p-bl', out: 'p-mu', off: 'p-mu', none: 'p-er', notyet: 'p-mu', nocontrol: 'p-mu', away: 'p-bl' };
 
-  const PCSS = `.pc-h{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 14px}.pc-b{display:flex;gap:8px;flex-wrap:wrap}
+  const PCSS = `.tabs3{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--bd)}.tabs3 a{padding:12px 18px;font-weight:700;color:var(--mu);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:8px;font-size:15px}.tabs3 a.on{color:var(--ink);border-bottom-color:var(--or)}.tabs3 .k{background:var(--bg);border:1px solid var(--bd);border-radius:999px;font-size:12px;padding:1px 8px;color:var(--mu);font-weight:700}
+.trq{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-color:var(--or)!important}
+.pc-h{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 14px}.pc-b{display:flex;gap:8px;flex-wrap:wrap}
 .pc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:14px}.pc-t{padding:14px 16px}.pc-t b{font-size:22px}
 .pc-g .pc-t:first-child{grid-column:span 2}@media (max-width:700px){.pc-g .pc-t:first-child{grid-column:auto}}`;
   { const st = document.createElement('style'); st.textContent = PCSS; document.head.appendChild(st); }
@@ -47,31 +49,53 @@
     const stPill = n => { const s = n.state === 'away' && n.away ? t('k_' + n.away) : t('s_' + n.state); return `<span class="pill ${ST_CLS[n.state] || 'p-mu'}">${esc(s)}</span>`; };
     const hm = m => `${Math.floor((m || 0) / 60)} ${t('h')} ${String((m || 0) % 60).padStart(2, '0')} ${t('min')}`;
 
-    // ---------- команда ----------
-    async function team(m) {
-      m.innerHTML = `<div class="mh"><div><h1>${t('team')}</h1><p class="lead" style="margin:4px 0 0">${t('lead')}</p></div></div><div id="tb">…</div>`;
-      let d; try { d = await web('team'); } catch (e) { m.querySelector('#tb').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
-      const c = d.counts || {};
-      const box = m.querySelector('#tb');
-      box.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:14px">
-          ${[['in', 'c_in'], ['late', 'c_late'], ['none', 'c_none'], ['away', 'c_away'], ['requests', 'c_req']].map(x => `<${x[0] === 'requests' ? 'a href="#abs"' : 'div'} class="card tile" style="text-decoration:none;color:inherit"><p>${t(x[1])}</p><b style="font-size:30px;${x[0] === 'none' && c.none ? 'color:var(--er)' : ''}">${c[x[0]] || 0}</b></${x[0] === 'requests' ? 'a' : 'div'}>`).join('')}</div>
-        <input class="in" id="tq" placeholder="${t('search')}" style="width:300px;margin-bottom:10px">
-        <div class="card" style="overflow:auto"><div id="tl"></div></div>`;
-      const draw = q => {
-        const items = (d.items || []).filter(x => !q || x.name.toLowerCase().includes(q) || String(x.tab) === q);
-        m.querySelector('#tl').innerHTML = items.length ? `<table class="tb"><tbody>${items.map(x => `<tr data-id="${x.id}">
-            <td style="padding-left:${12 + (x.depth - 1) * 24}px"><b>${esc(x.name)}</b><div style="font-size:13px;color:var(--mu)">${esc(x.tab)} · ${esc(x.pos || '')}</div></td>
-            <td>${stPill(x.now)}${x.now.late ? ` <span class="pill p-er">${t('late')} ${x.now.late} ${t('min')}</span>` : ''}</td>
-            <td style="color:var(--mu);font-size:14px">${x.now.arrival ? esc(x.now.arrival) : ''}${x.now.last_at && x.now.last_at !== x.now.arrival ? ' → ' + esc(x.now.last_at) : ''}</td>
-            <td style="color:var(--mu);font-size:14px">${x.tasks ? x.tasks + ' ' + t('tasks') : ''}</td>
-            <td style="text-align:right;white-space:nowrap">${x.now.state === 'none' ? `<button class="btn sm" data-ask="${x.id}">${t('ask')}</button> ` : ''}<button class="btn sm" data-abs="${x.id}" data-n="${esc(x.name)}">${t('absence')}</button></td></tr>`).join('')}</tbody></table>`
-          : `<p style="padding:14px;margin:0">${t('empty')}</p>`;
-        m.querySelectorAll('tr[data-id]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; location.hash = '#person-' + r.dataset.id; });
-        m.querySelectorAll('[data-abs]').forEach(b => b.onclick = () => absForm({ id: +b.dataset.abs, name: b.dataset.n }, () => team(m)));
-        m.querySelectorAll('[data-ask]').forEach(b => b.onclick = async () => { try { await web('where_ask', { emp_id: +b.dataset.ask }); UI.toast(t('asked')); } catch (e) { UI.toast(e.message); } });
-      };
-      let tm = null; m.querySelector('#tq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => draw(e.target.value.trim().toLowerCase()), 200); };
-      draw('');
+    // ---------- команда (як у макеті: показники, заявки, вкладки) ----------
+    const PAL = [['#1B1B1B', '#fff'], ['#2350B8', '#fff'], ['#E36A1C', '#fff'], ['#1E6B33', '#fff'], ['#5B36B8', '#fff'], ['#0F766E', '#fff'], ['#B42318', '#fff'], ['#FBE3D2', '#9A3D0B']];
+    const av = (name, sz) => { const w = (name || '').trim().split(/\s+/); const ini = ((w[0] || '')[0] || '') + ((w[1] || '')[0] || ''); let h = 0; for (const c of name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; const c = PAL[h % PAL.length];
+      return `<span class="tav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px;background:${c[0]};color:${c[1]};margin:0">${esc(ini.toUpperCase())}</span>`; };
+    const moShort = () => new Date().toLocaleDateString(lang() === 'ru' ? 'ru-RU' : 'uk-UA', { month: 'short' }).replace('.', '') + '.';
+    const moLong = () => { const s = new Date().toLocaleDateString(lang() === 'ru' ? 'ru-RU' : 'uk-UA', { month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+    async function team(m, sub) {
+      sub = ['list', 'ts', 'abs', 'tasks'].includes(sub) ? sub : 'list';
+      m.innerHTML = `<div class="mh"><h1>${t('team')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs_a">${t('add_abs')}</button><a class="btn pri" href="#new">${ic('plus')} ${t('give_task')}</a></div></div>
+        <div class="card kpis" id="tk">…</div><div id="trq" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="tabs3" id="tt"></div><div id="tc">…</div>`;
+      m.querySelector('#tabs_a').onclick = () => absForm(null, () => team(m, sub));
+      let d = { items: [], counts: {} }, reqs = [];
+      try { d = await web('team'); } catch (e) { if (sub === 'list') { m.querySelector('#tc').innerHTML = `<div class="err">${esc(e.message)}</div>`; } }
+      try { reqs = (await web('absence_reqs')).items || []; } catch (e) { reqs = []; }
+      const c = d.counts || {}, items = d.items || [];
+      const k = (n, l, col) => `<div><b style="color:${col || 'var(--ink)'}">${n}</b><span>${l}</span></div>`;
+      m.querySelector('#tk').innerHTML = k(`${c.in || 0} ${t('of')} ${c.total || 0}`, t('c_in'), 'var(--ok)') + k(c.late || 0, t('c_late'), '#B45309') + k(c.none || 0, t('c_none'), 'var(--er)') + k(c.away || 0, t('c_away')) + k(reqs.length, t('c_req'), 'var(--or-ink)');
+      // заявки працівників — одразу зверху
+      const rq = m.querySelector('#trq');
+      rq.innerHTML = reqs.map(r => `<div class="card trq"><span><span style="color:var(--mu)">${t('req_from')}:</span> <b>${esc(r.emp.name)} — ${t('k_' + r.kind).toLowerCase()} ${fd(r.from)}${r.to !== r.from ? '–' + fd(r.to) : ''}</b>${r.note ? ` <span style="color:var(--mu)">· ${esc(r.note)}</span>` : ''}</span>
+          <span style="display:flex;gap:8px"><button class="btn pri sm" data-ok="${r.id}">${t('approve')}</button><button class="btn sm" data-no="${r.id}">${t('reject')}</button></span></div>`).join('');
+      rq.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { try { await web('absence_decide', { id: +b.dataset.ok, ok: true }); ctx.refreshCounts(); team(m, sub); } catch (e) { UI.toast(e.message); } });
+      rq.querySelectorAll('[data-no]').forEach(b => b.onclick = () => UI.modal(`<h2>${t('reject')}</h2><label class="f">${t('reason')}<input class="in" id="rr"></label><div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('reject')}</button></div>`,
+        (el, close) => { el.querySelector('#ro').onclick = async () => { try { await web('absence_decide', { id: +b.dataset.no, ok: false, reason: el.querySelector('#rr').value }); close(); ctx.refreshCounts(); team(m, sub); } catch (e) { UI.toast(e.message); } }; }));
+      // вкладки
+      const nTasks = items.reduce((a, x) => a + (x.tasks || 0), 0);
+      m.querySelector('#tt').innerHTML = [['list', t('subs'), items.length], ['ts', t('ts_tab'), moShort()], ['abs', t('abs'), ''], ['tasks', t('team_tasks'), nTasks]]
+        .map(x => `<a href="#team${x[0] === 'list' ? '' : '-' + x[0]}" class="${sub === x[0] ? 'on' : ''}">${x[1]}${x[2] !== '' ? `<span class="k">${x[2]}</span>` : ''}</a>`).join('');
+      const tc = m.querySelector('#tc');
+      if (sub === 'ts') { if (ctx.tabel) ctx.tabel(tc); return; }
+      if (sub === 'abs') { return absences(tc, true); }
+      if (sub === 'tasks') { if (ctx.tasksTable) ctx.tasksTable(tc, 'team'); return; }
+      const marks = x => (x.marks || []).map(p => `${p[0]} ${t('e_' + p[1]).toLowerCase()}`).join(', ');
+      tc.innerHTML = items.length ? `<div class="card tw"><table class="tt2"><thead><tr><th>${t('emp')}</th><th>${t('today')}</th><th>${t('marks')}</th><th>${moLong()}</th><th>${t('lates_h')}</th><th>${t('tasks_h')}</th><th></th></tr></thead><tbody>
+          ${items.map(x => `<tr data-id="${x.id}"><td style="padding-left:${14 + (x.depth - 1) * 28}px"><span style="display:flex;align-items:center;gap:10px">${av(x.name, 32)}<span><b>${esc(x.name)}</b><br><span class="mu" style="font-size:13px">${esc(x.pos || '')}${x.depth > 1 && x.manager ? ' · ' + t('sub_of') + ' ' + esc(x.manager) : ''}</span></span></span></td>
+            <td>${stPill(x.now)}<div class="mu" style="font-size:13px;margin-top:3px">${x.now.late ? `${t('late')} ${x.now.late} ${t('min')} · ` : ''}${esc(x.now.arrival || '')}</div></td>
+            <td class="mu" style="font-size:13px;max-width:260px">${marks(x) || '—'}</td>
+            <td style="white-space:nowrap">${x.month ? Math.round(x.month.worked_min / 60) + ' ' + t('h') : '—'}</td>
+            <td style="${x.month && x.month.late ? 'color:var(--er);font-weight:700' : ''}">${x.month && x.month.late || '—'}</td>
+            <td>${x.tasks ? `<a href="#person-${x.id}">${x.tasks}</a>` : '—'}</td>
+            <td style="text-align:right;white-space:nowrap">${x.now.state === 'none' ? `<button class="btn sm" data-ask="${x.id}">${t('ask')}</button> ` : ''}<a class="btn sm" href="#new-${x.id}">${t('task_b')}</a> <button class="btn sm" data-abs="${x.id}" data-n="${esc(x.name)}">${t('absence')}</button></td></tr>`).join('')}</tbody></table></div>
+          <p class="mu" style="margin:10px 0 0;font-size:13px">${t('foot')}</p>`
+        : `<div class="card sec"><p style="margin:0">${t('empty')}</p></div>`;
+      tc.querySelectorAll('tr[data-id]').forEach(r => r.onclick = e => { if (e.target.closest('button,a')) return; location.hash = '#person-' + r.dataset.id; });
+      tc.querySelectorAll('[data-abs]').forEach(b => b.onclick = () => absForm({ id: +b.dataset.abs, name: b.dataset.n }, () => team(m, sub)));
+      tc.querySelectorAll('[data-ask]').forEach(b => b.onclick = async () => { try { await web('where_ask', { emp_id: +b.dataset.ask }); UI.toast(t('asked')); } catch (e) { UI.toast(e.message); } });
     }
 
     // ---------- форма відсутності (керівник) ----------
@@ -102,18 +126,19 @@
     }
 
     // ---------- відсутності ----------
-    async function absences(m) {
-      m.innerHTML = `<div class="mh"><div><h1>${t('abs')}</h1><p class="lead" style="margin:4px 0 0">${t('abs_lead')}</p></div><button class="btn pri" id="aa">${ic('plus')} ${t('add_abs')}</button></div>
-        <section class="card sec"><h2>${t('reqs')}</h2><div id="rq">…</div></section><section class="card sec"><h2>${t('journal')}</h2><div id="jr">…</div></section>`;
-      m.querySelector('#aa').onclick = () => absForm(null, () => absences(m));
+    async function absences(m, inner) {
+      m.innerHTML = `${inner ? `<p class="mu" style="margin:0;font-size:14px">${t('abs_lead')}</p><button id="aa" hidden></button><div id="rq" hidden></div>`
+          : `<div class="mh"><div><h1>${t('abs')}</h1><p class="lead" style="margin:4px 0 0">${t('abs_lead')}</p></div><button class="btn pri" id="aa">${ic('plus')} ${t('add_abs')}</button></div>
+        <section class="card sec"><h2>${t('reqs')}</h2><div id="rq">…</div></section>`}<section class="card sec"><h2>${t('journal')}</h2><div id="jr">…</div></section>`;
+      m.querySelector('#aa').onclick = () => absForm(null, () => absences(m, inner));
       try {
         const items = (await web('absence_reqs')).items || [];
         const box = m.querySelector('#rq');
         box.innerHTML = items.length ? items.map(r => `<div class="sess"><div class="t"><b>${esc(r.emp.name)} — ${t('k_' + r.kind)}, ${fd(r.from)}${r.to !== r.from ? '–' + fd(r.to) : ''}</b><span>${esc(r.note || '')}</span></div>
             <button class="btn sm pri" data-ok="${r.id}">${t('approve')}</button><button class="btn sm" data-no="${r.id}">${t('reject')}</button></div>`).join('') : `<p style="margin:0">${t('no_reqs')}</p>`;
-        box.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { try { await web('absence_decide', { id: +b.dataset.ok, ok: true }); absences(m); ctx.refreshCounts(); } catch (e) { UI.toast(e.message); } });
+        box.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { try { await web('absence_decide', { id: +b.dataset.ok, ok: true }); absences(m, inner); ctx.refreshCounts(); } catch (e) { UI.toast(e.message); } });
         box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => UI.modal(`<h2>${t('reject')}</h2><label class="f">${t('reason')}<input class="in" id="rr"></label><div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('reject')}</button></div>`,
-          (el, close) => { el.querySelector('#ro').onclick = async () => { try { await web('absence_decide', { id: +b.dataset.no, ok: false, reason: el.querySelector('#rr').value }); close(); absences(m); } catch (e) { UI.toast(e.message); } }; }));
+          (el, close) => { el.querySelector('#ro').onclick = async () => { try { await web('absence_decide', { id: +b.dataset.no, ok: false, reason: el.querySelector('#rr').value }); close(); absences(m, inner); } catch (e) { UI.toast(e.message); } }; }));
       } catch (e) { m.querySelector('#rq').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
       try {
         const items = (await web('absences')).items || [];
@@ -121,7 +146,7 @@
         box.innerHTML = items.length ? `<table class="tb"><tbody>${items.map(a => `<tr style="cursor:default"><td><b>${esc(a.emp.name)}</b> <span class="mono" style="color:var(--mu)">${esc(a.emp.tab)}</span></td>
             <td><span class="pill p-bl">${t('k_' + a.kind)}</span></td><td>${fd(a.from)}${a.to !== a.from ? ' – ' + fd(a.to) : ''}</td><td style="color:var(--mu);font-size:13px">${esc(a.note || '')}${a.by ? ' · ' + t('by') + ': ' + esc(a.by) : ''}</td>
             <td style="text-align:right"><button class="btn sm" data-del="${a.id}">${t('del')}</button></td></tr>`).join('')}</tbody></table>` : `<p style="margin:0">${t('nothing')}</p>`;
-        box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm(t('del_q'))) return; try { await web('absence_delete', { id: +b.dataset.del }); absences(m); } catch (e) { UI.toast(e.message); } });
+        box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm(t('del_q'))) return; try { await web('absence_delete', { id: +b.dataset.del }); absences(m, inner); } catch (e) { UI.toast(e.message); } });
       } catch (e) { m.querySelector('#jr').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
     }
 

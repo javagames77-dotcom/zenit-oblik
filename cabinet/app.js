@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.8';
+  const VER = '1.9';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -84,7 +84,7 @@
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.5"/>',
-    cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', down: '<path d="M12 3v12M6 11l6 6 6-6M4 21h16"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', clip: '<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', down: '<path d="M12 3v12M6 11l6 6 6-6M4 21h16"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
     users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', tag: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
@@ -207,12 +207,12 @@
   ];
   function side() {
     const r = S.route;
-    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) || (id === 'team' && r.startsWith('person-')) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
+    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) || (id === 'team' && (r.startsWith('person-') || r.startsWith('team-'))) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
       <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
-      ${has('head') || has('lead') || has('admin') || has('hr') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true)}${it('abs', 'cal', 'abs', true, 'abs')}${it('ts', 'grid', 'ts', true)}` : ''}
+      ${has('head') || has('lead') || has('admin') || has('hr') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs', true)}` : ''}
       <div class="sg">${t('g_mod')}</div>
       ${MOD.filter(m => m[3]()).map(m => `<a class="si" href="${m[2]}" target="_blank" rel="noopener">${ic(m[1])}<span>${t(m[0])}</span>${ic('ext').replace('class="ico"', 'class="ico ext"')}</a>`).join('')}
@@ -229,7 +229,8 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (!/^(task|person|new)-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
+    if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -239,7 +240,7 @@
       <div class="layout">${side()}<main class="main" id="main"></main></div>`;
     const m = document.getElementById('main');
     if (S.route === 'profile') return renderProfile(m);
-    const TK = window.ZATasks ? ZATasks.api({ web, esc, ic, lang: () => lang, has, refreshCounts }) : null;
+    const TK = window.ZATasks ? ZATasks.api({ web, esc, ic, lang: () => lang, has, refreshCounts, me: () => S.user && S.user.id }) : null;
     document.getElementById('bell').onclick = e => { if (TK) TK.bell(e.currentTarget); };
     refreshCounts();
     if (S.route === 'users' && window.ZAUsers) return ZAUsers.mount(m, { web, esc, ic, lang: () => lang, tr: t });
@@ -248,8 +249,11 @@
     if (TK && S.route === 'new') return TK.create(m);
     if (TK && S.route.startsWith('new-')) return TK.create(m, +S.route.slice(4));
     if (TK && S.route.startsWith('task-')) return TK.card(m, +S.route.slice(5));
-    const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts }) : null;
-    if (TM && S.route === 'team') return TM.team(m);
+    const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts,
+      tabel: el => window.ZATabel && ZATabel.mount(el, { web, esc, ic, lang: () => lang }, { embedded: true }),
+      tasksTable: (el, f) => TK && TK.table(el, f) }) : null;
+    if (TM && S.route === 'team') return TM.team(m, 'list');
+    if (TM && S.route.startsWith('team-')) return TM.team(m, S.route.slice(5));
     if (TM && S.route === 'abs') return TM.absences(m);
     if (S.route === 'dirs' && window.ZADirs) return ZADirs.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'ts' && window.ZATabel) return ZATabel.mount(m, { web, esc, ic, lang: () => lang });

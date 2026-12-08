@@ -37,12 +37,19 @@
       pick_exec: 'Новый исполнитель', board_lead: 'Перетащите карточку в другую колонку, чтобы сменить этап. Закрытые — за последние 7 дней.', no_move: 'Так переместить нельзя: этапы идут по очереди — Новая → В работе → На проверке → Закрыта'
     }
   };
+
+  Object.assign(TX.uk, { f_open: 'Відкриті', f_cl: 'Закриті', f_all: 'Усі', n_tasks: 'завдань', c_task: 'Завдання', c_status: 'Статус', c_parts: 'Учасники', c_due: 'Строк',
+    wait_you: 'чекає вас', k_open: 'Відкритих завдань', k_work: 'В роботі', k_check: 'На перевірці', k_blk: 'Блокери', k_closed: 'Закрито за тиждень',
+    all_dirs: 'Напрям: усі', all_kinds: 'Вид: усі', only_mine: 'Лише мої', add_task: 'Додати завдання', exec_l: 'Виконавець', drag_hint: 'Перетягніть картку, щоб змінити етап', pool_l: 'Черга заявок' });
+  Object.assign(TX.ru, { f_open: 'Открытые', f_cl: 'Закрытые', f_all: 'Все', n_tasks: 'задач', c_task: 'Задача', c_status: 'Статус', c_parts: 'Участники', c_due: 'Срок',
+    wait_you: 'ждёт вас', k_open: 'Открытых задач', k_work: 'В работе', k_check: 'На проверке', k_blk: 'Блокеры', k_closed: 'Закрыто за неделю',
+    all_dirs: 'Направление: все', all_kinds: 'Тип: все', only_mine: 'Только мои', add_task: 'Добавить задачу', exec_l: 'Исполнитель', drag_hint: 'Перетащите карточку, чтобы сменить этап', pool_l: 'Очередь заявок' });
   const TYPES = ['order', 'it', 'aho', 'car'];
   const TYPE_IC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck' };
   const ST_CLS = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
   const STEPS = ['new', 'work', 'check', 'closed'];
   const MOVE = { 'new>work': 'take', 'work>check': 'done', 'check>closed': 'accept', 'check>work': 'return' };
-  const st = { filter: 'mine', q: '', type: '', dirs: null };
+  const st = { filter: 'mine', mf: 'part', q: '', type: '', dir: '', mine: false, dirs: null };
 
   function api(ctx) {
     const { web, esc, ic, lang, has } = ctx;
@@ -60,43 +67,82 @@
           ${x.due ? `<span class="${x.overdue ? 'od' : ''}">${t('due')}: ${fd(x.due)}${x.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}
           ${x.msgs ? `<span>${x.msgs} ${t('msgs')}</span>` : ''}</div></a>`;
 
+
+    // аватарки учасників, як у макеті
+    const PAL = [['#1B1B1B', '#fff'], ['#2350B8', '#fff'], ['#E36A1C', '#fff'], ['#1E6B33', '#fff'], ['#5B36B8', '#fff'], ['#0F766E', '#fff'], ['#B42318', '#fff'], ['#FBE3D2', '#9A3D0B']];
+    const av = (p, sz) => { if (!p || !p.name) return ''; const w = p.name.trim().split(/\s+/); const ini = ((w[0] || '')[0] || '') + ((w[1] || '')[0] || '');
+      let h = 0; for (const c of p.name) h = (h * 31 + c.charCodeAt(0)) >>> 0; const c = PAL[h % PAL.length];
+      return `<span class="tav" title="${esc(p.name)}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px;background:${c[0]};color:${c[1]}">${esc(ini.toUpperCase())}</span>`; };
+    const avs = (x, sz) => { const ps = [x.author, x.exec].filter((p, i, a) => p && p.name && a.findIndex(q => q && q.kind === p.kind && q.id === p.id) === i); return `<span class="tavs">${ps.map(p => av(p, sz)).join('')}</span>`; };
+    const meId = () => ctx.me ? ctx.me() : null;
+    const waits = x => { const me = meId(); return me && ((x.exec && x.exec.kind === 'emp' && x.exec.id === me && ['new', 'work'].includes(x.status)) || (x.author && x.author.kind === 'emp' && x.author.id === me && x.status === 'check')); };
+    const dchip = x => x.direction ? `<span class="pill p-mu">${esc(x.direction)}</span>` : '';
+
     // ---------- мої завдання ----------
+    async function table(box, filter) {
+      box.innerHTML = t('loading');
+      try {
+        const items = (await web('tasks', { filter })).items || [];
+        box.innerHTML = items.length ? `<div class="card tw"><table class="tt2"><thead><tr><th>№</th><th>${t('c_task')}</th><th>${t('c_status')}</th><th>${t('c_parts')}</th><th>${t('c_due')}</th></tr></thead><tbody>
+          ${items.map(x => `<tr data-id="${x.id}"><td class="tn">#${x.id}</td>
+            <td><a class="tl2" href="#task-${x.id}">${esc(x.title)}</a><div class="chips">${dchip(x)}${tp(x.type)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.blocker ? `<span class="pill p-er">${t('a_blocker')}</span>` : ''}${waits(x) ? `<span class="pill p-wy">${t('wait_you')}</span>` : ''}</div></td>
+            <td>${sp(x.status)}</td><td>${avs(x, 30)}</td><td class="${x.overdue ? 'od' : 'mu'}" style="white-space:nowrap">${x.due ? fd(x.due) : '—'}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="card sec">${t('empty')}</div>`;
+        box.querySelectorAll('tr[data-id]').forEach(r => r.onclick = e => { if (!e.target.closest('a')) location.hash = '#task-' + r.dataset.id; });
+        return items.length;
+      } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return 0; }
+    }
+
     async function my(m) {
-      const fl = ['mine', 'from_me'].concat(has('exec') ? ['pool'] : []).concat(has('head') || has('lead') || has('admin') ? ['team'] : []).concat(['closed']);
-      if (!fl.includes(st.filter)) st.filter = 'mine';
+      const fl = [['part', 'f_open'], ['part_closed', 'f_cl'], ['part_all', 'f_all']].concat(has('exec') ? [['pool', 'pool_l']] : []);
+      if (!fl.some(f => f[0] === st.mf)) st.mf = 'part';
       m.innerHTML = `<div class="mh"><h1>${t('my')}</h1><a class="btn pri" href="#new">${ic('plus')} ${t('new_t')}</a></div>
-        <div class="tabs2" id="tf">${fl.map(k => `<button data-f="${k}" class="${st.filter === k ? 'on' : ''}">${t('f_' + k)}<span class="cn" data-c="${k}"></span></button>`).join('')}</div>
+        <div class="tbar"><div class="seg" id="tf">${fl.map(f => `<button data-f="${f[0]}" class="${st.mf === f[0] ? 'on' : ''}">${t(f[1])}<span class="cn" data-c="${f[0]}"></span></button>`).join('')}</div><span class="mu" id="tn"></span></div>
         <div id="tlist">${t('loading')}</div>`;
-      m.querySelector('#tf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.filter = b.dataset.f; m.querySelectorAll('#tf button').forEach(x => x.classList.toggle('on', x === b)); load(); };
-      web('task_counts').then(c => { const map = { mine: c.mine, from_me: c.check, pool: c.pool }; Object.keys(map).forEach(k => { const el = m.querySelector(`[data-c="${k}"]`); if (el && map[k]) el.textContent = map[k]; }); }).catch(() => {});
-      const load = async () => {
-        const box = m.querySelector('#tlist'); box.innerHTML = t('loading');
-        try { const items = (await web('tasks', { filter: st.filter })).items || []; box.innerHTML = items.length ? `<div class="tlist">${items.map(row).join('')}</div>` : `<div class="card sec">${t('empty')}</div>`; }
-        catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
-      };
+      m.querySelector('#tf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.mf = b.dataset.f; m.querySelectorAll('#tf button').forEach(x => x.classList.toggle('on', x === b)); load(); };
+      web('task_counts').then(c => { const el = m.querySelector('[data-c="pool"]'); if (el && c.pool) el.textContent = c.pool; }).catch(() => {});
+      const load = async () => { const n = await table(m.querySelector('#tlist'), st.mf); m.querySelector('#tn').textContent = n + ' ' + t('n_tasks'); };
       load();
     }
 
     // ---------- дошка ----------
     async function board(m) {
-      m.innerHTML = `<div class="mh"><div><h1>${t('board')}</h1><p class="lead" style="margin:4px 0 0">${t('board_lead')}</p></div><a class="btn pri" href="#new">${ic('plus')} ${t('new_t')}</a></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="in" id="bq" placeholder="${t('search')}" value="${esc(st.q)}" style="width:260px">
-          <select class="in" id="bt" style="width:auto"><option value="">${t('all_types')}</option>${TYPES.map(x => `<option value="${x}" ${st.type === x ? 'selected' : ''}>${t('t_' + x)}</option>`).join('')}</select></div>
+      const ds = await dirs();
+      m.innerHTML = `<div class="mh"><h1>${t('board')}</h1><span class="mu">${t('drag_hint')}</span></div>
+        <div class="card kpis" id="kp"></div>
+        <div class="tbar"><div class="tbl"><input class="in" id="bq" placeholder="${t('search')}" value="${esc(st.q)}" style="width:260px">
+          <select class="in" id="bdir" style="width:auto"><option value="">${t('all_dirs')}</option>${ds.map(d => `<option value="${d.id}" ${String(st.dir) === String(d.id) ? 'selected' : ''}>${esc(lang() === 'ru' ? d.name_ru : d.name_uk)}</option>`).join('')}</select>
+          <select class="in" id="bt" style="width:auto"><option value="">${t('all_kinds')}</option>${TYPES.map(x => `<option value="${x}" ${st.type === x ? 'selected' : ''}>${t('t_' + x)}</option>`).join('')}</select>
+          <label class="chk"><input type="checkbox" id="bmine" ${st.mine ? 'checked' : ''}> ${t('only_mine')}</label></div>
+          <a class="btn pri" href="#new">${ic('plus')} ${t('new_t')}</a></div>
         <div class="bd" id="bd">${t('loading')}</div>`;
-      let tm = null;
+      let tm = null, all = [];
       m.querySelector('#bq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { st.q = e.target.value.trim(); load(); }, 300); };
       m.querySelector('#bt').onchange = e => { st.type = e.target.value; load(); };
+      m.querySelector('#bdir').onchange = e => { st.dir = e.target.value; load(); };
+      m.querySelector('#bmine').onchange = e => { st.mine = e.target.checked; paint(); };
+      const DOT = { new: '#9ca3af', work: '#F38435', check: '#0f766e', closed: '#15803d' };
+      const card = x => `<a class="bcard" href="#task-${x.id}" draggable="true" data-id="${x.id}" data-st="${x.status}">
+          <div class="bt"><span class="tn">#${x.id}</span>${tp(x.type)}</div><b>${esc(x.title)}</b>
+          ${x.direction || x.priority === 'urgent' || waits(x) ? `<div class="chips">${dchip(x)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${waits(x) ? `<span class="pill p-wy">${t('wait_you')}</span>` : ''}</div>` : ''}
+          ${x.blocker ? `<div class="blk"><b>${t('a_blocker')}:</b> ${esc(x.blocker)}</div>` : ''}
+          <div class="bx">${t('exec_l')}: <b>${x.exec ? esc(x.exec.name) : t('no_exec')}</b></div>
+          <div class="bf">${avs(x, 26)}<span class="meta">${x.msgs ? `<span>${ic('msg')}${x.msgs}</span>` : ''}${x.media ? `<span>${ic('clip')}${x.media}</span>` : ''}${x.due ? `<span class="${x.overdue ? 'od' : ''}">${ic('cal')}${fd(x.due)}</span>` : ''}</span></div></a>`;
+      const paint = () => {
+        const me = meId(), box = m.querySelector('#bd');
+        const items = st.mine ? all.filter(x => [x.author, x.exec].some(p => p && p.kind === 'emp' && p.id === me)) : all;
+        const open = all.filter(x => !['closed', 'cancelled'].includes(x.status));
+        const k = (n, l, c) => `<div><b style="color:${c || 'var(--ink)'}">${n}</b><span>${l}</span></div>`;
+        m.querySelector('#kp').innerHTML = k(open.length, t('k_open')) + k(open.filter(x => x.status === 'work').length, t('k_work'), '#B45309') + k(open.filter(x => x.status === 'check').length, t('k_check'), '#2350B8')
+          + k(open.filter(x => x.blocker).length, t('k_blk'), 'var(--er)') + k(all.filter(x => x.status === 'closed').length, t('k_closed'), 'var(--ok)');
+        box.innerHTML = STEPS.map(s => { const col = items.filter(x => s === 'closed' ? ['closed', 'cancelled'].includes(x.status) : x.status === s);
+          return `<div class="bcol" data-col="${s}"><div class="bh"><span class="dot" style="background:${DOT[s]}"></span><span class="bl">${t('s_' + s)}</span><span class="bcn">${col.length}</span></div>
+            ${col.map(card).join('')}${s === 'new' ? `<a class="badd" href="#new">+ ${t('add_task')}</a>` : ''}</div>`; }).join('');
+        drag(box);
+      };
       const load = async () => {
-        const box = m.querySelector('#bd');
-        try {
-          const items = (await web('tasks', { filter: 'board', q: st.q, type: st.type })).items || [];
-          box.innerHTML = STEPS.map(s => { const col = items.filter(x => s === 'closed' ? ['closed', 'cancelled'].includes(x.status) : x.status === s);
-            return `<div class="bcol" data-col="${s}"><div class="bh">${sp(s)}<span>${col.length}</span>${s === 'closed' ? `<small>${t('closed7')}</small>` : ''}</div>
-              ${col.map(x => `<a class="bcard" href="#task-${x.id}" draggable="true" data-id="${x.id}" data-st="${x.status}">${tp(x.type)}<b>${esc(x.title)}</b>
-                <span>#${x.id} · ${x.exec ? esc(x.exec.name) : t('no_exec')}</span>
-                ${x.due || x.priority === 'urgent' || x.blocker ? `<span class="bm">${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.blocker ? `<span class="pill p-er">${t('a_blocker')}</span>` : ''}${x.due ? `<span class="${x.overdue ? 'od' : ''}">${fd(x.due)}</span>` : ''}</span>` : ''}</a>`).join('')}</div>`; }).join('');
-          drag(box);
-        } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+        try { all = (await web('tasks', { filter: 'board', q: st.q, type: st.type, direction_id: st.dir })).items || []; paint(); }
+        catch (e) { m.querySelector('#bd').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
       };
       const drag = box => {
         let cur = null;
@@ -270,10 +316,19 @@
       } catch (e) { pop.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
     }
 
-    return { my, board, create, card, bell, t };
+    return { table, my, board, create, card, bell, t };
   }
 
-  const CSS = `.mh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  const CSS = `.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.tbl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mu{color:var(--mu);font-size:14px}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:2px}.seg button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--mu);font-size:14px;display:flex;align-items:center}.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}.seg .cn:not(:empty){margin-left:6px;background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;padding:1px 7px}
+.tw{overflow-x:auto;padding:0}.tt2{width:100%;border-collapse:collapse;min-width:720px}.tt2 th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:left;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--bd)}.tt2 td{padding:12px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}.tt2 tbody tr{cursor:pointer}.tt2 tbody tr:hover{background:var(--bg)}.tt2 tbody tr:last-child td{border-bottom:0}
+.tl2{color:var(--ink);font-weight:700;text-decoration:none;font-size:15.5px}.tl2:hover{color:var(--or-ink)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.p-wy{background:var(--or);color:#1B1B1B}
+.tavs{display:inline-flex}.tav{border-radius:50%;display:inline-grid;place-items:center;font-weight:800;flex:none;border:2px solid var(--card);margin-left:-7px}.tavs .tav:first-child{margin-left:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));overflow:hidden;padding:0}.kpis>div{padding:16px 20px;border-left:1px solid var(--bd);display:flex;flex-direction:column;gap:2px}.kpis>div:first-child{border-left:0}.kpis b{font-size:28px;font-weight:800;line-height:1.1}.kpis span{color:var(--mu);font-size:14px}
+.bh .dot{width:9px;height:9px;border-radius:50%}.bh .bl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.bh .bcn{margin-left:auto;background:var(--card);border:1px solid var(--bd);border-radius:999px;font-size:12px;min-width:24px;text-align:center;padding:1px 7px}
+.bcard .bt{display:flex;justify-content:space-between;align-items:center;gap:6px}.bcard .bx{font-size:12.5px;color:var(--mu)}.bcard .bx b{color:var(--ink);font-weight:700}.bcard .bf{display:flex;align-items:center;justify-content:space-between;gap:8px}.meta{display:flex;gap:10px;font-size:12.5px;color:var(--mu);align-items:center}.meta span{display:inline-flex;align-items:center;gap:3px}.meta .ico{width:14px;height:14px}
+.blk{background:var(--er-bg);color:var(--er);border-radius:8px;padding:6px 8px;font-size:12.5px}.badd{border:1px dashed var(--bd);border-radius:12px;padding:9px;text-align:center;font-size:14px;font-weight:700;color:var(--mu);text-decoration:none}.badd:hover{border-color:var(--or);color:var(--ink)}
+.mh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .tp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px 3px 8px;border-radius:999px;white-space:nowrap}
 .tp .ico{width:16px;height:16px}.tp-order{background:#EEE8FD;color:#5B36B8}.tp-it{background:#E4ECFD;color:#2350B8}.tp-aho{background:#E3F4E6;color:#1E6B33}.tp-car{background:var(--or-soft);color:var(--or-ink)}
 .tn{font-family:"PT Mono",monospace;color:var(--mu);font-size:13px}
@@ -284,9 +339,9 @@
 .od{color:var(--er)!important;font-weight:700}
 .tabs2 .cn:not(:empty){margin-left:6px;background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;padding:1px 7px}
 .bd{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:stretch;overflow:auto;min-height:calc(100vh - 260px)}
-.bcol{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.bcol{background:rgba(0,0,0,.045);border:0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 .bh{display:flex;align-items:center;gap:8px;font-weight:700;padding:2px 4px}.bh small{color:var(--mu);font-weight:400;margin-left:auto}
-.bcard{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);text-decoration:none;color:var(--ink);font-size:14px}
+.bcard{display:flex;flex-direction:column;gap:8px;padding:12px 13px;border:1px solid var(--bd);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-size:14px}
 .bcard:hover{border-color:var(--or)}.bcard>span{font-size:12px;color:var(--mu)}.bcard .tp{align-self:flex-start}.bm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .tcard{padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;align-items:flex-start;font-size:14px;color:var(--mu)}.tcard.on{border-color:var(--or);box-shadow:0 0 0 3px var(--or-soft)}
