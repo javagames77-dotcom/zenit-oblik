@@ -44,6 +44,12 @@
   Object.assign(TX.ru, { f_open: 'Открытые', f_cl: 'Закрытые', f_all: 'Все', n_tasks: 'задач', c_task: 'Задача', c_status: 'Статус', c_parts: 'Участники', c_due: 'Срок',
     wait_you: 'ждёт вас', k_open: 'Открытых задач', k_work: 'В работе', k_check: 'На проверке', k_blk: 'Блокеры', k_closed: 'Закрыто за неделю',
     all_dirs: 'Направление: все', all_kinds: 'Тип: все', only_mine: 'Только мои', add_task: 'Добавить задачу', exec_l: 'Исполнитель', drag_hint: 'Перетащите карточку, чтобы сменить этап', pool_l: 'Очередь заявок', q_pos: 'Ваша очередь: что делать сначала', wishes: 'Мои пожелания', wishes_lead: 'ваш порядок приоритетов. Фактический порядок работы задаёт руководитель.', in_q: 'в очереди разработчика', pinned_l: 'закреплено', no_dev: 'ещё не назначен разработчик', coex: 'Соисполнители', coex_hint: 'Можно добавить несколько человек — они видят задачу, пишут в обсуждение, могут взять и сдать работу.', coex_add: 'Добавить', coex_ph: 'ФИО или табельный №, от 2 букв', ev_member: 'участники', rm_q: 'Убрать из задачи?', added: 'Добавлено', removed: 'Убрано', close: 'Закрыть' });
+  Object.assign(TX.uk, { ap_pend: 'На погодженні', ap_by_pm: 'погоджує ПМ', ap_by_lead: 'погоджує керівництво', ap_by: 'погоджує', a_appr_ok: 'Погодити', a_appr_no: 'Відхилити', a_appr_ask: 'Уточнити',
+    ap_banner: 'Завдання чекає погодження — виконавці його ще не бачать.', ap_you: 'Вирішіть: погодити, відхилити або поставити питання автору.', ap_done: 'Погоджено', ap_rej: 'Не погоджено',
+    ap_cmt: 'Коментар (необов’язково)', ap_reason: 'Чому не погоджено', ap_q: 'Питання автору', ap_strip: 'Чекають вашого погодження', ap_open: 'Переглянути', ap_only: 'На погодженні', ev_approve: 'погодження', ap_ok_t: 'Погоджено', ap_list: 'Чекають вашого погодження', sent: 'Надіслано' });
+  Object.assign(TX.ru, { ap_pend: 'На согласовании', ap_by_pm: 'согласует ПМ', ap_by_lead: 'согласует руководство', ap_by: 'согласует', a_appr_ok: 'Согласовать', a_appr_no: 'Отклонить', a_appr_ask: 'Уточнить',
+    ap_banner: 'Задача ждёт согласования — исполнители её ещё не видят.', ap_you: 'Решите: согласовать, отклонить или задать вопрос автору.', ap_done: 'Согласовано', ap_rej: 'Не согласовано',
+    ap_cmt: 'Комментарий (необязательно)', ap_reason: 'Почему не согласовано', ap_q: 'Вопрос автору', ap_strip: 'Ждут вашего согласования', ap_open: 'Посмотреть', ap_only: 'На согласовании', ev_approve: 'согласование', ap_ok_t: 'Согласовано', ap_list: 'Ждут вашего согласования', sent: 'Отправлено' });
   const TYPES = ['order', 'it', 'aho', 'car', 'dev'];
   const TYPE_IC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck', dev: 'code' };
   const ST_CLS = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
@@ -63,7 +69,7 @@
     const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
     const dirs = async () => { if (!st.dirs) { try { st.dirs = (await web('dirs')).items || []; } catch (e) { st.dirs = []; } } return st.dirs; };
     const row = x => `<a class="trow" href="#task-${x.id}">
-        <div class="tl">${tpx(x)}<b>${esc(x.title)}</b><span class="tn">#${x.id}</span>${x.blocker ? `<span class="pill p-er">${t('a_blocker')}</span>` : ''}</div>
+        <div class="tl">${tpx(x)}<b>${esc(x.title)}</b><span class="tn">#${x.id}</span>${x.appr && x.appr.state === 'pending' ? `<span class="pill p-wy">${t('ap_pend')}</span>` : ''}${x.blocker ? `<span class="pill p-er">${t('a_blocker')}</span>` : ''}</div>
         <div class="tm">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}
           <span>${esc(x.author && x.author.name || '')} → ${x.exec ? esc(x.exec.name) : `<i>${t('no_exec')}</i>`}</span>
           ${x.due ? `<span class="${x.overdue ? 'od' : ''}">${t('due')}: ${fd(x.due)}${x.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}
@@ -78,7 +84,8 @@
     const avs = (x, sz) => { const ps = [x.author, x.exec].concat(x.members || []).filter((p, i, a) => p && p.name && a.findIndex(q => q && q.kind === p.kind && q.id === p.id) === i); return `<span class="tavs">${ps.map(p => av(p, sz)).join('')}</span>`; };
     const meId = () => ctx.me ? ctx.me() : null;
     const waits = x => { const me = meId(); return me && ((((x.exec && x.exec.kind === 'emp' && x.exec.id === me) || (x.members || []).some(p => p && p.kind === 'emp' && p.id === me)) && ['new', 'work'].includes(x.status)) || (x.author && x.author.kind === 'emp' && x.author.id === me && x.status === 'check')); };
-    const dchip = x => x.direction ? `<span class="pill p-mu">${esc(x.direction)}</span>` : '';
+    const dchip = x => (x.appr && x.appr.state === 'pending' ? `<span class="pill p-wy">${t('ap_pend')}</span>` : '') + (x.direction ? `<span class="pill p-mu">${esc(x.direction)}</span>` : '');
+    const apWho = ap => ap.emp ? t('ap_by') + ': ' + esc(ap.emp.name) : ap.who === 'pm' ? t('ap_by_pm') : t('ap_by_lead');
 
     // ---------- мої завдання ----------
     async function table(box, filter) {
@@ -97,13 +104,19 @@
 
     async function my(m) {
       const fl = [['part', 'f_open'], ['part_closed', 'f_cl'], ['part_all', 'f_all']].concat(has('exec') ? [['pool', 'pool_l']] : []);
-      if (!fl.some(f => f[0] === st.mf)) st.mf = 'part';
+      if (!fl.some(f => f[0] === st.mf) && st.mf !== 'approve') st.mf = 'part';
       m.innerHTML = `<div class="mh"><h1>${t('my')}</h1><a class="btn pri" href="#new">${ic('plus')} ${t('new_t')}</a></div>
-        <div id="wish"></div>
+        <div id="apst"></div><div id="wish"></div>
         <div class="tbar"><div class="seg" id="tf">${fl.map(f => `<button data-f="${f[0]}" class="${st.mf === f[0] ? 'on' : ''}">${t(f[1])}<span class="cn" data-c="${f[0]}"></span></button>`).join('')}</div><span class="mu" id="tn"></span></div>
         <div id="tlist">${t('loading')}</div>`;
       m.querySelector('#tf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.mf = b.dataset.f; m.querySelectorAll('#tf button').forEach(x => x.classList.toggle('on', x === b)); load(); };
-      web('task_counts').then(c => { const el = m.querySelector('[data-c="pool"]'); if (el && c.pool) el.textContent = c.pool; }).catch(() => {});
+      web('task_counts').then(c => { const el = m.querySelector('[data-c="pool"]'); if (el && c.pool) el.textContent = c.pool;
+        const ap = m.querySelector('#apst');
+        if (c.approve || st.mf === 'approve') ap.innerHTML = `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-color:#F3C08F;background:var(--or-soft)">${ic('check')}<b style="flex:1">${t('ap_strip')}: ${c.approve || 0}</b>
+            ${st.mf === 'approve' ? `<button class="btn sm" id="apx">${t('f_open')}</button>` : `<button class="btn sm pri" id="apgo">${t('ap_open')}</button>`}</div>`;
+        const go = ap.querySelector('#apgo'); if (go) go.onclick = () => { st.mf = 'approve'; my(m); };
+        const bx = ap.querySelector('#apx'); if (bx) bx.onclick = () => { st.mf = 'part'; my(m); };
+      }).catch(() => {});
       const wish = async () => {
         const box = m.querySelector('#wish'); let items = [];
         try { items = (await web('wishes')).items || []; } catch (e) { return; }
@@ -126,7 +139,8 @@
         <div class="tbar"><div class="tbl"><input class="in" id="bq" placeholder="${t('search')}" value="${esc(st.q)}" style="width:260px">
           <select class="in" id="bdir" style="width:auto"><option value="">${t('all_dirs')}</option>${ds.map(d => `<option value="${d.id}" ${String(st.dir) === String(d.id) ? 'selected' : ''}>${esc(lang() === 'ru' ? d.name_ru : d.name_uk)}</option>`).join('')}</select>
           <select class="in" id="bt" style="width:auto"><option value="">${t('all_kinds')}</option>${TYPES.map(x => `<option value="${x}" ${st.type === x ? 'selected' : ''}>${t('t_' + x)}</option>`).join('')}</select>
-          <label class="chk"><input type="checkbox" id="bmine" ${st.mine ? 'checked' : ''}> ${t('only_mine')}</label></div>
+          <label class="chk"><input type="checkbox" id="bmine" ${st.mine ? 'checked' : ''}> ${t('only_mine')}</label>
+          <label class="chk"><input type="checkbox" id="bap" ${st.ap ? 'checked' : ''}> ${t('ap_only')}</label></div>
           <a class="btn pri" href="#new">${ic('plus')} ${t('new_t')}</a></div>
         <div class="bd" id="bd">${t('loading')}</div>`;
       let tm = null, all = [];
@@ -134,16 +148,17 @@
       m.querySelector('#bt').onchange = e => { st.type = e.target.value; load(); };
       m.querySelector('#bdir').onchange = e => { st.dir = e.target.value; load(); };
       m.querySelector('#bmine').onchange = e => { st.mine = e.target.checked; paint(); };
+      m.querySelector('#bap').onchange = e => { st.ap = e.target.checked; paint(); };
       const DOT = { new: '#9ca3af', work: '#F38435', check: '#0f766e', closed: '#15803d' };
       const card = x => `<a class="bcard" href="#task-${x.id}" draggable="true" data-id="${x.id}" data-st="${x.status}">
           <div class="bt"><span class="tn">#${x.id}</span>${tpx(x)}</div><b>${esc(x.title)}</b>
-          ${x.direction || x.priority === 'urgent' || waits(x) ? `<div class="chips">${dchip(x)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${waits(x) ? `<span class="pill p-wy">${t('wait_you')}</span>` : ''}</div>` : ''}
+          ${x.direction || (x.appr && x.appr.state === 'pending') || x.priority === 'urgent' || waits(x) ? `<div class="chips">${dchip(x)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${waits(x) ? `<span class="pill p-wy">${t('wait_you')}</span>` : ''}</div>` : ''}
           ${x.blocker ? `<div class="blk"><b>${t('a_blocker')}:</b> ${esc(x.blocker)}</div>` : ''}
           <div class="bx">${t('exec_l')}: <b>${x.exec ? esc(x.exec.name) : t('no_exec')}</b></div>
           <div class="bf">${avs(x, 26)}<span class="meta">${x.msgs ? `<span>${ic('msg')}${x.msgs}</span>` : ''}${x.media ? `<span>${ic('clip')}${x.media}</span>` : ''}${x.due ? `<span class="${x.overdue ? 'od' : ''}">${ic('cal')}${fd(x.due)}</span>` : ''}</span></div></a>`;
       const paint = () => {
         const me = meId(), box = m.querySelector('#bd');
-        const items = st.mine ? all.filter(x => [x.author, x.exec].concat(x.members || []).some(p => p && p.kind === 'emp' && p.id === me)) : all;
+        const items = (st.mine ? all.filter(x => [x.author, x.exec].concat(x.members || []).some(p => p && p.kind === 'emp' && p.id === me)) : all).filter(x => !st.ap || (x.appr && x.appr.state === 'pending'));
         const open = all.filter(x => !['closed', 'cancelled'].includes(x.status));
         const k = (n, l, c) => `<div><b style="color:${c || 'var(--ink)'}">${n}</b><span>${l}</span></div>`;
         m.querySelector('#kp').innerHTML = k(open.length, t('k_open')) + k(open.filter(x => x.status === 'work').length, t('k_work'), '#B45309') + k(open.filter(x => x.status === 'check').length, t('k_check'), '#2350B8')
@@ -277,6 +292,10 @@
           <div class="steps2">${STEPS.map((s, i) => { const mv = MOVE[tk.status + '>' + s], go = mv && a.includes(mv);
             return `<div class="${i < cur ? 'done' : i === cur ? 'cur' : ''}${go ? ' go' : ''}"${go ? ` data-a="${mv}" title="${t('a_' + mv)}"` : ''}>${tk.status === 'cancelled' && s === 'closed' ? t('s_cancelled') : t('s_' + s)}</div>`; }).join('')}</div>
           ${tk.blocker ? `<div class="err"><b>${t('a_blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
+          ${tk.appr && tk.appr.state === 'pending' ? `<div class="card" style="padding:14px 16px;border-color:#F3C08F;background:var(--or-soft);display:flex;flex-direction:column;gap:10px">
+              <div><b>${t('ap_pend')}</b> · ${apWho(tk.appr)}<div class="mu" style="font-size:14px;margin-top:2px">${a.includes('appr_ok') ? t('ap_you') : t('ap_banner')}</div></div>
+              ${a.includes('appr_ok') ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="appr_ok">${t('a_appr_ok')}</button><button class="btn" data-a="appr_no">${t('a_appr_no')}</button><button class="btn" data-a="appr_ask">${t('a_appr_ask')}</button></div>` : ''}</div>`
+            : tk.appr && tk.appr.by ? `<div class="mu" style="font-size:14px">${t(tk.appr.state === 'rejected' ? 'ap_rej' : 'ap_done')}: ${esc(tk.appr.by.name)}, ${fdt(tk.appr.at)}</div>` : ''}
           <div class="acts2">${btn('take', 1)}${btn('done', 1)}${btn('accept', 1)}${btn('return')}${btn('reopen')}${btn('reassign')}
             ${a.includes('blocker') ? `<button class="btn" data-a="${tk.blocker ? 'blocker_clear' : 'blocker'}">${t(tk.blocker ? 'a_blocker_clear' : 'a_blocker')}</button>` : ''}${btn('cancel')}</div>
           <div class="tcols"><div style="display:flex;flex-direction:column;gap:14px">
@@ -325,7 +344,13 @@
       const ask = (title, ph, cb) => UI.modal(`<h2>${title}</h2><textarea class="in" id="rt" rows="3" placeholder="${ph}" style="height:auto;padding:10px 14px"></textarea>
           <div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('ok')}</button></div>`,
         (el, close) => { el.querySelector('#ro').onclick = () => { const v = el.querySelector('#rt').value.trim(); if (!v) return el.querySelector('#rt').focus(); close(); cb(v); }; });
+      const appr = async (decision, comment) => { try { tk = (await web('task_appr', { id: tk.id, decision, comment })).task; paint(); ctx.refreshCounts(); UI.toast(decision === 'ok' ? t('ap_ok_t') : t('sent')); } catch (x) { UI.toast(x.message); } };
       const act = k => {
+        if (k === 'appr_ok') return UI.modal(`<h2>${t('a_appr_ok')}</h2><textarea class="in" id="rt" rows="2" placeholder="${t('ap_cmt')}" style="height:auto;padding:10px 14px"></textarea>
+            <div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('a_appr_ok')}</button></div>`,
+          (el, close) => { el.querySelector('#ro').onclick = () => { const v = el.querySelector('#rt').value.trim(); close(); appr('ok', v); }; });
+        if (k === 'appr_no') return ask(t('a_appr_no'), t('ap_reason'), v => appr('no', v));
+        if (k === 'appr_ask') return ask(t('a_appr_ask'), t('ap_q'), v => appr('ask', v));
         if (k === 'return') return ask(t('a_return'), t('reason_ph'), v => move('return', { comment: v }));
         if (k === 'cancel') return ask(t('a_cancel'), t('reason_ph'), v => move('cancel', { comment: v }));
         if (k === 'blocker') return ask(t('a_blocker'), t('blocker_ph'), v => move('blocker', { comment: v }));

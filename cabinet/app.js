@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.15';
+  const VER = '1.16';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -284,7 +284,7 @@
     chatCount(); alarmCount();
     try { CNT = await web('task_counts'); } catch (e) { return; }
     const bc = document.getElementById('bc'); if (bc) { bc.textContent = CNT.notif > 99 ? '99+' : CNT.notif; bc.style.display = CNT.notif ? '' : 'none'; }
-    const my = document.querySelector('[data-cnt=my]'); if (my) my.textContent = (CNT.mine + CNT.check) || '';
+    const my = document.querySelector('[data-cnt=my]'); if (my) my.textContent = (CNT.mine + CNT.check + (CNT.approve || 0)) || '';
     const ab = document.querySelector('[data-cnt=abs]'); if (ab && (has('head') || has('admin') || has('hr'))) { web('absence_reqs').then(d => { ab.textContent = (d.items || []).length || ''; }).catch(() => {}); }
     document.querySelectorAll('[data-hc]').forEach(el => { el.textContent = CNT[el.dataset.hc] || 0; });
   }

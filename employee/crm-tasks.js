@@ -43,6 +43,12 @@
       push_nokey: 'Уведомления ещё не настроены на сервере.', push_ok: 'Уведомления включены', push_off_ok: 'Уведомления выключены', push_test: 'Отправить тестовое уведомление', push_test_ok: 'Отправлено — придёт в течение минуты. Можно свернуть приложение.'
     }
   };
+  Object.assign(TX.uk, { ap_pend: 'На погодженні', ap_by_pm: 'погоджує ПМ', ap_by_lead: 'погоджує керівництво', ap_by: 'погоджує', ap_ok: 'Погодити', ap_no: 'Відхилити', ap_ask: 'Уточнити',
+    ap_banner: 'Чекає погодження — виконавці ще не бачать.', ap_you: 'Погодьте, відхиліть або поставте питання автору.', ap_done: 'Погоджено', ap_rej: 'Не погоджено', ap_cmt: 'Коментар (необов’язково)',
+    ap_reason: 'Чому не погоджено', ap_q: 'Питання автору', ap_strip: 'Чекають вашого погодження', f_approve: 'Погодити' });
+  Object.assign(TX.ru, { ap_pend: 'На согласовании', ap_by_pm: 'согласует ПМ', ap_by_lead: 'согласует руководство', ap_by: 'согласует', ap_ok: 'Согласовать', ap_no: 'Отклонить', ap_ask: 'Уточнить',
+    ap_banner: 'Ждёт согласования — исполнители ещё не видят.', ap_you: 'Согласуйте, отклоните или задайте вопрос автору.', ap_done: 'Согласовано', ap_rej: 'Не согласовано', ap_cmt: 'Комментарий (необязательно)',
+    ap_reason: 'Почему не согласовано', ap_q: 'Вопрос автору', ap_strip: 'Ждут вашего согласования', f_approve: 'Согласовать' });
   const t = k => TX[L()][k] || TX.uk[k] || k;
   const TIC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck', dev: 'code' };
   const STC = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
@@ -125,7 +131,7 @@
   async function me(token) {
     try { const d = await call(token, 'me'); st.me = d; return d; } catch (e) { return st.me; }
   }
-  function countFor(c) { return c ? (c.mine || 0) + (c.check || 0) + (c.pool || 0) : 0; }
+  function countFor(c) { return c ? (c.mine || 0) + (c.check || 0) + (c.pool || 0) + (c.approve || 0) : 0; }
   async function badge(S) {
     if (!S || !S.token || S.pending) return;
     const d = await me(S.token); const n = countFor(d && d.counts);
@@ -138,9 +144,9 @@
     const d = await me(S.token);
     const roles = (d && d.user && d.user.roles) || [];
     const c = (d && d.counts) || {};
-    const fl = ['mine', 'from_me'].concat(roles.includes('exec') ? ['pool'] : []).concat(roles.includes('head') ? ['team'] : []).concat(['closed']);
-    if (!fl.includes(st.filter)) st.filter = 'mine';
-    const cn = { mine: c.mine, from_me: c.check, pool: c.pool };
+    const fl = (c.approve ? ['approve'] : []).concat(['mine', 'from_me']).concat(roles.includes('exec') ? ['pool'] : []).concat(roles.includes('head') ? ['team'] : []).concat(['closed']);
+    if (!fl.includes(st.filter)) st.filter = c.approve ? 'approve' : 'mine';
+    const cn = { approve: c.approve, mine: c.mine, from_me: c.check, pool: c.pool };
     const q = qGet();
     v.innerHTML = `<h2 class="t">${t('tab')}</h2>
       ${q.length ? `<div class="zt-q">${ic('cloud', 18)}${t('queue_n')} ${q.length}</div>` : ''}
@@ -160,7 +166,7 @@
         box.innerHTML = items.length ? `<div class="zt-li">${items.map(x => `<button type="button" class="zt-row" data-id="${x.id}">
           <span class="zt-sq zt-${x.type === 'dev' && x.dev_kind ? 'dk-' + x.dev_kind : x.type}">${ic(TIC[x.type] || 'list', 20)}</span>
           <span class="zt-m"><b>${x.qpos && st.filter === 'mine' ? `<span class="zt-qn">${x.qpos}</span>` : ''}${esc(x.title)}</b><small>${kname(x)} · №${x.id} · ${who(x)}</small></span>
-          <span class="zt-rr">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.due ? `<small class="${x.overdue ? 'zt-od' : ''}">${t('due_to')} ${fd(x.due)}</small>` : ''}</span></button>`).join('')}</div>`
+          <span class="zt-rr">${x.appr && x.appr.state === 'pending' ? `<span class="pill" style="background:var(--or-soft);color:var(--or-ink)">${t('ap_pend')}</span>` : sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.due ? `<small class="${x.overdue ? 'zt-od' : ''}">${t('due_to')} ${fd(x.due)}</small>` : ''}</span></button>`).join('')}</div>`
           : `<div class="zt-empty">${t('empty')}</div>`;
         box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => cardPage(S, +b.dataset.id, () => view(v, S)));
       } catch (e) { box.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; }
@@ -261,6 +267,10 @@
         <h2 style="margin:0;font-size:21px;line-height:1.25">${esc(tk.title)}</h2>
         <div class="zt-steps">${steps.map((s, i) => `<div class="${i < cur ? 'd' : i === cur ? 'c' : ''}"></div>`).join('')}</div>
         ${tk.blocker ? `<div class="zc-err"><b>${t('blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
+        ${tk.appr && tk.appr.state === 'pending' ? `<div style="background:var(--or-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+            <div><b>${t('ap_pend')}</b> · ${tk.appr.emp ? t('ap_by') + ': ' + esc(tk.appr.emp.name) : tk.appr.who === 'pm' ? t('ap_by_pm') : t('ap_by_lead')}<div style="font-size:13.5px;color:var(--mu);margin-top:2px">${a.includes('appr_ok') ? t('ap_you') : t('ap_banner')}</div></div>
+            ${a.includes('appr_ok') ? `<button class="btn pri" type="button" data-a="appr_ok" style="height:48px">${t('ap_ok')}</button><div style="display:flex;gap:8px"><button class="btn" type="button" data-a="appr_no" style="flex:1">${t('ap_no')}</button><button class="btn" type="button" data-a="appr_ask" style="flex:1">${t('ap_ask')}</button></div>` : ''}</div>`
+          : tk.appr && tk.appr.by ? `<div style="font-size:13.5px;color:var(--mu)">${t(tk.appr.state === 'rejected' ? 'ap_rej' : 'ap_done')}: ${esc(tk.appr.by.name)}, ${fdt(tk.appr.at)}</div>` : ''}
         ${tk.body ? `<div class="zt-body">${esc(tk.body)}</div>` : ''}
         <div id="tmed"></div>
         <div class="zt-kv"><span>${t('author')}</span><b>${esc(tk.author && tk.author.name || '')}</b><span>${t('exec')}</span><b>${tk.exec ? esc(tk.exec.name) : t('no_exec')}</b>
@@ -300,6 +310,18 @@
       catch (e) { UI.toast(e.message); }
     };
     const act = k => {
+      if (k === 'appr_ok' || k === 'appr_no' || k === 'appr_ask') {
+        const need = k !== 'appr_ok';
+        const w = page(t(k.replace('appr_', 'ap_')), `<div class="zt-lb">${t(k === 'appr_ok' ? 'ap_cmt' : k === 'appr_no' ? 'ap_reason' : 'ap_q')}</div><textarea class="zt-in" id="rs" rows="4"></textarea>
+          <div class="zc-acts"><button class="btn pri" type="button" id="ok">${t(k.replace('appr_', 'ap_'))}</button></div>`);
+        w.querySelector('#rs').focus();
+        w.querySelector('#ok').onclick = async () => {
+          const v = w.querySelector('#rs').value.trim(); if (need && !v) return w.querySelector('#rs').focus();
+          try { const r = await call(S.token, 'task_appr', { id: tk.id, decision: k.slice(5), comment: v }); w.remove(); vibe(40); tk = r.task; paint(); done && done(); }
+          catch (e) { UI.toast(e.message); }
+        };
+        return;
+      }
       if (k === 'return' || k === 'cancel') {
         const w = page(t('a_' + k), `<div class="zt-lb">${t('reason')}</div><textarea class="zt-in" id="rs" rows="4"></textarea>
           <div class="zc-acts"><button class="btn pri" type="button" id="ok">${t('ok')}</button></div>`);

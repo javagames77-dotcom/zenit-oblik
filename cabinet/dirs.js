@@ -67,7 +67,7 @@
         <td>${own.map(x => chip(x, br)).join('')}${inh.map(x => `<span class="dx-c inh">${esc(x.name)}<i>· ${t('inherited')}</i></span>`).join('')}${!own.length && !inh.length ? `<span style="color:var(--mu)">${t('none')}</span>` : ''}</td>
         <td class="rs">${result(br)}</td><td class="ad"><button class="btn sm" data-add="${br === null ? '' : br}">+ ${t('add')}</button></td></tr>`;
     };
-    const paint = () => {
+    let paint = () => {
       m.innerHTML = `<div class="mh"><div><h1>${t('title')}</h1><p class="lead" style="margin:4px 0 0;max-width:900px">${t('lead')}</p></div></div>
         <div class="dx-seg">${['it', 'aho', 'car'].map(x => `<button data-ty="${x}" class="${st.type === x ? 'on' : ''}">${t('t_' + x)}</button>`).join('')}</div>
         <section class="card" style="overflow:auto;margin-bottom:18px"><table class="dx-t"><thead><tr><th>${t('branch')}</th><th>${t('execs')}</th><th>${t('result')}</th><th></th></tr></thead>
@@ -107,8 +107,55 @@
       el.querySelector('#ds').onclick = async () => { if (await call('dx_dir_save', { id: d ? d.id : null, name_uk: el.querySelector('#nu').value, name_ru: el.querySelector('#nr').value })) close(); };
     });
 
+    // ---------- погодження ----------
+    const AT = lang() === 'ru'
+      ? { h: 'Согласование', lead: 'Какие задачи сначала согласовывают. Пока не согласовано — задача в «Новых» с пометкой «На согласовании», исполнители её не видят. Автору-ПМ и руководству согласовывать свои задачи не нужно.', add: 'Добавить правило', type: 'Вид задачи', any_type: 'Все виды', dir: 'Направление', any_dir: 'Любое', who: 'Кто согласует', pm: 'ПМ', boss: 'Руководитель автора', emp: 'Конкретный человек', urgent: 'Только «Срочно»', active: 'Включено', off: 'выключено', none: 'Правил нет — всё без согласования.', del_q: 'Удалить правило?', pending: 'Сейчас ждут согласования', no_pm: 'ПМ не назначен — согласует руководитель автора.', t_order: 'Поручения', t_dev: 'Доработки 1С / сайта', t_it: 'Заявки IT', t_aho: 'Заявки АХО', t_car: 'Ремонт машин', del: 'Удалить' }
+      : { h: 'Погодження', lead: 'Які завдання спочатку погоджують. Поки не погоджено — завдання в «Нових» з позначкою «На погодженні», виконавці його не бачать. Автору-ПМ і керівництву погоджувати свої завдання не потрібно.', add: 'Додати правило', type: 'Вид завдання', any_type: 'Усі види', dir: 'Напрям', any_dir: 'Будь-який', who: 'Хто погоджує', pm: 'ПМ', boss: 'Керівник автора', emp: 'Конкретна людина', urgent: 'Лише «Терміново»', active: 'Увімкнено', off: 'вимкнено', none: 'Правил немає — усе без погодження.', del_q: 'Видалити правило?', pending: 'Зараз чекають погодження', no_pm: 'ПМ не призначено — погоджує керівник автора.', t_order: 'Доручення', t_dev: 'Доробки 1С / сайту', t_it: 'Заявки IT', t_aho: 'Заявки АГЧ', t_car: 'Ремонт машин', del: 'Видалити' };
+    let AR = null;
+    const apCall = async (act, body) => { try { AR = await web(act, body || {}); paintAppr(); return true; } catch (e) { UI.toast(e.message); return false; } };
+    function paintAppr() {
+      let box = m.querySelector('#apr');
+      if (!box) { box = document.createElement('section'); box.className = 'card sec'; box.id = 'apr'; box.style.marginTop = '18px'; m.appendChild(box); }
+      if (!AR) { box.innerHTML = t('loading'); return; }
+      const whoTxt = r => r.who === 'emp' ? esc(r.emp ? r.emp.name : '?') : r.who === 'pm' ? AT.pm + (AR.has_pm ? '' : ' · <span style="color:var(--wa)">' + AT.no_pm + '</span>') : AT.boss;
+      box.innerHTML = `<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><h2 style="margin:0">${AT.h}</h2><p style="margin:4px 0 0;color:var(--mu);font-size:14px;max-width:820px">${AT.lead}</p></div>
+          ${AR.can_edit ? `<button class="btn pri" id="apadd">+ ${AT.add}</button>` : ''}</div>
+        ${AR.pending ? `<p style="margin:10px 0 0;font-size:14px">${AT.pending}: <b>${AR.pending}</b></p>` : ''}
+        <div style="margin-top:8px">${AR.items.length ? AR.items.map(r => `<div class="dx-d ${r.active ? '' : 'off'}"><b>${r.type ? AT['t_' + r.type] : AT.any_type}${r.direction ? ' · ' + esc(r.direction) : ''}${r.urgent_only ? ' · ' + AT.urgent : ''}
+            <small>${AT.who}: ${whoTxt(r)}${r.active ? '' : ' · ' + AT.off}</small></b>
+            ${AR.can_edit ? `<button class="btn sm" data-are="${r.id}">${t('edit')}</button><button class="btn sm" data-ard="${r.id}">${AT.del}</button>` : ''}</div>`).join('') : `<p style="color:var(--mu)">${AT.none}</p>`}</div>`;
+      const a = box.querySelector('#apadd'); if (a) a.onclick = () => apForm(null);
+      box.querySelectorAll('[data-are]').forEach(b => b.onclick = () => apForm(AR.items.find(r => r.id === +b.dataset.are)));
+      box.querySelectorAll('[data-ard]').forEach(b => b.onclick = () => { if (confirm(AT.del_q)) apCall('appr_rule_delete', { id: +b.dataset.ard }); });
+    }
+    const apForm = r => UI.modal(`<h2>${r ? t('edit') : AT.add}</h2>
+        <label class="f">${AT.type}<select class="in" id="aty"><option value="">${AT.any_type}</option>${['dev', 'order', 'it', 'aho', 'car'].map(x => `<option value="${x}"${r && r.type === x ? ' selected' : ''}>${AT['t_' + x]}</option>`).join('')}</select></label>
+        <label class="f">${AT.dir}<select class="in" id="adr"><option value="">${AT.any_dir}</option>${(D.dirs || []).filter(d => d.active).map(d => `<option value="${d.id}"${r && r.direction_id === d.id ? ' selected' : ''}>${esc(lang() === 'ru' ? d.name_ru : d.name_uk)}</option>`).join('')}</select></label>
+        <label class="f">${AT.who}<select class="in" id="awh">${['pm', 'boss', 'emp'].map(x => `<option value="${x}"${(r ? r.who : 'pm') === x ? ' selected' : ''}>${AT[x]}</option>`).join('')}</select></label>
+        <div id="aemp" style="display:none"><input class="in" id="aq" placeholder="${t('pick_ph')}" autocomplete="off" value="${esc(r && r.emp ? r.emp.name : '')}"><div class="dx-pk" id="apl"></div></div>
+        <label class="chk"><input type="checkbox" id="aur" ${r && r.urgent_only ? 'checked' : ''}> ${AT.urgent}</label>
+        <label class="chk"><input type="checkbox" id="aac" ${!r || r.active ? 'checked' : ''}> ${AT.active}</label>
+        <div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="asv">${t('save')}</button></div>`, (el, close) => {
+      let emp = r ? r.emp_id : null;
+      const wh = el.querySelector('#awh'), eb = el.querySelector('#aemp'), q = el.querySelector('#aq'), pl = el.querySelector('#apl'); let tm = null;
+      const sync = () => { eb.style.display = wh.value === 'emp' ? '' : 'none'; }; wh.onchange = sync; sync();
+      q.oninput = () => { emp = null; clearTimeout(tm); tm = setTimeout(async () => {
+        if (q.value.trim().length < 2) { pl.innerHTML = ''; return; }
+        try { const items = (await web('emp_search', { q: q.value.trim() })).items || [];
+          pl.innerHTML = items.map(x => `<button data-p="${x.id}" data-n="${esc(x.name_uk)}">${esc(x.name_uk)}<span>${esc(x.tab)} · ${esc(x.pos_uk || '')}</span></button>`).join('');
+          pl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { emp = +b.dataset.p; q.value = b.dataset.n; pl.innerHTML = ''; });
+        } catch (e) { pl.innerHTML = `<div class="err">${esc(e.message)}</div>`; } }, 250); };
+      el.querySelector('#asv').onclick = async () => {
+        if (await apCall('appr_rule_save', { id: r ? r.id : null, type: el.querySelector('#aty').value, direction_id: el.querySelector('#adr').value, who: wh.value, emp_id: emp,
+          urgent_only: el.querySelector('#aur').checked, active: el.querySelector('#aac').checked })) { close(); UI.toast(t('saved')); }
+      };
+    });
+    const paint0 = paint;
+    paint = () => { paint0(); paintAppr(); };
+
     m.innerHTML = t('loading');
     call('dx_get');
+    web('appr_rules').then(d => { AR = d; if (D) paintAppr(); }).catch(() => {});
   }
   window.ZADirs = { mount };
 })();
