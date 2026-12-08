@@ -37,8 +37,10 @@
   const PCSS = `.tabs3{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--bd)}.tabs3 a{padding:12px 18px;font-weight:700;color:var(--mu);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:8px;font-size:15px}.tabs3 a.on{color:var(--ink);border-bottom-color:var(--or)}.tabs3 .k{background:var(--bg);border:1px solid var(--bd);border-radius:999px;font-size:12px;padding:1px 8px;color:var(--mu);font-weight:700}
 .trq{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-color:var(--or)!important}
 .pc-h{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 14px}.pc-b{display:flex;gap:8px;flex-wrap:wrap}
-.pc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:14px}.pc-t{padding:14px 16px}.pc-t b{font-size:22px}
-.pc-g .pc-t:first-child{grid-column:span 2}@media (max-width:700px){.pc-g .pc-t:first-child{grid-column:auto}}`;
+.pc-g{display:grid;grid-template-columns:minmax(230px,1.7fr) repeat(5,minmax(110px,1fr));margin-bottom:14px;padding:0;overflow:hidden}
+.pc-t{padding:16px 18px;border-left:1px solid var(--bd);display:flex;flex-direction:column;gap:6px;min-width:0}.pc-t:first-child{border-left:0}
+.pc-t>p:first-child{margin:0;color:var(--mu);font-size:14px}.pc-t b{font-size:22px;font-weight:800;line-height:1.15;white-space:nowrap}.pc-t p{margin:0}
+@media (max-width:1100px){.pc-g{grid-template-columns:repeat(3,1fr)}.pc-t:first-child{grid-column:1/-1;border-bottom:1px solid var(--bd)}.pc-t:nth-child(2),.pc-t:nth-child(5){border-left:0}.pc-t:nth-child(n+5){border-top:1px solid var(--bd)}}`;
   { const st = document.createElement('style'); st.textContent = PCSS; document.head.appendChild(st); }
 
   function api(ctx) {
@@ -162,7 +164,7 @@
       m.innerHTML = '…';
       let d; try { d = await web('person', { emp_id: id }); } catch (e) { m.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
       const p = d.person, mo = p.month || {}, n = p.now || {};
-      const tile = (lbl, val, red) => `<div class="card tile pc-t"><p>${lbl}</p><b style="${red ? 'color:var(--er)' : ''}">${val}</b></div>`;
+      const tile = (lbl, val, red) => `<div class="pc-t"><p>${lbl}</p><b style="${red ? 'color:var(--er)' : ''}">${val}</b></div>`;
       const TS = { new: 'p-mu', work: 'p-wa', check: 'p-bl' };
       const reqs = (p.requests || []).filter(r => r.status === 'new');
       m.innerHTML = `<div><a href="javascript:history.back()" class="bk">${ic('back')} ${t('back')}</a></div>
@@ -171,8 +173,8 @@
             <p class="lead" style="margin:4px 0 0">${esc(p.tab)} · ${esc(p.pos_uk || '')} · ${esc(p.branch_uk || '')}</p>
             <p style="margin:8px 0 0;color:var(--mu);font-size:14px">${t('manager')}: <b style="color:var(--ink)">${esc(p.manager || '—')}</b>${p.phone_tel ? ` · <a href="tel:${esc(p.phone_tel)}" style="color:var(--ink)">${esc(p.phone_tel)}</a>` : ''} · ${t('app')}: ${n.phone ? t('linked') : `<span style="color:var(--er)">${t('not_linked')}</span>`}</p></div>
           <div class="pc-b">${d.can_task ? `<a class="btn pri" href="#new-${p.id}">${ic('plus')} ${t('give_task')}</a>` : ''}${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
-        <div class="pc-g">
-          <div class="card tile pc-t"><p>${t('today')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stPill(n)}${n.late ? `<span class="pill p-er">${t('late')} ${n.late} ${t('min')}</span>` : ''}</div>
+        <div class="card pc-g">
+          <div class="pc-t"><p>${t('today')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stPill(n)}${n.late ? `<span class="pill p-er">${t('late')} ${n.late} ${t('min')}</span>` : ''}</div>
             <p style="font-size:13px">${(p.today || []).length ? p.today.map(x => `${esc(x.at)} ${t('e_' + x.event).toLowerCase()}`).join(' · ') : t('no_punch')}</p></div>
           ${tile(t('worked'), hm(mo.worked_min))}${tile(t('days'), mo.days || 0)}
           ${tile(t('lates'), (mo.late || 0) + (mo.late_min ? ` <small style="font-weight:400;color:var(--mu)">${mo.late_min} ${t('min')}</small>` : ''), mo.late)}
