@@ -13,7 +13,7 @@
   });
   const TX = {
     uk: {
-      tab: 'Завдання', f_mine: 'Мені', f_from_me: 'Від мене', f_pool: 'Черга', f_team: 'Команда', f_closed: 'Закриті', new_btn: 'Нова заявка',
+      tab: 'Завдання', f_mine: 'Мені', f_from_me: 'Від мене', f_pool: 'Черга', f_team: 'Команда', f_closed: 'Закриті', new_btn: 'Нова заявка', new_btn2: 'Нова заявка або доручення', need: 'Що потрібно?', change: 'змінити', from: 'від', due_to: 'до',
       t_order: 'Доручення', t_it: 'Заявка IT', t_aho: 'Заявка АГЧ', t_car: 'Ремонт машини', t_dev: 'Доробка 1С / сайту', d_dev: 'Помилка, доробка або нова функція', k_bug: 'Помилка', k_improve: 'Доробка', k_feature: 'Нова функція', dk: 'Що це',
       d_order: 'Завдання підлеглому', d_it: 'Комп’ютер, принтер, мережа, програми', d_aho: 'Меблі, приміщення, витратні матеріали', d_car: 'Несправність машини',
       s_new: 'Нова', s_work: 'В роботі', s_check: 'На перевірці', s_closed: 'Закрита', s_cancelled: 'Скасована',
@@ -28,7 +28,7 @@
       push_nokey: 'Сповіщення ще не налаштовано на сервері.', push_ok: 'Сповіщення увімкнено', push_off_ok: 'Сповіщення вимкнено', push_test: 'Надіслати тестове сповіщення', push_test_ok: 'Надіслано — прийде протягом хвилини. Можна згорнути застосунок.'
     },
     ru: {
-      tab: 'Задачи', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь', f_team: 'Команда', f_closed: 'Закрытые', new_btn: 'Новая заявка',
+      tab: 'Задачи', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь', f_team: 'Команда', f_closed: 'Закрытые', new_btn: 'Новая заявка', new_btn2: 'Новая заявка или поручение', need: 'Что нужно?', change: 'изменить', from: 'от', due_to: 'до',
       t_order: 'Поручение', t_it: 'Заявка IT', t_aho: 'Заявка АХО', t_car: 'Ремонт машины', t_dev: 'Доработка 1С / сайта', d_dev: 'Ошибка, доработка или новая функция', k_bug: 'Ошибка', k_improve: 'Доработка', k_feature: 'Новая функция', dk: 'Что это',
       d_order: 'Задача подчинённому', d_it: 'Компьютер, принтер, сеть, программы', d_aho: 'Мебель, помещения, расходники', d_car: 'Неисправность машины',
       s_new: 'Новая', s_work: 'В работе', s_check: 'На проверке', s_closed: 'Закрыта', s_cancelled: 'Отменена',
@@ -57,6 +57,11 @@
 .zt-f button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}
 .zt-f button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .zt-f b{background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;padding:1px 7px}
+.zt-li{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.zt-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;background:none;border:0;border-top:1px solid var(--bd);color:var(--ink)}.zt-row:first-child{border-top:0}
+.zt-sq{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--bg)}.zt-m{min-width:0;display:flex;flex-direction:column;gap:3px}.zt-m b{font-size:15.5px;line-height:1.25;font-weight:700}.zt-m small{font-size:12.5px;color:var(--mu);line-height:1.3}
+.zt-rr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mu);white-space:nowrap}.zt-empty{padding:28px 10px;text-align:center;color:var(--mu)}
+.zt-sq.zt-order{background:#EDE6FB;color:#5B36B8}.zt-sq.zt-it{background:#E5EEFF;color:#2350B8}.zt-sq.zt-aho{background:#E4F4EA;color:#1E6B33}.zt-sq.zt-car{background:var(--or-soft);color:var(--or-ink)}
 .zt-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:14px;background:var(--or);color:#1B1B1B;font-weight:800;font-size:17px}
 .zt-l{display:flex;flex-direction:column;gap:8px}
 .zt-r{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--ink)}
@@ -64,6 +69,9 @@
 .zt-tp{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px 2px 7px;border-radius:999px;align-self:flex-start}
 .zt-order{background:#EEE8FD;color:#5B36B8}.zt-it{background:#E4ECFD;color:#2350B8}.zt-aho{background:#E3F4E6;color:#1E6B33}.zt-car{background:var(--or-soft);color:var(--or-ink)}
 .zt-od{color:var(--er)!important;font-weight:700}
+.zt-opts{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}.zt-opts[hidden],#tysel[hidden]{display:none}
+.zt-opts button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-top:1px solid var(--bd);background:none;color:var(--ink)}.zt-opts button:first-child{border-top:0}
+.zt-tysel{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.zt-tysel b{flex:1}
 .zt-ty{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .zt-ty button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);font-size:13px;color:var(--mu);min-height:86px}
 .zt-ty button.on{border-color:var(--or);box-shadow:0 0 0 3px var(--or-soft)}
@@ -73,7 +81,7 @@
 .zt-ppc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.zt-ppx{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}.zt-ppx button{border:0;background:none;width:28px;height:28px;font-size:17px;color:var(--mu)}.zt-kv .zt-ppx,.zt-kv .zt-ppc{color:var(--ink)}.zt-ppadd{width:34px;height:34px;border-radius:50%;border:1px dashed var(--or);background:none;color:var(--or-ink);font-size:20px;font-weight:700}
 .zt-dk-bug{background:#FDE7E5;color:#B42318}.zt-dk-improve{background:#ECEBE8;color:#3F3F3F}.zt-dk-feature{background:#EDE6FB;color:#5B36B8}.zt-dev{background:#ECEBE8;color:#3F3F3F}
 .zt-dkb{height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-weight:700;font-size:14px;color:var(--ink)}.zt-dkb.on{border-color:var(--or);background:var(--or-soft)}
-.zt-qn{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--card);border-radius:7px;font-size:12px;font-weight:800;padding:2px 7px;margin-right:6px}
+.zt-qn{display:inline-block;align-self:flex-start;vertical-align:1px;background:var(--ink);color:var(--card);border-radius:6px;font-size:11px;font-weight:800;padding:1px 6px;margin-right:6px}
 .zt-pk{display:flex;flex-direction:column;gap:6px}.zt-pk button{text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink)}
 .zt-pk button small{display:block;color:var(--mu)}
 .zt-steps{display:flex;gap:3px}.zt-steps div{flex:1;height:6px;border-radius:3px;background:var(--bd)}.zt-steps .d{background:var(--ok)}.zt-steps .c{background:var(--or)}
@@ -135,20 +143,25 @@
     const cn = { mine: c.mine, from_me: c.check, pool: c.pool };
     const q = qGet();
     v.innerHTML = `<h2 class="t">${t('tab')}</h2>
-      <button class="zt-new" type="button" id="ztn">${ic('plus', 22)}${t('new_btn')}</button>
       ${q.length ? `<div class="zt-q">${ic('cloud', 18)}${t('queue_n')} ${q.length}</div>` : ''}
       <div class="zt-f" id="ztf">${fl.map(k => `<button type="button" data-f="${k}" class="${st.filter === k ? 'on' : ''}">${t('f_' + k)}${cn[k] ? `<b>${cn[k]}</b>` : ''}</button>`).join('')}</div>
-      <div id="ztl" class="zt-l">${t('loading')}</div>`;
+      <div id="ztl" class="zt-l">${t('loading')}</div>
+      <button class="zt-new" type="button" id="ztn">${ic('plus', 22)}${roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? t('new_btn2') : t('new_btn')}</button>`;
     v.querySelector('#ztn').onclick = () => createPage(S, roles, () => view(v, S));
     v.querySelector('#ztf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.filter = b.dataset.f; v.querySelectorAll('#ztf button').forEach(x => x.classList.toggle('on', x === b)); load(); };
     const load = async () => {
       const box = v.querySelector('#ztl'); if (!box) return;
       try {
         const items = (await call(S.token, 'tasks', { filter: st.filter })).items || [];
-        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${x.qpos && st.filter === 'mine' ? `<span class="zt-qn">№ ${x.qpos}</span>` : ''}${tpx(x)}<b>${esc(x.title)}</b>
-          <span class="m">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}<span>#${x.id}</span>
-          <span>${st.filter === 'mine' || st.filter === 'pool' ? esc(x.author && x.author.name || '') : (x.exec ? esc(x.exec.name) : t('no_exec'))}</span>
-          ${x.due ? `<span class="${x.overdue ? 'zt-od' : ''}">${fd(x.due)}</span>` : ''}</span></button>`).join('') : `<p class="zc-mu">${t('empty')}</p>`;
+        const sh = n => (n || '').split(' ').slice(0, 2).join(' ');
+        const who = x => { const me = d && d.user && d.user.id; const mine = x.author && x.author.kind === 'emp' && x.author.id === me;
+          return mine ? '→ ' + (x.exec ? esc(sh(x.exec.name)) : t('no_exec')) : t('from') + ' ' + esc(sh(x.author && x.author.name)); };
+        const kname = x => x.type === 'dev' && x.dev_kind ? t('k_' + x.dev_kind) : t('t_' + x.type);
+        box.innerHTML = items.length ? `<div class="zt-li">${items.map(x => `<button type="button" class="zt-row" data-id="${x.id}">
+          <span class="zt-sq zt-${x.type === 'dev' && x.dev_kind ? 'dk-' + x.dev_kind : x.type}">${ic(TIC[x.type] || 'list', 20)}</span>
+          <span class="zt-m"><b>${x.qpos && st.filter === 'mine' ? `<span class="zt-qn">${x.qpos}</span>` : ''}${esc(x.title)}</b><small>${kname(x)} · №${x.id} · ${who(x)}</small></span>
+          <span class="zt-rr">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.due ? `<small class="${x.overdue ? 'zt-od' : ''}">${t('due_to')} ${fd(x.due)}</small>` : ''}</span></button>`).join('')}</div>`
+          : `<div class="zt-empty">${t('empty')}</div>`;
         box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => cardPage(S, +b.dataset.id, () => view(v, S)));
       } catch (e) { box.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; }
     };
@@ -180,12 +193,15 @@
   function createPage(S, roles, done, preset) {
     const types = preset ? ['order'] : (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car', 'dev']);
     let type = null, execId = null, devKind = 'bug';
-    const el = page(t('new_btn'), `<div class="zt-lb">${t('choose')}</div><div class="zt-ty" id="ty">${types.map(x => `<button type="button" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
-      <div id="frm" style="display:flex;flex-direction:column;gap:12px"></div>`);
+    const el = page(t('need'), `<div class="zt-opts" id="ty">${types.map(x => `<button type="button" data-ty="${x}"><span class="zt-sq zt-${x}">${ic(TIC[x], 20)}</span><span class="zt-m"><b>${t('t_' + x)}</b><small>${t('d_' + x)}</small></span><span style="color:var(--mu)">›</span></button>`).join('')}</div>
+      <div id="tysel" hidden></div><div id="frm" style="display:flex;flex-direction:column;gap:12px"></div>`, true);
     const frm = el.querySelector('#frm');
     el.querySelector('#ty').onclick = e => {
       const b = e.target.closest('[data-ty]'); if (!b) return; type = b.dataset.ty; execId = null;
-      el.querySelectorAll('#ty button').forEach(x => x.classList.toggle('on', x === b));
+      el.querySelector('#ty').hidden = true;
+      const ts = el.querySelector('#tysel'); ts.hidden = false;
+      ts.innerHTML = `<div class="zt-tysel"><span class="zt-sq zt-${type}">${ic(TIC[type], 20)}</span><b>${t('t_' + type)}</b>${types.length > 1 ? `<button type="button" class="btn sm" id="tych">${t('change')}</button>` : ''}</div>`;
+      const ch = ts.querySelector('#tych'); if (ch) ch.onclick = () => { el.querySelector('#ty').hidden = false; ts.hidden = true; frm.innerHTML = ''; type = null; };
       frm.innerHTML = `${type === 'dev' ? `<div class="zt-lb">${t('dk')}</div><div class="tm-k" id="dk" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${['bug', 'improve', 'feature'].map(k => `<button type="button" class="zt-dkb ${k === devKind ? 'on' : ''}" data-k="${k}">${t('k_' + k)}</button>`).join('')}</div>` : ''}${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : type === 'dev' ? '' : `<p class="zc-mu">${t('auto')}</p>`}
         <div class="zt-lb">${t('what')}</div><input class="zt-in" id="ti" maxlength="200" placeholder="${t('what_ph')}">
         <div class="zt-lb">${t('more')}</div><textarea class="zt-in" id="bo" rows="3"></textarea>
@@ -232,7 +248,7 @@
 
   // ---------- картка ----------
   async function cardPage(S, id, done) {
-    const el = page('#' + id, `<div id="cb">${t('loading')}</div>`);
+    const el = page('№' + id, `<div id="cb">${t('loading')}</div>`, true);
     const cb = el.querySelector('#cb');
     let tk;
     const load = async () => { try { tk = (await call(S.token, 'task', { id })).task; paint(); } catch (e) { cb.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; } };
@@ -363,5 +379,5 @@
   }
   window.addEventListener('hashchange', () => { if (/^#tasks/.test(location.hash)) location.reload(); });
   window.addEventListener('online', () => { try { const S = JSON.parse(localStorage.getItem('za-emp') || 'null'); if (S && S.token) flush(S.token); } catch (e) {} });
-  Object.assign(window.ZACRM, { taskNew: (S, p, done) => createPage(S, [], done, p), taskOpen: cardPage, tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush, pushEnable, saveAuth });
+  Object.assign(window.ZACRM, { taskCreate: (S, roles, done) => createPage(S, roles, done), taskNew: (S, p, done) => createPage(S, [], done, p), taskOpen: cardPage, tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush, pushEnable, saveAuth });
 })();

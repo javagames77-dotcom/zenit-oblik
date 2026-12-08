@@ -7,7 +7,7 @@
   Object.assign(P, { cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.5"/>' });
   const TX = {
     uk: {
-      tab: 'Команда', c_in: 'На роботі', c_late: 'Запізнилися', c_none: 'Не відмітилися', c_away: 'Відсутні', reqs: 'Чекають рішення', approve: 'Погодити', reject: 'Відхилити',
+      tab: 'Команда', subs_n: 'підлеглих · з кадрів', of: 'з', c_late2: 'Запізнились / немає', wait_dec: 'Чекає вашого рішення', sub_of: 'підлеглий', report_hint: 'Захворів, відпустка, відгул, з дому — керівнику', c_in: 'На роботі', c_late: 'Запізнилися', c_none: 'Не відмітилися', c_away: 'Відсутні', reqs: 'Чекають рішення', approve: 'Погодити', reject: 'Відхилити',
       reason: 'Причина відмови', ok: 'Готово', empty: 'Підлеглих поки немає', ask: 'Запитати, де він', asked: 'Запитання надіслано',
       s_in: 'На роботі', s_lunch: 'Обід', s_duty: 'По службі', s_out: 'Пішов', s_off: 'Вихідний', s_none: 'Не відмітився', s_notyet: 'Ще не прийшов', s_nocontrol: 'Не підключений', s_away: 'Відсутній',
       k_vacation: 'Відпустка', k_sick: 'Захворів', k_trip: 'Відрядження', k_leave: 'Відгул', k_unpaid: 'Без збереження з/п', k_remote: 'З дому', k_other: 'Інше',
@@ -16,7 +16,7 @@
       today: 'Сьогодні', give_task: 'Поставити завдання', ts_new: 'Нова', ts_work: 'В роботі', ts_check: 'На перевірці', no_punch: 'Відміток немає', e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', month: 'Цей місяць', lates: 'Запізнень', absents: 'Неявок', tasks: 'Відкриті завдання'
     },
     ru: {
-      tab: 'Команда', c_in: 'На работе', c_late: 'Опоздали', c_none: 'Не отметились', c_away: 'Отсутствуют', reqs: 'Ждут решения', approve: 'Согласовать', reject: 'Отклонить',
+      tab: 'Команда', subs_n: 'подчинённых · из кадров', of: 'из', c_late2: 'Опоздали / нет', wait_dec: 'Ждёт вашего решения', sub_of: 'подчинён', report_hint: 'Заболел, отпуск, отгул, из дома — руководителю', c_in: 'На работе', c_late: 'Опоздали', c_none: 'Не отметились', c_away: 'Отсутствуют', reqs: 'Ждут решения', approve: 'Согласовать', reject: 'Отклонить',
       reason: 'Причина отказа', ok: 'Готово', empty: 'Подчинённых пока нет', ask: 'Спросить, где он', asked: 'Вопрос отправлен',
       s_in: 'На работе', s_lunch: 'Обед', s_duty: 'По службе', s_out: 'Ушёл', s_off: 'Выходной', s_none: 'Не отметился', s_notyet: 'Ещё не пришёл', s_nocontrol: 'Не подключён', s_away: 'Отсутствует',
       k_vacation: 'Отпуск', k_sick: 'Заболел', k_trip: 'Командировка', k_leave: 'Отгул', k_unpaid: 'Без сохранения з/п', k_remote: 'Из дома', k_other: 'Другое',
@@ -32,8 +32,11 @@
   const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const pill = n => `<span class="pill ${ST[n.state] || 'p-mu'}">${esc(n.state === 'away' && n.away ? t('k_' + n.away) : t('s_' + n.state))}</span>`;
   const css = document.createElement('style');
-  css.textContent = `.tm-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tm-c div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mu)}
-.tm-c b{display:block;font-size:26px;color:var(--ink)}.tm-c .er b{color:var(--er)}
+  css.textContent = `.tm-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tm-c div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mu)}
+.tm-c b{display:block;font-size:24px;color:var(--ink);margin-top:2px}
+.tm-li{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}.tm-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 14px;background:none;border:0;border-top:1px solid var(--bd);color:var(--ink)}.tm-row:first-child{border-top:0}
+.tm-av{width:40px;height:40px;border-radius:50%;background:var(--or-soft);color:var(--or-ink);display:grid;place-items:center;font-weight:800;font-size:14px}.tm-m{min-width:0;display:flex;flex-direction:column;gap:2px}.tm-m b{font-size:15.5px}.tm-m small{font-size:12.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-rr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mu);white-space:nowrap}.tm-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tm-bt .btn{height:50px}.tm-c .er b{color:var(--er)}
 .tm-p{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--ink)}
 .tm-p b{font-size:16px}.tm-p .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mu)}
 .tm-r{background:var(--card);border:1px solid var(--or);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -54,13 +57,24 @@
     const [r1, r2] = await Promise.allSettled([call(S.token, 'team'), call(S.token, 'absence_reqs')]);   // паралельно
     if (r1.status !== 'fulfilled') { box.innerHTML = `<div class="zc-err">${esc(r1.reason.message)}</div>`; return; }
     d = r1.value; rq = r2.status === 'fulfilled' ? (r2.value.items || []) : [];
-    const c = d.counts || {};
-    box.innerHTML = `<div class="tm-c"><div><b>${c.in || 0}</b>${t('c_in')}</div><div class="${c.none ? 'er' : ''}"><b>${c.none || 0}</b>${t('c_none')}</div>
-        <div><b>${c.late || 0}</b>${t('c_late')}</div><div><b>${c.away || 0}</b>${t('c_away')}</div></div>
-      ${rq.length ? `<div class="zt-lb">${t('reqs')}</div>` + rq.map(r => `<div class="tm-r"><b>${esc(r.emp.name)}</b><span>${t('k_' + r.kind)}, ${fd(r.from)}${r.to !== r.from ? '–' + fd(r.to) : ''}${r.note ? ' · ' + esc(r.note) : ''}</span>
-          <div class="a"><button class="btn pri" type="button" data-ok="${r.id}">${t('approve')}</button><button class="btn" type="button" data-no="${r.id}">${t('reject')}</button></div></div>`).join('') : ''}
-      ${(d.items || []).length ? (d.items).map(x => `<button type="button" class="tm-p" data-id="${x.id}" style="margin-left:${(x.depth - 1) * 14}px;width:calc(100% - ${(x.depth - 1) * 14}px)"><b>${esc(x.name)}</b>
-          <span class="m">${pill(x.now)}${x.now.late ? `<span class="pill p-er">${t('late')} ${x.now.late} ${t('min')}</span>` : ''}${x.now.arrival ? `<span>${esc(x.now.arrival)}</span>` : ''}<span>${esc(x.pos || '')}</span></span></button>`).join('') : `<p class="zc-mu">${t('empty')}</p>`}`;
+    const c = d.counts || {}, items = d.items || [];
+    const sh = n => (n || '').split(' ').slice(0, 2).join(' ');
+    const ini = n => (n || '').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+    const tm = x => x.now.arrival ? esc(x.now.arrival) : '';
+    v.querySelector('.t').insertAdjacentHTML('afterend', `<p class="sub" style="margin:-6px 0 4px">${items.length} ${t('subs_n')}</p>`);
+    box.innerHTML = `<div class="tm-c"><div><span>${t('c_in')}</span><b style="color:var(--ok)">${c.in || 0} ${t('of')} ${c.total || items.length}</b></div>
+        <div><span>${t('c_late2')}</span><b style="color:${c.late || c.none ? 'var(--er)' : 'inherit'}">${c.late || 0} / ${c.none || 0}</b></div></div>
+      ${rq.map(r => `<div class="tm-r"><span style="color:var(--mu);font-size:13px">${t('wait_dec')}</span><b>${esc(sh(r.emp.name))}: ${t('k_' + r.kind).toLowerCase()} ${fd(r.from)}${r.to !== r.from ? '–' + fd(r.to) : ''}</b>${r.note ? `<span style="font-size:14px;color:var(--mu)">${esc(r.note)}</span>` : ''}
+          <div class="a"><button class="btn pri" type="button" data-ok="${r.id}">${t('approve')}</button><button class="btn" type="button" data-no="${r.id}">${t('reject')}</button></div></div>`).join('')}
+      ${items.length ? `<div class="tm-li">${items.map(x => `<button type="button" class="tm-row" data-id="${x.id}" style="${x.depth > 1 ? 'padding-left:' + (14 + (x.depth - 1) * 22) + 'px' : ''}">
+          <span class="tm-av">${esc(ini(x.name))}</span><span class="tm-m"><b>${esc(sh(x.name))}</b><small>${esc(x.pos || '')}${x.depth > 1 && x.manager ? ' · ' + t('sub_of') + ' ' + esc(sh(x.manager)) : ''}</small></span>
+          <span class="tm-rr">${pill(x.now)}<small>${x.now.late ? `+${x.now.late} ${t('min')} · ` : ''}${tm(x)}</small></span></button>`).join('')}</div>` : `<p class="zc-mu">${t('empty')}</p>`}
+      <div class="tm-bt"><button class="btn" type="button" id="tabs">${t('absence')}</button><button class="btn pri" type="button" id="tgt">${t('give_task')}</button></div>`;
+    box.querySelector('#tabs').onclick = () => {   // спершу обрати людину
+      const w = page(t('absence'), `<div class="tm-li">${items.map(x => `<button type="button" class="tm-row" data-pk="${x.id}"><span class="tm-av">${esc(ini(x.name))}</span><span class="tm-m"><b>${esc(sh(x.name))}</b><small>${esc(x.pos || '')}</small></span><span class="tm-rr">›</span></button>`).join('')}</div>`, true);
+      w.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { w.remove(); absPage(S, +b.dataset.pk, () => view(v, S)); });
+    };
+    box.querySelector('#tgt').onclick = () => ZACRM.taskCreate && ZACRM.taskCreate(S, ['head'], () => view(v, S));
     box.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { try { await call(S.token, 'absence_decide', { id: +b.dataset.ok, ok: true }); vibe(40); view(v, S); } catch (e) { UI.toast(e.message); } });
     box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => {
       const w = page(t('reject'), `<div class="zt-lb">${t('reason')}</div><textarea class="zt-in" id="rs" rows="3"></textarea><div class="zc-acts"><button class="btn pri" type="button" id="ok">${t('ok')}</button></div>`);
@@ -113,8 +127,15 @@
 
   // рядок у профілі: «Повідомити про відсутність»
   const baseButtons = ZACRM.profileButtons, baseBind = ZACRM.bindProfile;
-  ZACRM.profileButtons = S => baseButtons(S) + (S && S.token && !S.pending ? `<button class="zc-li" type="button" data-zc="absreq">${ic('cal')}<span>${t('report')}</span><span class="r">›</span></button>` : '');
+  ZACRM.profileButtons = S => (S && S.token && !S.pending ? `<button class="zc-li" type="button" data-zc="absreq">${ic('cal')}<span>${t('report')}<small style="display:block;font-weight:400;color:var(--mu);font-size:12.5px">${t('report_hint')}</small></span><span class="r">›</span></button>` : '') + baseButtons(S);
   ZACRM.bindProfile = (root, S) => { baseBind(root, S); const b = root.querySelector('[data-zc=absreq]'); if (b) b.onclick = () => absPage(S, null); };
 
-  Object.assign(window.ZACRM, { teamView: view, teamLabel: () => t('tab'), teamMe: me, isHead });
+  async function badge(S) {
+    if (!S || !S.token || S.pending) return;
+    let n = 0; try { n = ((await call(S.token, 'absence_reqs')).items || []).length; } catch (e) { return; }
+    const b = document.querySelector('.tabbar [data-tab=team]'); if (!b) return;
+    let s = b.querySelector('.zt-bd'); if (!s) { s = document.createElement('span'); s.className = 'zt-bd'; b.appendChild(s); }
+    s.textContent = n || ''; s.style.display = n ? '' : 'none';
+  }
+  Object.assign(window.ZACRM, { teamBadge: badge, teamView: view, teamLabel: () => t('tab'), teamMe: me, isHead });
 })();

@@ -164,15 +164,27 @@
   // ---------- основной экран ----------
   function renderMain() {
     clear();
-    app.innerHTML = `<header class="abar"><span class="brand">${UI.brandHtml('../')}</span></header>
+    // меню як у макеті: іконки, короткі назви, лічильники; налаштування — шестерня вгорі
+    const TI = { code: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+      team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+      tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>', hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+    const icn = k => `<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>`;
+    const ru = I18N.lang === 'ru';
+    const TL = { code: t('my_code'), team: window.ZACRM && ZACRM.teamLabel ? ZACRM.teamLabel() : '', tasks: window.ZACRM && ZACRM.tasksLabel ? ZACRM.tasksLabel() : '', hist: ru ? 'Отметки' : 'Відмітки' };
+    const crm = window.ZACRM && !S.pending;
+    const tabs = ['code'].concat(crm && ZACRM.teamView && headFlag() ? ['team'] : []).concat(crm && ZACRM.tasksView ? ['tasks'] : []).concat(['hist']);
+    app.innerHTML = `<header class="abar"><span class="brand">${UI.brandHtml('../')}</span>
+        <button type="button" class="gear ${tab === 'prof' ? 'on' : ''}" id="gear" aria-label="${ru ? 'Настройки' : 'Налаштування'}"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
       <main class="scr" id="scr"></main>
-      <nav class="tabbar">${[['code', 'my_code'], ['hist', 'my_punches']].concat(window.ZACRM && ZACRM.tasksView && !S.pending ? [['tasks', '']] : []).concat(window.ZACRM && ZACRM.teamView && !S.pending && headFlag() ? [['team', '']] : []).concat([['prof', 'profile']]).map(([k, l]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${k === 'tasks' ? ZACRM.tasksLabel() : k === 'team' ? ZACRM.teamLabel() : t(l)}</button>`).join('')}</nav>`;
-    app.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderMain(); } };
+      ${tabs.length > 1 ? `<nav class="tabbar">${tabs.map(k => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${icn(k)}<span>${TL[k]}</span></button>`).join('')}</nav>` : ''}`;
+    app.querySelector('#gear').onclick = () => { tab = tab === 'prof' ? 'code' : 'prof'; renderMain(); };
+    if (app.querySelector('.tabbar')) app.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderMain(); } };
     if (tab === 'tasks' && !(window.ZACRM && ZACRM.tasksView && !S.pending)) tab = 'code';
     if (tab === 'team' && !(window.ZACRM && ZACRM.teamView && !S.pending && headFlag())) tab = 'code';
     ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S), team: v => ZACRM.teamView(v, S) })[tab](document.getElementById('scr'));
     if (window.ZACRM && ZACRM.teamMe && !S.pending && !headChecked) { headChecked = true; ZACRM.teamMe(S).then(u => { if (!u) return; const h = ZACRM.isHead(u) ? '1' : '0'; if (h !== (headFlag() ? '1' : '0')) { try { localStorage.setItem('zacrm-head', h); } catch (e) {} renderMain(); } }); }
     if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
+    if (window.ZACRM && ZACRM.teamBadge && tab !== 'team' && headFlag()) ZACRM.teamBadge(S);
   }
 
   // ---------- выбор события ----------
@@ -368,13 +380,14 @@
 
   function viewProf(v) {
     const e = S.employee;
-    v.innerHTML = `<h2 class="t">${t('profile')}</h2>
-      ${window.ZACRM ? ZACRM.profileButtons(S) : ''}
+    const ru = I18N.lang === 'ru';
+    v.innerHTML = `<h2 class="t">${ru ? 'Настройки' : 'Налаштування'}</h2>
       <div class="card p"><div class="kv"><span>${t('employee')}</span><b>${esc(pick(e.name))}</b><span>${t('tab_no')}</span><span class="mono">${esc(e.tab)}</span>
         <span>${t('c_pos')}</span><span>${esc(pick(e.pos))}</span><span>${t('c_branch')}</span><span>${esc(pick(e.branch))}</span></div></div>
+      ${window.ZACRM ? `<div class="zc-list">${ZACRM.profileButtons(S)}${headFlag() && !S.pending ? `<a class="zc-li" href="../cabinet/"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg><span>${ru ? 'Открыть веб-кабинет' : 'Відкрити веб-кабінет'}<small style="display:block;font-weight:400;color:var(--mu);font-size:12.5px">${ru ? 'на компьютере — вход по QR из этого приложения' : 'на комп’ютері — вхід по QR з цього застосунку'}</small></span><span class="r">›</span></a>` : ''}</div>` : ''}
       <div class="card p" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${t('language')}</b>
         <div class="seg" role="group" aria-label="Мова"><button type="button" data-lang="uk">УКР</button><button type="button" data-lang="ru">РУС</button></div></div>
-      <div class="card p" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Темна тема / Темная тема</b><button class="btn sm" type="button" id="th">◐</button></div>
+      <div class="card p" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${ru ? 'Тёмная тема' : 'Темна тема'}</b><button class="btn sm" type="button" id="th">◐</button></div>
       <p class="sub" style="margin:0">${t('phone_change')}</p>
       <button class="btn" type="button" id="un">${t('unlink')}</button>`;
     I18N.apply(v);

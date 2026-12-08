@@ -42,9 +42,12 @@
   const ic = (n, s) => `<svg viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${P[n]}</svg>`;
 
   const css = document.createElement('style');
-  css.textContent = `.zc-li{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+  css.textContent = `.zc-list{display:flex;flex-direction:column;gap:8px}a.zc-li{text-decoration:none}.zc-li{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
 .zc-li .r{margin-left:auto;color:var(--mu);display:flex}
 .zc-pg{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.zc-sheet{background:rgba(17,19,24,.45);justify-content:flex-end;overflow:hidden;animation:zcf .15s ease}.zc-shp{background:var(--bg);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;display:flex;flex-direction:column;animation:zcu .2s ease}
+.zc-sheet .zc-hd{border-radius:20px 20px 0 0;border-bottom:0;padding:4px 10px 4px 18px}.zc-grab{width:42px;height:5px;border-radius:3px;background:var(--bd);margin:8px auto 0;flex:none}
+@keyframes zcu{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}@keyframes zcf{from{background:rgba(17,19,24,0)}}
 .zc-hd{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd);font-weight:800;font-size:17px}
 .zc-hd button{width:40px;height:40px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .zc-bd{padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;flex:1;max-width:520px;width:100%;margin:0 auto}
@@ -75,11 +78,15 @@
   const fdt = s => { if (!s) return ''; return new Date(s).toLocaleString(L() === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
   const vibe = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
-  function page(title, html) {
-    const el = document.createElement('div'); el.className = 'zc-pg';
-    el.innerHTML = `<div class="zc-hd"><button type="button" data-back aria-label="${t('back')}">${ic('back', 22)}</button>${esc(title)}</div><div class="zc-bd">${html}</div>`;
+  // сторінка на весь екран або шторка знизу (sheet: true) — як у макеті
+  function page(title, html, sheet) {
+    const el = document.createElement('div'); el.className = 'zc-pg' + (sheet ? ' zc-sheet' : '');
+    el.innerHTML = sheet
+      ? `<div class="zc-shp"><div class="zc-grab"></div><div class="zc-hd"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span><button type="button" data-back aria-label="${t('back')}">${ic('x', 22)}</button></div><div class="zc-bd">${html}</div></div>`
+      : `<div class="zc-hd"><button type="button" data-back aria-label="${t('back')}">${ic('back', 22)}</button>${esc(title)}</div><div class="zc-bd">${html}</div>`;
     document.body.appendChild(el);
     el.querySelector('[data-back]').onclick = () => el.remove();
+    if (sheet) el.addEventListener('click', e => { if (e.target === el) el.remove(); });
     return el;
   }
 
