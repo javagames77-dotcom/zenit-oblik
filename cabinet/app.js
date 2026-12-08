@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.9';
+  const VER = '1.10';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -22,7 +22,7 @@
       login: 'Логін', login_ph: 'табельний або логін гостя', password: 'Пароль', enter: 'Увійти',
       g_tasks: 'Завдання', g_people: 'Люди', g_admin: 'Адміністрування', g_mod: 'Модулі',
       home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
-      users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
+      queues: 'Черги розробників', users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
       m_users: 'Користувачі (облік)', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
       hello: 'Вітаємо', home_lead: 'Кабінет Зеніт-Авто: завдання, команда, відсутності й табель. Розділи з’являються поступово.',
       your_roles: 'Ваші ролі', next: 'Що з’явиться далі',
@@ -52,7 +52,7 @@
       login: 'Логин', login_ph: 'табельный или логин гостя', password: 'Пароль', enter: 'Войти',
       g_tasks: 'Задачи', g_people: 'Люди', g_admin: 'Администрирование', g_mod: 'Модули',
       home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
-      users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
+      queues: 'Очереди разработчиков', users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
       m_users: 'Пользователи (облік)', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
       hello: 'Здравствуйте', home_lead: 'Кабинет Зеніт-Авто: задачи, команда, отсутствия и табель. Разделы появляются постепенно.',
       your_roles: 'Ваши роли', next: 'Что появится дальше',
@@ -84,7 +84,7 @@
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.5"/>',
-    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', clip: '<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', down: '<path d="M12 3v12M6 11l6 6 6-6M4 21h16"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>', up: '<path d="M12 19V5M5 12l7-7 7 7"/>', dn: '<path d="M12 5v14M19 12l-7 7-7-7"/>', tack: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>', queue: '<path d="M3 6h18M3 12h12M3 18h6"/>', msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', clip: '<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>', down: '<path d="M12 3v12M6 11l6 6 6-6M4 21h16"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
     users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', tag: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
@@ -211,7 +211,7 @@
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
-      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
+      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${has('lead') || has('admin') || has('pm') || has('dev') ? it('queues', 'queue', 'queues', true) : ''}${it('new', 'plus', 'new_t', true)}
       ${has('head') || has('lead') || has('admin') || has('hr') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs', true)}` : ''}
       <div class="sg">${t('g_mod')}</div>
@@ -230,7 +230,7 @@
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
     if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
-    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'queues', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -255,6 +255,7 @@
     if (TM && S.route === 'team') return TM.team(m, 'list');
     if (TM && S.route.startsWith('team-')) return TM.team(m, S.route.slice(5));
     if (TM && S.route === 'abs') return TM.absences(m);
+    if (S.route === 'queues' && window.ZAQueues) return ZAQueues.mount(m, { web, esc, ic, lang: () => lang, me: () => S.user && S.user.id });
     if (S.route === 'dirs' && window.ZADirs) return ZADirs.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'ts' && window.ZATabel) return ZATabel.mount(m, { web, esc, ic, lang: () => lang });
     if (TM && S.route.startsWith('person-')) return TM.person(m, +S.route.slice(7));

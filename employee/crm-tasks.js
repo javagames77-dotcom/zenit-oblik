@@ -9,12 +9,12 @@
   Object.assign(P, {
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8 2.3 2.3a4 4 0 0 0 2.4 2z"/>',
     truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', cloud: '<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>', cloud: '<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'
   });
   const TX = {
     uk: {
       tab: 'Завдання', f_mine: 'Мені', f_from_me: 'Від мене', f_pool: 'Черга', f_team: 'Команда', f_closed: 'Закриті', new_btn: 'Нова заявка',
-      t_order: 'Доручення', t_it: 'Заявка IT', t_aho: 'Заявка АГЧ', t_car: 'Ремонт машини',
+      t_order: 'Доручення', t_it: 'Заявка IT', t_aho: 'Заявка АГЧ', t_car: 'Ремонт машини', t_dev: 'Доробка 1С / сайту', d_dev: 'Помилка, доробка або нова функція', k_bug: 'Помилка', k_improve: 'Доробка', k_feature: 'Нова функція', dk: 'Що це',
       d_order: 'Завдання підлеглому', d_it: 'Комп’ютер, принтер, мережа, програми', d_aho: 'Меблі, приміщення, витратні матеріали', d_car: 'Несправність машини',
       s_new: 'Нова', s_work: 'В роботі', s_check: 'На перевірці', s_closed: 'Закрита', s_cancelled: 'Скасована',
       a_take: 'Взяти в роботу', a_done: 'Зроблено', a_accept: 'Прийняти роботу', a_return: 'Повернути на доробку', a_cancel: 'Скасувати', a_reopen: 'Відкрити знову',
@@ -29,7 +29,7 @@
     },
     ru: {
       tab: 'Задачи', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь', f_team: 'Команда', f_closed: 'Закрытые', new_btn: 'Новая заявка',
-      t_order: 'Поручение', t_it: 'Заявка IT', t_aho: 'Заявка АХО', t_car: 'Ремонт машины',
+      t_order: 'Поручение', t_it: 'Заявка IT', t_aho: 'Заявка АХО', t_car: 'Ремонт машины', t_dev: 'Доработка 1С / сайта', d_dev: 'Ошибка, доработка или новая функция', k_bug: 'Ошибка', k_improve: 'Доработка', k_feature: 'Новая функция', dk: 'Что это',
       d_order: 'Задача подчинённому', d_it: 'Компьютер, принтер, сеть, программы', d_aho: 'Мебель, помещения, расходники', d_car: 'Неисправность машины',
       s_new: 'Новая', s_work: 'В работе', s_check: 'На проверке', s_closed: 'Закрыта', s_cancelled: 'Отменена',
       a_take: 'Взять в работу', a_done: 'Сделано', a_accept: 'Принять работу', a_return: 'Вернуть на доработку', a_cancel: 'Отменить', a_reopen: 'Открыть снова',
@@ -44,12 +44,13 @@
     }
   };
   const t = k => TX[L()][k] || TX.uk[k] || k;
-  const TIC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck' };
+  const TIC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck', dev: 'code' };
   const STC = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
   const fd = s => s ? new Date(s + 'T00:00:00').toLocaleDateString(L() === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit' }) : '';
   const sp = s => `<span class="pill ${STC[s] || 'p-mu'}">${t('s_' + s)}</span>`;
   const tp = x => `<span class="zt-tp zt-${x}">${ic(TIC[x], 15)}${t('t_' + x)}</span>`;
+  const tpx = x => x.type === 'dev' && x.dev_kind ? `<span class="zt-tp zt-dk-${x.dev_kind}">${ic('code', 15)}${t('k_' + x.dev_kind)}</span>` : tp(x.type);
 
   const css = document.createElement('style');
   css.textContent = `.zt-f{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.zt-f::-webkit-scrollbar{display:none}
@@ -70,6 +71,8 @@
 .zt-lb{font-size:14px;font-weight:700;margin-bottom:-6px}
 .zt-ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600}.zt-ck input{width:22px;height:22px;accent-color:var(--or)}
 .zt-ppc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.zt-ppx{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}.zt-ppx button{border:0;background:none;width:28px;height:28px;font-size:17px;color:var(--mu)}.zt-kv .zt-ppx,.zt-kv .zt-ppc{color:var(--ink)}.zt-ppadd{width:34px;height:34px;border-radius:50%;border:1px dashed var(--or);background:none;color:var(--or-ink);font-size:20px;font-weight:700}
+.zt-dk-bug{background:#FDE7E5;color:#B42318}.zt-dk-improve{background:#ECEBE8;color:#3F3F3F}.zt-dk-feature{background:#EDE6FB;color:#5B36B8}.zt-dev{background:#ECEBE8;color:#3F3F3F}
+.zt-dkb{height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-weight:700;font-size:14px;color:var(--ink)}.zt-dkb.on{border-color:var(--or);background:var(--or-soft)}
 .zt-pk{display:flex;flex-direction:column;gap:6px}.zt-pk button{text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink)}
 .zt-pk button small{display:block;color:var(--mu)}
 .zt-steps{display:flex;gap:3px}.zt-steps div{flex:1;height:6px;border-radius:3px;background:var(--bd)}.zt-steps .d{background:var(--ok)}.zt-steps .c{background:var(--or)}
@@ -141,7 +144,7 @@
       const box = v.querySelector('#ztl'); if (!box) return;
       try {
         const items = (await call(S.token, 'tasks', { filter: st.filter })).items || [];
-        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${tp(x.type)}<b>${esc(x.title)}</b>
+        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${tpx(x)}<b>${esc(x.title)}</b>
           <span class="m">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}<span>#${x.id}</span>
           <span>${st.filter === 'mine' || st.filter === 'pool' ? esc(x.author && x.author.name || '') : (x.exec ? esc(x.exec.name) : t('no_exec'))}</span>
           ${x.due ? `<span class="${x.overdue ? 'zt-od' : ''}">${fd(x.due)}</span>` : ''}</span></button>`).join('') : `<p class="zc-mu">${t('empty')}</p>`;
@@ -174,15 +177,15 @@
   }
 
   function createPage(S, roles, done, preset) {
-    const types = preset ? ['order'] : (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car']);
-    let type = null, execId = null;
+    const types = preset ? ['order'] : (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car', 'dev']);
+    let type = null, execId = null, devKind = 'bug';
     const el = page(t('new_btn'), `<div class="zt-lb">${t('choose')}</div><div class="zt-ty" id="ty">${types.map(x => `<button type="button" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
       <div id="frm" style="display:flex;flex-direction:column;gap:12px"></div>`);
     const frm = el.querySelector('#frm');
     el.querySelector('#ty').onclick = e => {
       const b = e.target.closest('[data-ty]'); if (!b) return; type = b.dataset.ty; execId = null;
       el.querySelectorAll('#ty button').forEach(x => x.classList.toggle('on', x === b));
-      frm.innerHTML = `${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : `<p class="zc-mu">${t('auto')}</p>`}
+      frm.innerHTML = `${type === 'dev' ? `<div class="zt-lb">${t('dk')}</div><div class="tm-k" id="dk" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${['bug', 'improve', 'feature'].map(k => `<button type="button" class="zt-dkb ${k === devKind ? 'on' : ''}" data-k="${k}">${t('k_' + k)}</button>`).join('')}</div>` : ''}${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : type === 'dev' ? '' : `<p class="zc-mu">${t('auto')}</p>`}
         <div class="zt-lb">${t('what')}</div><input class="zt-in" id="ti" maxlength="200" placeholder="${t('what_ph')}">
         <div class="zt-lb">${t('more')}</div><textarea class="zt-in" id="bo" rows="3"></textarea>
         <div class="zt-lb">${t('coex')}</div><div class="zt-ppc" id="cxc"></div><button class="btn" type="button" id="cxb">+ ${t('coex_add')}</button>
@@ -190,6 +193,7 @@
         <label class="zt-ck"><input type="checkbox" id="ur"> ${t('urgent')}</label>
         <div class="zc-err" id="er" hidden></div>
         <div class="zc-acts" style="margin-top:4px"><button class="btn pri" type="button" id="go">${t('send_req')}</button></div>`;
+      const dk = frm.querySelector('#dk'); if (dk) dk.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; devKind = b.dataset.k; dk.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
       const pk = window.ZAMedia ? ZAMedia.picker((ac, bd) => call(S.token, ac, bd), { toast: UI.toast }) : null;
       if (pk) frm.querySelector('#med').appendChild(pk.el);
       let cx = []; const cxDraw = () => { frm.querySelector('#cxc').innerHTML = cx.map(p => `<span class="zt-ppx">${esc(p.name)}</span>`).join(''); };
@@ -213,7 +217,7 @@
         if (pk && pk.busy()) { er.textContent = pk.waitMsg; er.hidden = false; return; }
         busy = true;
         try {
-          const r = await send(S.token, 'task_new', { type, title, body: frm.querySelector('#bo').value, priority: frm.querySelector('#ur').checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
+          const r = await send(S.token, 'task_new', { type, dev_kind: type === 'dev' ? devKind : undefined, title, body: frm.querySelector('#bo').value, priority: frm.querySelector('#ur').checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
           if (r && pk && pk.ids().length) { try { await call(S.token, 'media_attach', { task_id: r.id, ids: pk.ids() }); } catch (x) { UI.toast(x.message); } }
           if (r && cx.length) { try { await call(S.token, 'member_add', { id: r.id, emp_ids: cx.map(p => p.id) }); } catch (x) { UI.toast(x.message); } }
           vibe(40); el.remove(); if (r) UI.toast(t('sent') + ' · #' + r.id); done && done();
@@ -236,7 +240,7 @@
       const steps = ['new', 'work', 'check', 'closed'], cur = steps.indexOf(tk.status === 'cancelled' ? 'closed' : tk.status);
       const main = ['take', 'done', 'accept'].find(k => a.includes(k));
       cb.style.cssText = 'display:flex;flex-direction:column;gap:12px';
-      cb.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tp(tk.type)}${sp(tk.status)}${tk.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}</div>
+      cb.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tpx(tk)}${sp(tk.status)}${tk.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}</div>
         <h2 style="margin:0;font-size:21px;line-height:1.25">${esc(tk.title)}</h2>
         <div class="zt-steps">${steps.map((s, i) => `<div class="${i < cur ? 'd' : i === cur ? 'c' : ''}"></div>`).join('')}</div>
         ${tk.blocker ? `<div class="zc-err"><b>${t('blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
