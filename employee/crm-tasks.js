@@ -1,0 +1,241 @@
+// Зеніт-Авто · CRM у застосунку працівника · вкладка «Завдання» · v1.0
+// Заявки IT / АГЧ / ремонт машини, доручення, взяти / здати / прийняти / повернути, обговорення.
+// Без зв’язку дії складаються в чергу на телефоні й відправляються, коли зв’язок з’явиться (кожна має свій id — дублів не буде).
+(function () {
+  'use strict';
+  if (!window.ZACRM) return;
+  const { call, page, ic, P, fdt, vibe, L } = ZACRM._;
+  const esc = UI.esc;
+  Object.assign(P, {
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8 2.3 2.3a4 4 0 0 0 2.4 2z"/>',
+    truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', cloud: '<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'
+  });
+  const TX = {
+    uk: {
+      tab: 'Завдання', f_mine: 'Мені', f_from_me: 'Від мене', f_pool: 'Черга', f_team: 'Команда', f_closed: 'Закриті', new_btn: 'Нова заявка',
+      t_order: 'Доручення', t_it: 'Заявка IT', t_aho: 'Заявка АГЧ', t_car: 'Ремонт машини',
+      d_order: 'Завдання підлеглому', d_it: 'Комп’ютер, принтер, мережа, програми', d_aho: 'Меблі, приміщення, витратні матеріали', d_car: 'Несправність машини',
+      s_new: 'Нова', s_work: 'В роботі', s_check: 'На перевірці', s_closed: 'Закрита', s_cancelled: 'Скасована',
+      a_take: 'Взяти в роботу', a_done: 'Зроблено', a_accept: 'Прийняти роботу', a_return: 'Повернути на доробку', a_cancel: 'Скасувати', a_reopen: 'Відкрити знову',
+      what: 'Що сталося або що зробити', what_ph: 'Наприклад: «Не друкує принтер на складі»', more: 'Подробиці (необов’язково)', urgent: 'Терміново',
+      who: 'Кому доручити', who_ph: 'Почніть вводити ПІБ', send_req: 'Надіслати', auto: 'Виконавця буде призначено автоматично.', choose: 'Оберіть вид',
+      empty: 'Тут поки порожньо', loading: 'Завантаження…', author: 'Від', exec: 'Виконавець', no_exec: 'у черзі', due: 'Строк', overdue: 'прострочено',
+      chat: 'Обговорення', msg_ph: 'Написати…', reason: 'Напишіть причину', ok: 'Готово', cancel: 'Скасувати', sent: 'Надіслано',
+      queued: 'Немає зв’язку. Збережено на телефоні — відправимо, щойно з’явиться зв’язок.', queue_n: 'Чекають відправки:', blocker: 'Блокер', back: 'Назад'
+    },
+    ru: {
+      tab: 'Задачи', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь', f_team: 'Команда', f_closed: 'Закрытые', new_btn: 'Новая заявка',
+      t_order: 'Поручение', t_it: 'Заявка IT', t_aho: 'Заявка АХО', t_car: 'Ремонт машины',
+      d_order: 'Задача подчинённому', d_it: 'Компьютер, принтер, сеть, программы', d_aho: 'Мебель, помещения, расходники', d_car: 'Неисправность машины',
+      s_new: 'Новая', s_work: 'В работе', s_check: 'На проверке', s_closed: 'Закрыта', s_cancelled: 'Отменена',
+      a_take: 'Взять в работу', a_done: 'Сделано', a_accept: 'Принять работу', a_return: 'Вернуть на доработку', a_cancel: 'Отменить', a_reopen: 'Открыть снова',
+      what: 'Что случилось или что сделать', what_ph: 'Например: «Не печатает принтер на складе»', more: 'Подробности (необязательно)', urgent: 'Срочно',
+      who: 'Кому поручить', who_ph: 'Начните вводить ФИО', send_req: 'Отправить', auto: 'Исполнитель назначится автоматически.', choose: 'Выберите вид',
+      empty: 'Здесь пока пусто', loading: 'Загрузка…', author: 'От', exec: 'Исполнитель', no_exec: 'в очереди', due: 'Срок', overdue: 'просрочено',
+      chat: 'Обсуждение', msg_ph: 'Написать…', reason: 'Напишите причину', ok: 'Готово', cancel: 'Отмена', sent: 'Отправлено',
+      queued: 'Нет связи. Сохранено на телефоне — отправим, как только появится связь.', queue_n: 'Ждут отправки:', blocker: 'Блокер', back: 'Назад'
+    }
+  };
+  const t = k => TX[L()][k] || TX.uk[k] || k;
+  const TIC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck' };
+  const STC = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+  const fd = s => s ? new Date(s + 'T00:00:00').toLocaleDateString(L() === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit' }) : '';
+  const sp = s => `<span class="pill ${STC[s] || 'p-mu'}">${t('s_' + s)}</span>`;
+  const tp = x => `<span class="zt-tp zt-${x}">${ic(TIC[x], 15)}${t('t_' + x)}</span>`;
+
+  const css = document.createElement('style');
+  css.textContent = `.zt-f{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.zt-f::-webkit-scrollbar{display:none}
+.zt-f button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.zt-f button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.zt-f b{background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;padding:1px 7px}
+.zt-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:14px;background:var(--or);color:#1B1B1B;font-weight:800;font-size:17px}
+.zt-l{display:flex;flex-direction:column;gap:8px}
+.zt-r{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--ink)}
+.zt-r b{font-size:16px;line-height:1.25}.zt-r .m{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu)}
+.zt-tp{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px 2px 7px;border-radius:999px;align-self:flex-start}
+.zt-order{background:#EEE8FD;color:#5B36B8}.zt-it{background:#E4ECFD;color:#2350B8}.zt-aho{background:#E3F4E6;color:#1E6B33}.zt-car{background:var(--or-soft);color:var(--or-ink)}
+.zt-od{color:var(--er)!important;font-weight:700}
+.zt-ty{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zt-ty button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);font-size:13px;color:var(--mu);min-height:86px}
+.zt-ty button.on{border-color:var(--or);box-shadow:0 0 0 3px var(--or-soft)}
+.zt-in{width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
+.zt-lb{font-size:14px;font-weight:700;margin-bottom:-6px}
+.zt-ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600}.zt-ck input{width:22px;height:22px;accent-color:var(--or)}
+.zt-pk{display:flex;flex-direction:column;gap:6px}.zt-pk button{text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink)}
+.zt-pk button small{display:block;color:var(--mu)}
+.zt-steps{display:flex;gap:3px}.zt-steps div{flex:1;height:6px;border-radius:3px;background:var(--bd)}.zt-steps .d{background:var(--ok)}.zt-steps .c{background:var(--or)}
+.zt-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}.zt-kv span{color:var(--mu)}
+.zt-body{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:15px}
+.zt-msg{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:15px}.zt-msg .h{font-size:12px;color:var(--mu);margin-bottom:2px}
+.zt-send{display:flex;gap:8px;align-items:flex-end}.zt-send textarea{flex:1;min-height:48px;resize:none}
+.zt-send button{width:48px;height:48px;border-radius:12px;border:0;background:var(--or);color:#1B1B1B;display:flex;align-items:center;justify-content:center;flex:none}
+.zt-acts{display:flex;flex-direction:column;gap:8px}.zt-acts .btn{width:100%;height:52px;font-size:17px}
+.zt-q{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--wa-ink,#8A5A00);background:var(--wa-bg);border-radius:12px;padding:8px 12px}`;
+  document.head.appendChild(css);
+
+  // ---------- черга дій без зв’язку ----------
+  const QK = 'zacrm-q';
+  const qGet = () => { try { return JSON.parse(localStorage.getItem(QK) || '[]'); } catch (e) { return []; } };
+  const qSet = a => { try { localStorage.setItem(QK, JSON.stringify(a)); } catch (e) {} };
+  let flushing = false;
+  async function flush(token) {
+    if (flushing || !token) return; flushing = true;
+    try {
+      let q = qGet();
+      while (q.length) {
+        const it = q[0];
+        try { await call(token, it.action, it.body); }
+        catch (e) { if (e.net) break; }               // немає зв’язку — пробуємо пізніше; інші помилки — прибираємо з черги
+        q = qGet().filter(x => x.id !== it.id); qSet(q);
+      }
+    } finally { flushing = false; }
+  }
+  async function send(token, action, body) {
+    try { return await call(token, action, body); }
+    catch (e) {
+      if (!e.net || !['task_new', 'msg_add', 'task_move'].includes(action)) throw e;
+      const q = qGet(); q.push({ id: uuid(), action, body, at: Date.now() }); qSet(q);
+      UI.toast(t('queued')); return null;
+    }
+  }
+
+  // ---------- вкладка ----------
+  const st = { filter: 'mine', me: null };
+  async function me(token) {
+    try { const d = await call(token, 'me'); st.me = d; return d; } catch (e) { return st.me; }
+  }
+  function countFor(c) { return c ? (c.mine || 0) + (c.check || 0) + (c.pool || 0) : 0; }
+  async function badge(S) {
+    if (!S || !S.token || S.pending) return;
+    const d = await me(S.token); const n = countFor(d && d.counts);
+    const b = document.querySelector('.tabbar [data-tab=tasks]');
+    if (b) { let s = b.querySelector('.zt-bd'); if (!s) { s = document.createElement('span'); s.className = 'zt-bd'; s.style.cssText = 'position:absolute;top:0;left:calc(50% + 12px);background:var(--or);color:#1B1B1B;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;line-height:17px;min-width:17px;text-align:center'; b.style.position = 'relative'; b.appendChild(s); } s.textContent = n || ''; s.style.display = n ? '' : 'none'; }
+  }
+
+  async function view(v, S) {
+    flush(S.token);
+    const d = await me(S.token);
+    const roles = (d && d.user && d.user.roles) || [];
+    const c = (d && d.counts) || {};
+    const fl = ['mine', 'from_me'].concat(roles.includes('exec') ? ['pool'] : []).concat(roles.includes('head') ? ['team'] : []).concat(['closed']);
+    if (!fl.includes(st.filter)) st.filter = 'mine';
+    const cn = { mine: c.mine, from_me: c.check, pool: c.pool };
+    const q = qGet();
+    v.innerHTML = `<h2 class="t">${t('tab')}</h2>
+      <button class="zt-new" type="button" id="ztn">${ic('plus', 22)}${t('new_btn')}</button>
+      ${q.length ? `<div class="zt-q">${ic('cloud', 18)}${t('queue_n')} ${q.length}</div>` : ''}
+      <div class="zt-f" id="ztf">${fl.map(k => `<button type="button" data-f="${k}" class="${st.filter === k ? 'on' : ''}">${t('f_' + k)}${cn[k] ? `<b>${cn[k]}</b>` : ''}</button>`).join('')}</div>
+      <div id="ztl" class="zt-l">${t('loading')}</div>`;
+    v.querySelector('#ztn').onclick = () => createPage(S, roles, () => view(v, S));
+    v.querySelector('#ztf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.filter = b.dataset.f; v.querySelectorAll('#ztf button').forEach(x => x.classList.toggle('on', x === b)); load(); };
+    const load = async () => {
+      const box = v.querySelector('#ztl'); if (!box) return;
+      try {
+        const items = (await call(S.token, 'tasks', { filter: st.filter })).items || [];
+        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${tp(x.type)}<b>${esc(x.title)}</b>
+          <span class="m">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}<span>#${x.id}</span>
+          <span>${st.filter === 'mine' || st.filter === 'pool' ? esc(x.author && x.author.name || '') : (x.exec ? esc(x.exec.name) : t('no_exec'))}</span>
+          ${x.due ? `<span class="${x.overdue ? 'zt-od' : ''}">${fd(x.due)}</span>` : ''}</span></button>`).join('') : `<p class="zc-mu">${t('empty')}</p>`;
+        box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => cardPage(S, +b.dataset.id, () => view(v, S)));
+      } catch (e) { box.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; }
+    };
+    load();
+    badge(S);
+  }
+
+  // ---------- нова заявка ----------
+  function createPage(S, roles, done) {
+    const types = (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car']);
+    let type = types.length === 3 ? null : null, execId = null;
+    const el = page(t('new_btn'), `<div class="zt-lb">${t('choose')}</div><div class="zt-ty" id="ty">${types.map(x => `<button type="button" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
+      <div id="frm" style="display:flex;flex-direction:column;gap:12px"></div>`);
+    const frm = el.querySelector('#frm');
+    el.querySelector('#ty').onclick = e => {
+      const b = e.target.closest('[data-ty]'); if (!b) return; type = b.dataset.ty; execId = null;
+      el.querySelectorAll('#ty button').forEach(x => x.classList.toggle('on', x === b));
+      frm.innerHTML = `${type === 'order' ? `<div class="zt-lb">${t('who')}</div><input class="zt-in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><div class="zt-pk" id="wl"></div>` : `<p class="zc-mu">${t('auto')}</p>`}
+        <div class="zt-lb">${t('what')}</div><input class="zt-in" id="ti" maxlength="200" placeholder="${t('what_ph')}">
+        <div class="zt-lb">${t('more')}</div><textarea class="zt-in" id="bo" rows="3"></textarea>
+        <label class="zt-ck"><input type="checkbox" id="ur"> ${t('urgent')}</label>
+        <div class="zc-err" id="er" hidden></div>
+        <div class="zc-acts" style="margin-top:4px"><button class="btn pri" type="button" id="go">${t('send_req')}</button></div>`;
+      const who = frm.querySelector('#who');
+      if (who) {
+        let tm = null;
+        who.oninput = () => { execId = null; clearTimeout(tm); tm = setTimeout(async () => {
+          const wl = frm.querySelector('#wl');
+          try { const items = (await call(S.token, 'assignees', { q: who.value.trim() })).items || [];
+            wl.innerHTML = items.slice(0, 6).map(x => `<button type="button" data-p="${x.id}" data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos || '')} · ${esc(x.branch || '')}</small></button>`).join('');
+            wl.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { execId = +r.dataset.p; who.value = r.dataset.n; wl.innerHTML = ''; });
+          } catch (x) { wl.innerHTML = `<div class="zc-err">${esc(x.message)}</div>`; }
+        }, 250); };
+      }
+      let busy = false;
+      frm.querySelector('#go').onclick = async () => {
+        if (busy) return; const er = frm.querySelector('#er'); er.hidden = true;
+        const title = frm.querySelector('#ti').value.trim();
+        if (title.length < 3) { er.textContent = t('what'); er.hidden = false; return frm.querySelector('#ti').focus(); }
+        busy = true;
+        try {
+          const r = await send(S.token, 'task_new', { type, title, body: frm.querySelector('#bo').value, priority: frm.querySelector('#ur').checked ? 'urgent' : 'normal', exec_emp_id: execId, client_op_id: uuid() });
+          vibe(40); el.remove(); if (r) UI.toast(t('sent') + ' · #' + r.id); done && done();
+        } catch (x) { er.textContent = x.message; er.hidden = false; busy = false; }
+      };
+      frm.querySelector('#ti').focus();
+    };
+  }
+
+  // ---------- картка ----------
+  async function cardPage(S, id, done) {
+    const el = page('#' + id, `<div id="cb">${t('loading')}</div>`);
+    const cb = el.querySelector('#cb');
+    let tk;
+    const load = async () => { try { tk = (await call(S.token, 'task', { id })).task; paint(); } catch (e) { cb.innerHTML = `<div class="zc-err">${esc(e.message)}</div>`; } };
+    const paint = () => {
+      const a = tk.actions || [];
+      const steps = ['new', 'work', 'check', 'closed'], cur = steps.indexOf(tk.status === 'cancelled' ? 'closed' : tk.status);
+      const main = ['take', 'done', 'accept'].find(k => a.includes(k));
+      cb.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+      cb.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tp(tk.type)}${sp(tk.status)}${tk.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}</div>
+        <h2 style="margin:0;font-size:21px;line-height:1.25">${esc(tk.title)}</h2>
+        <div class="zt-steps">${steps.map((s, i) => `<div class="${i < cur ? 'd' : i === cur ? 'c' : ''}"></div>`).join('')}</div>
+        ${tk.blocker ? `<div class="zc-err"><b>${t('blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
+        ${tk.body ? `<div class="zt-body">${esc(tk.body)}</div>` : ''}
+        <div class="zt-kv"><span>${t('author')}</span><b>${esc(tk.author && tk.author.name || '')}</b><span>${t('exec')}</span><b>${tk.exec ? esc(tk.exec.name) : t('no_exec')}</b>
+          ${tk.due ? `<span>${t('due')}</span><span class="${tk.overdue ? 'zt-od' : ''}">${fd(tk.due)}${tk.overdue ? ' · ' + t('overdue') : ''}</span>` : ''}</div>
+        <div class="zt-acts">${main ? `<button class="btn pri" type="button" data-a="${main}">${t('a_' + main)}</button>` : ''}
+          ${a.includes('return') ? `<button class="btn" type="button" data-a="return">${t('a_return')}</button>` : ''}
+          ${a.includes('reopen') ? `<button class="btn" type="button" data-a="reopen">${t('a_reopen')}</button>` : ''}
+          ${a.includes('cancel') ? `<button class="btn zc-dang" type="button" data-a="cancel">${t('a_cancel')}</button>` : ''}</div>
+        <div class="zt-lb" style="margin:6px 0 0">${t('chat')}</div>
+        ${(tk.messages || []).map(m => `<div class="zt-msg"><div class="h"><b>${esc(m.author && m.author.name || '')}</b> · ${fdt(m.at)}</div><div style="white-space:pre-wrap">${esc(m.text)}</div></div>`).join('')}
+        <div class="zt-send"><textarea class="zt-in" id="mt" rows="1" placeholder="${t('msg_ph')}"></textarea><button type="button" id="ms" aria-label="${t('ok')}">${ic('send', 22)}</button></div>`;
+      cb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+      cb.querySelector('#ms').onclick = async () => {
+        const txt = cb.querySelector('#mt').value.trim(); if (!txt) return;
+        try { const r = await send(S.token, 'msg_add', { id: tk.id, text: txt, client_op_id: uuid() }); if (r) { tk = r.task; paint(); } else cb.querySelector('#mt').value = ''; }
+        catch (e) { UI.toast(e.message); }
+      };
+    };
+    const move = async (to, extra) => {
+      try { const r = await send(S.token, 'task_move', Object.assign({ id: tk.id, to }, extra || {})); vibe(40); if (r) { tk = r.task; paint(); } done && done(); }
+      catch (e) { UI.toast(e.message); }
+    };
+    const act = k => {
+      if (k === 'return' || k === 'cancel') {
+        const w = page(t('a_' + k), `<div class="zt-lb">${t('reason')}</div><textarea class="zt-in" id="rs" rows="4"></textarea>
+          <div class="zc-acts"><button class="btn pri" type="button" id="ok">${t('ok')}</button></div>`);
+        w.querySelector('#rs').focus();
+        w.querySelector('#ok').onclick = () => { const v = w.querySelector('#rs').value.trim(); if (!v) return w.querySelector('#rs').focus(); w.remove(); move(k, { comment: v }); };
+        return;
+      }
+      move(k);
+    };
+    load();
+  }
+
+  window.addEventListener('online', () => { try { const S = JSON.parse(localStorage.getItem('za-emp') || 'null'); if (S && S.token) flush(S.token); } catch (e) {} });
+  Object.assign(window.ZACRM, { tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush });
+})();

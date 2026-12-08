@@ -165,9 +165,11 @@
     clear();
     app.innerHTML = `<header class="abar"><span class="brand">${UI.brandHtml('../')}</span></header>
       <main class="scr" id="scr"></main>
-      <nav class="tabbar">${[['code', 'my_code'], ['hist', 'my_punches'], ['prof', 'profile']].map(([k, l]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${t(l)}</button>`).join('')}</nav>`;
+      <nav class="tabbar">${[['code', 'my_code'], ['hist', 'my_punches']].concat(window.ZACRM && ZACRM.tasksView && !S.pending ? [['tasks', '']] : []).concat([['prof', 'profile']]).map(([k, l]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${k === 'tasks' ? ZACRM.tasksLabel() : t(l)}</button>`).join('')}</nav>`;
     app.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderMain(); } };
-    ({ code: viewCode, hist: viewHist, prof: viewProf })[tab](document.getElementById('scr'));
+    if (tab === 'tasks' && !(window.ZACRM && ZACRM.tasksView && !S.pending)) tab = 'code';
+    ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S) })[tab](document.getElementById('scr'));
+    if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
   }
 
   // ---------- выбор события ----------

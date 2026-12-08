@@ -1,4 +1,4 @@
-// Зеніт-Авто · CRM у застосунку працівника · v1.0
+// Зеніт-Авто · CRM у застосунку працівника · v1.1
 // «Увійти на комп'ютері» (скан QR кабінету / адмінки → підтвердження) і «Мої входи».
 // Адреса сервера: API_BASE «обліку» …/zenit-oblik → …/zenit-crm. Токен — той самий, що в застосунку.
 (function () {
@@ -66,10 +66,10 @@
     try {
       r = await fetch(API + '/app', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(Object.assign({ action }, body || {})) });
-    } catch (e) { throw new Error(t('net')); }
+    } catch (e) { throw Object.assign(new Error(t('net')), { net: true }); }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!j) throw new Error(t('net'));
-    if (!j.success) throw new Error(j.error || t('net'));
+    if (!j) throw Object.assign(new Error(t('net')), { net: true, status: r.status });
+    if (!j.success) throw Object.assign(new Error(j.error || t('net')), { status: r.status });
     return j.data || {};
   }
   const fdt = s => { if (!s) return ''; return new Date(s).toLocaleString(L() === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
@@ -194,5 +194,5 @@
     });
   }
 
-  window.ZACRM = { profileButtons, bindProfile, scan, sessions };
+  window.ZACRM = { profileButtons, bindProfile, scan, sessions, _: { call, page, ic, P, fdt, vibe, L } };
 })();
