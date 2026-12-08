@@ -17,7 +17,7 @@
       history: 'Історія', reason: 'Причина', reason_ph: 'Напишіть причину', blocker_ph: 'Що заважає?', ok: 'Готово', cancel: 'Скасувати', back: 'Назад',
       overdue: 'прострочено', notif: 'Сповіщення', read_all: 'Прочитати все', no_notif: 'Нових сповіщень немає', msgs: 'повідомлень',
       ev_create: 'створено', ev_media: 'фото/відео', media: 'Фото й відео', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'змінено', closed7: 'закриті за 7 днів',
-      pick_exec: 'Новий виконавець', board_lead: 'Відкриті доручення й заявки, які ви бачите. Закриті — за останні 7 днів.'
+      pick_exec: 'Новий виконавець', board_lead: 'Перетягніть картку в іншу колонку, щоб змінити етап. Закриті — за останні 7 днів.', no_move: 'Так перемістити не можна: етапи йдуть по черзі — Нова → В роботі → На перевірці → Закрита'
     },
     ru: {
       my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь заявок', f_team: 'Команда', f_closed: 'Закрытые',
@@ -34,13 +34,14 @@
       history: 'История', reason: 'Причина', reason_ph: 'Напишите причину', blocker_ph: 'Что мешает?', ok: 'Готово', cancel: 'Отмена', back: 'Назад',
       overdue: 'просрочено', notif: 'Уведомления', read_all: 'Прочитать всё', no_notif: 'Новых уведомлений нет', msgs: 'сообщений',
       ev_create: 'создано', ev_media: 'фото/видео', media: 'Фото и видео', ev_status: 'статус', ev_assign: 'передано', ev_blocker: 'блокер', ev_field: 'изменено', closed7: 'закрытые за 7 дней',
-      pick_exec: 'Новый исполнитель', board_lead: 'Открытые поручения и заявки, которые вы видите. Закрытые — за последние 7 дней.'
+      pick_exec: 'Новый исполнитель', board_lead: 'Перетащите карточку в другую колонку, чтобы сменить этап. Закрытые — за последние 7 дней.', no_move: 'Так переместить нельзя: этапы идут по очереди — Новая → В работе → На проверке → Закрыта'
     }
   };
   const TYPES = ['order', 'it', 'aho', 'car'];
   const TYPE_IC = { order: 'list', it: 'pc', aho: 'tool', car: 'truck' };
   const ST_CLS = { new: 'p-mu', work: 'p-wa', check: 'p-bl', closed: 'p-ok', cancelled: 'p-mu' };
   const STEPS = ['new', 'work', 'check', 'closed'];
+  const MOVE = { 'new>work': 'take', 'work>check': 'done', 'check>closed': 'accept', 'check>work': 'return' };
   const st = { filter: 'mine', q: '', type: '', dirs: null };
 
   function api(ctx) {
@@ -90,11 +91,35 @@
         try {
           const items = (await web('tasks', { filter: 'board', q: st.q, type: st.type })).items || [];
           box.innerHTML = STEPS.map(s => { const col = items.filter(x => s === 'closed' ? ['closed', 'cancelled'].includes(x.status) : x.status === s);
-            return `<div class="bcol"><div class="bh">${sp(s)}<span>${col.length}</span>${s === 'closed' ? `<small>${t('closed7')}</small>` : ''}</div>
-              ${col.map(x => `<a class="bcard" href="#task-${x.id}">${tp(x.type)}<b>${esc(x.title)}</b>
+            return `<div class="bcol" data-col="${s}"><div class="bh">${sp(s)}<span>${col.length}</span>${s === 'closed' ? `<small>${t('closed7')}</small>` : ''}</div>
+              ${col.map(x => `<a class="bcard" href="#task-${x.id}" draggable="true" data-id="${x.id}" data-st="${x.status}">${tp(x.type)}<b>${esc(x.title)}</b>
                 <span>#${x.id} · ${x.exec ? esc(x.exec.name) : t('no_exec')}</span>
                 ${x.due || x.priority === 'urgent' || x.blocker ? `<span class="bm">${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.blocker ? `<span class="pill p-er">${t('a_blocker')}</span>` : ''}${x.due ? `<span class="${x.overdue ? 'od' : ''}">${fd(x.due)}</span>` : ''}</span>` : ''}</a>`).join('')}</div>`; }).join('');
+          drag(box);
         } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      };
+      const drag = box => {
+        let cur = null;
+        box.querySelectorAll('.bcard').forEach(c => {
+          c.ondragstart = e => { cur = c; c.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id); };
+          c.ondragend = () => { c.classList.remove('drg'); box.querySelectorAll('.bcol').forEach(x => x.classList.remove('ovr')); };
+        });
+        box.querySelectorAll('.bcol').forEach(col => {
+          col.ondragover = e => { if (!cur) return; e.preventDefault(); col.classList.add('ovr'); };
+          col.ondragleave = e => { if (!col.contains(e.relatedTarget)) col.classList.remove('ovr'); };
+          col.ondrop = async e => {
+            e.preventDefault(); col.classList.remove('ovr'); if (!cur) return;
+            const id = +cur.dataset.id, from = cur.dataset.st, to = col.dataset.col; cur = null;
+            if (from === to || (to === 'closed' && ['closed', 'cancelled'].includes(from))) return;
+            const mv = MOVE[from + '>' + to];
+            if (!mv) return UI.toast(t('no_move'));
+            const go = async extra => { try { await web('task_move', Object.assign({ id, to: mv }, extra || {})); ctx.refreshCounts(); load(); } catch (x) { UI.toast(x.message); } };
+            if (mv !== 'return') return go();
+            UI.modal(`<h2>${t('a_return')}</h2><textarea class="in" id="rt" rows="3" placeholder="${t('reason_ph')}" style="height:auto;padding:10px 14px"></textarea>
+              <div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('ok')}</button></div>`,
+              (el, close) => { el.querySelector('#ro').onclick = () => { const v = el.querySelector('#rt').value.trim(); if (!v) return el.querySelector('#rt').focus(); close(); go({ comment: v }); }; });
+          };
+        });
       };
       load();
     }
@@ -165,7 +190,8 @@
         m.innerHTML = `<div><a href="javascript:history.back()" class="bk">${ic('back')} ${t('back')}</a></div>
           <div class="mh"><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tp(tk.type)}<span class="tn">#${tk.id}</span>${sp(tk.status)}
             ${tk.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}</div><h1 style="margin-top:6px">${esc(tk.title)}</h1></div></div>
-          <div class="steps2">${STEPS.map((s, i) => `<div class="${i < cur ? 'done' : i === cur ? 'cur' : ''}">${tk.status === 'cancelled' && s === 'closed' ? t('s_cancelled') : t('s_' + s)}</div>`).join('')}</div>
+          <div class="steps2">${STEPS.map((s, i) => { const mv = MOVE[tk.status + '>' + s], go = mv && a.includes(mv);
+            return `<div class="${i < cur ? 'done' : i === cur ? 'cur' : ''}${go ? ' go' : ''}"${go ? ` data-a="${mv}" title="${t('a_' + mv)}"` : ''}>${tk.status === 'cancelled' && s === 'closed' ? t('s_cancelled') : t('s_' + s)}</div>`; }).join('')}</div>
           ${tk.blocker ? `<div class="err"><b>${t('a_blocker')}:</b> ${esc(tk.blocker)}</div>` : ''}
           <div class="acts2">${btn('take', 1)}${btn('done', 1)}${btn('accept', 1)}${btn('return')}${btn('reopen')}${btn('reassign')}
             ${a.includes('blocker') ? `<button class="btn" data-a="${tk.blocker ? 'blocker_clear' : 'blocker'}">${t(tk.blocker ? 'a_blocker_clear' : 'a_blocker')}</button>` : ''}${btn('cancel')}</div>
@@ -267,6 +293,8 @@
 .sec .f{font-size:14px}
 .bk{display:inline-flex;align-items:center;gap:4px;color:var(--mu);text-decoration:none;font-size:14px}
 .steps2{display:flex;gap:4px}.steps2 div{flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--mu)}
+.steps2 .go{cursor:pointer;border:1px dashed var(--or);color:var(--ink)}.steps2 .go:hover{background:var(--or-soft)}
+.bcard[draggable]{cursor:grab}.bcard.drg{opacity:.4}.bcol.ovr{outline:2px dashed var(--or);outline-offset:-2px;border-radius:14px}
 .steps2 .done{background:var(--ok-bg);color:var(--ok);border-color:transparent}.steps2 .cur{background:var(--or);color:#1B1B1B;border-color:var(--or)}
 .acts2{display:flex;gap:10px;flex-wrap:wrap}
 .tcols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
