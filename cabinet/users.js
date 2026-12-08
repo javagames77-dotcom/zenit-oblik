@@ -16,7 +16,7 @@
       g_add: 'Додати гостя', g_name: 'ПІБ', g_company: 'Організація', g_phone: 'Телефон', g_login: 'Логін', g_pass: 'Пароль', g_pass_keep: 'залиште порожнім, щоб не змінювати',
       g_valid: 'Доступ до', g_roles: 'Що робить', g_dev: 'Доробки 1С і сайту (розробник)', g_exec: 'Заявки (виконавець)', g_active: 'діє', g_off: 'закрито',
       g_block: 'Заблокувати', g_unblock: 'Розблокувати', g_edit: 'Гість',
-      o_login: 'Логін адмінки', o_role: 'Роль', o_emp: 'Співробітник', o_link: 'Пов’язати', o_unlink: 'Відв’язати', o_lead: 'Пов’яжіть облікові записи адмінки «облік» зі співробітниками — тоді вони входитимуть в адмінку через застосунок.',
+      oa_lead: 'Хто може входити в адмінку «облік» (співробітники, пристрої, прохідні, звіти). Входять через телефон: QR на сторінці адмінки → застосунок → «Підтвердити».', oa_add: 'Дати доступ', oa_admin: 'Адмін — усе', oa_sb: 'Служба безпеки', oa_manager: 'Керівник філії', oa_off: 'Вимкнути', oa_on: 'Увімкнути', oa_off_q: 'Вимкнути доступ? Людина одразу вийде з адмінки на всіх комп’ютерах.', oa_nolink: 'не прив’язано', oa_last: 'Останній вхід', oa_hint: 'Знайдіть співробітника — доступ з’явиться одразу. Пароль не потрібен: вхід тільки через телефон.', o_login: 'Логін адмінки', o_role: 'Роль', o_emp: 'Співробітник', o_link: 'Пов’язати', o_unlink: 'Відв’язати', o_lead: 'Пов’яжіть облікові записи адмінки «облік» зі співробітниками — тоді вони входитимуть в адмінку через застосунок.',
       t_it: 'IT', t_aho: 'АГЧ', t_car: 'Ремонт машини', blocked: 'заблоковано'
     },
     ru: {
@@ -33,7 +33,7 @@
       g_add: 'Добавить гостя', g_name: 'ФИО', g_company: 'Организация', g_phone: 'Телефон', g_login: 'Логин', g_pass: 'Пароль', g_pass_keep: 'оставьте пустым, чтобы не менять',
       g_valid: 'Доступ до', g_roles: 'Что делает', g_dev: 'Доработки 1С и сайта (разработчик)', g_exec: 'Заявки (исполнитель)', g_active: 'действует', g_off: 'закрыт',
       g_block: 'Заблокировать', g_unblock: 'Разблокировать', g_edit: 'Гость',
-      o_login: 'Логин админки', o_role: 'Роль', o_emp: 'Сотрудник', o_link: 'Связать', o_unlink: 'Отвязать', o_lead: 'Свяжите учётки админки «облік» с сотрудниками — тогда они будут входить в админку через приложение.',
+      oa_lead: 'Кто может входить в админку «облік» (сотрудники, устройства, проходные, отчёты). Входят через телефон: QR на странице админки → приложение → «Подтвердить».', oa_add: 'Дать доступ', oa_admin: 'Админ — всё', oa_sb: 'Служба безопасности', oa_manager: 'Руководитель филиала', oa_off: 'Отключить', oa_on: 'Включить', oa_off_q: 'Отключить доступ? Человек сразу выйдет из админки на всех компьютерах.', oa_nolink: 'не привязано', oa_last: 'Последний вход', oa_hint: 'Найдите сотрудника — доступ появится сразу. Пароль не нужен: вход только через телефон.', o_login: 'Логин админки', o_role: 'Роль', o_emp: 'Сотрудник', o_link: 'Связать', o_unlink: 'Отвязать', o_lead: 'Свяжите учётки админки «облік» с сотрудниками — тогда они будут входить в админку через приложение.',
       t_it: 'IT', t_aho: 'АХО', t_car: 'Ремонт машины', blocked: 'заблокирован'
     }
   };
@@ -216,21 +216,45 @@
       if (gb) gb.onclick = async () => { try { await web('guest_block', { id, blocked: !g.blocked }); md.close(); guests(); } catch (e) { UI.toast(e.message); } };
     }
 
-    // ---------- облікові записи адмінки «облік» ----------
+    // ---------- доступ до адмінки «облік» ----------
     async function oadm() {
-      body.innerHTML = `<p style="margin:0 0 12px;color:var(--mu)">${t('o_lead')}</p><div class="card" style="overflow:auto"><div id="ol" style="padding:14px">${t('loading')}</div></div><div id="ob"></div>`;
-      try {
-        const items = (await web('oblik_admins')).items || [];
+      const ROLES = ['admin', 'sb', 'manager'];
+      body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px"><p style="margin:0;color:var(--mu);max-width:760px">${t('oa_lead')}</p><button class="btn pri" id="oadd">+ ${t('oa_add')}</button></div>
+        <div id="ob"></div><div class="card" style="overflow:auto"><div id="ol" style="padding:14px">${t('loading')}</div></div>`;
+      let D = null;
+      const roleSel = (a, br) => `<select class="in" data-role="${a.id}" style="width:auto;height:36px">${ROLES.map(r => `<option value="${r}" ${a.role === r ? 'selected' : ''}>${t('oa_' + r)}</option>`).join('')}</select>
+        ${a.role === 'manager' ? `<select class="in" data-br="${a.id}" style="width:auto;height:36px">${D.branches.map(x => `<option value="${x.id}" ${a.branch_id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}`;
+      const paint = () => {
         const box = body.querySelector('#ol'); box.style.padding = '0';
-        box.innerHTML = `<table class="tb"><thead><tr><th>${t('o_login')}</th><th>${t('name')}</th><th>${t('o_role')}</th><th>${t('o_emp')}</th><th></th></tr></thead><tbody>
-          ${items.map(a => `<tr><td class="mono">${esc(a.login)}</td><td>${esc(a.name)}${a.active ? '' : ` <span class="pill p-mu">${t('g_off')}</span>`}</td><td>${esc(a.role)}</td>
-            <td>${a.emp_id ? `${esc(a.emp_uk)} <span class="mono" style="color:var(--mu)">${esc(a.emp_tab)}</span>` : `<span style="color:var(--mu)">—</span>`}</td>
-            <td style="text-align:right">${a.emp_id ? `<button class="btn sm" data-un="${a.id}">${t('o_unlink')}</button>` : `<button class="btn sm" data-ln="${a.id}">${t('o_link')}</button>`}</td></tr>`).join('')}</tbody></table>`;
-        box.querySelectorAll('[data-un]').forEach(b => b.onclick = async () => { try { await web('oblik_admin_link', { admin_id: +b.dataset.un, emp_id: null }); oadm(); } catch (e) { UI.toast(e.message); } });
-        box.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => pickEmp(body.querySelector('#ob'), async eid => {
-          try { await web('oblik_admin_link', { admin_id: +b.dataset.ln, emp_id: eid }); UI.toast(t('saved')); oadm(); } catch (e) { UI.toast(e.message); }
+        box.innerHTML = `<table class="tb"><thead><tr><th>${t('o_emp')}</th><th>${t('o_role')}</th><th>${t('o_login')}</th><th>${t('oa_last')}</th><th></th></tr></thead><tbody>
+          ${D.items.map(a => `<tr style="${a.active ? '' : 'opacity:.55'}"><td>${a.emp_id ? `<b>${esc(a.emp_uk)}</b> <span class="mono" style="color:var(--mu)">${esc(a.emp_tab)}</span>` : `${esc(a.name)} <span class="pill p-wa">${t('oa_nolink')}</span>`}${a.active ? '' : ` <span class="pill p-mu">${t('g_off')}</span>`}</td>
+            <td><div style="display:flex;gap:6px;flex-wrap:wrap">${roleSel(a)}</div></td><td class="mono" style="color:var(--mu)">${esc(a.login)}</td>
+            <td style="color:var(--mu);font-size:13px">${a.last_login ? new Date(a.last_login).toLocaleString(lang() === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+            <td style="text-align:right;white-space:nowrap">${a.emp_id ? '' : `<button class="btn sm" data-ln="${a.id}">${t('o_link')}</button> `}<button class="btn sm" data-act="${a.id}" data-on="${a.active ? 0 : 1}">${a.active ? t('oa_off') : t('oa_on')}</button></td></tr>`).join('')}</tbody></table>`;
+        const run = async (act, b2) => { try { D = await web(act, b2); paint(); UI.toast(t('saved')); } catch (e) { UI.toast(e.message); paint(); } };
+        box.querySelectorAll('[data-role]').forEach(el => el.onchange = () => {
+          const a = D.items.find(x => x.id === +el.dataset.role);
+          run('oadm_set', { admin_id: a.id, role: el.value, branch_id: el.value === 'manager' ? (a.branch_id || (D.branches[0] || {}).id) : null });
+        });
+        box.querySelectorAll('[data-br]').forEach(el => el.onchange = () => run('oadm_set', { admin_id: +el.dataset.br, role: 'manager', branch_id: +el.value }));
+        box.querySelectorAll('[data-act]').forEach(b2 => b2.onclick = () => { if (b2.dataset.on === '0' && !confirm(t('oa_off_q'))) return; run('oadm_active', { admin_id: +b2.dataset.act, active: b2.dataset.on === '1' }); });
+        box.querySelectorAll('[data-ln]').forEach(b2 => b2.onclick = () => pickEmp(body.querySelector('#ob'), async eid => {
+          try { await web('oblik_admin_link', { admin_id: +b2.dataset.ln, emp_id: eid }); UI.toast(t('saved')); oadm(); } catch (e) { UI.toast(e.message); }
         }, false));
-      } catch (e) { body.querySelector('#ol').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      };
+      body.querySelector('#oadd').onclick = () => {
+        const ob = body.querySelector('#ob');
+        ob.innerHTML = `<div class="card" style="padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px"><b>${t('oa_add')}</b>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>${t('o_role')}:</span><select class="in" id="nr" style="width:auto">${ROLES.map(r => `<option value="${r}">${t('oa_' + r)}</option>`).join('')}</select>
+            <select class="in" id="nb" style="width:auto;display:none">${D.branches.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
+          <div id="np"></div><p style="margin:0;color:var(--mu);font-size:13px">${t('oa_hint')}</p></div>`;
+        const nr = ob.querySelector('#nr'), nb = ob.querySelector('#nb');
+        nr.onchange = () => { nb.style.display = nr.value === 'manager' ? '' : 'none'; };
+        pickEmp(ob.querySelector('#np'), async eid => {
+          try { D = await web('oadm_add', { emp_id: eid, role: nr.value, branch_id: nr.value === 'manager' ? +nb.value : null }); ob.innerHTML = ''; paint(); UI.toast(t('saved')); } catch (e) { UI.toast(e.message); }
+        }, false);
+      };
+      try { D = await web('oadm_list'); paint(); } catch (e) { body.querySelector('#ol').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
     }
   }
   window.ZAUsers = { mount };
