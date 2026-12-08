@@ -38,6 +38,7 @@
       <span class="ac-badge" data-i18n="login_badge"></span>
       <h1 data-i18n="login_title"></h1>
       <p class="ac-sub" data-i18n="login_sub"></p>
+      <div id="aqr"></div>
       <label class="f"><span data-i18n="login"></span><input class="in" id="lu" name="username" autocomplete="section-admin username" autocapitalize="off" spellcheck="false" required></label>
       <label class="f"><span data-i18n="password"></span><input class="in" id="lp" name="password" type="password" autocomplete="section-admin current-password" required></label>
       <div class="ac-err" id="le" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div>
@@ -46,7 +47,10 @@
       <p class="ac-foot"><span data-i18n="login_foot"></span></p>
     </form></div>`;
     I18N.apply();
-    const lu = document.getElementById('lu'); lu.focus();
+    const lu = document.getElementById('lu');
+    // вход через телефон (QR) — пароль остаётся запасным
+    if (window.ZAAdminQR) ZAAdminQR.mount(document.getElementById('aqr'), r => { tokenSet(r.token, r.user); boot(); });
+    else lu.focus();
     document.getElementById('lf').addEventListener('submit', async e => {
       e.preventDefault();
       const btn = document.getElementById('lb'), le = document.getElementById('le');
