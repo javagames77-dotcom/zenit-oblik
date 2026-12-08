@@ -100,15 +100,18 @@
     }
 
     // ---------- нове завдання ----------
-    async function create(m) {
-      const types = TYPES.filter(x => x !== 'order' || has('head') || has('lead') || has('admin'));
-      let type = null, execId = null;
+    async function create(m, forId) {
+      let types = TYPES.filter(x => x !== 'order' || has('head') || has('lead') || has('admin'));
+      let type = null, execId = null, forName = '';
+      if (forId) {
+        try { const p = (await web('person', { emp_id: forId })).person; forName = p.name_uk; execId = forId; type = 'order'; types = ['order']; } catch (e) { forId = null; }
+      }
       const ds = await dirs();
       const paint = () => {
-        m.innerHTML = `<h1>${t('new_t')}</h1>
+        m.innerHTML = `<h1>${forName ? t('new_t') + ' — ' + esc(forName) : t('new_t')}</h1>
           <div class="tgrid">${types.map(x => `<button class="card tcard ${type === x ? 'on' : ''}" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
           ${type ? `<form class="card sec" id="nf" style="max-width:760px">
-            ${type === 'order' ? `<label class="f">${t('who')}<input class="in" id="who" placeholder="${t('who_ph')}" autocomplete="off"><input type="hidden" name="exec"></label><div id="whol"></div>` : `<p style="margin:0;color:var(--mu)">${t('auto_exec')}</p>`}
+            ${type === 'order' ? `<label class="f">${t('who')}<input class="in" id="who" placeholder="${t('who_ph')}" autocomplete="off" value="${esc(forName)}"><input type="hidden" name="exec"></label><div id="whol"></div>` : `<p style="margin:0;color:var(--mu)">${t('auto_exec')}</p>`}
             <label class="f">${t('title')}<input class="in" name="title" placeholder="${t('title_ph')}" maxlength="200" required></label>
             <label class="f">${t('body')}<textarea class="in" name="body" rows="4" style="height:auto;padding:10px 14px"></textarea></label>
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -117,7 +120,7 @@
               <label class="chk" style="height:44px"><input type="checkbox" name="urgent"> ${t('urgent')}</label>
             </div><div id="nmed"></div><div class="err" id="ne" hidden></div>
             <div><button class="btn pri" type="submit">${t('create')}</button></div></form>` : ''}`;
-        m.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { type = b.dataset.ty; execId = null; paint(); const f = m.querySelector('#nf'); if (f) (f.querySelector('#who') || f.title).focus(); });
+        m.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { type = b.dataset.ty; execId = null; forName = ''; paint(); const f = m.querySelector('#nf'); if (f) (f.querySelector('#who') || f.title).focus(); });
         const f = m.querySelector('#nf'); if (!f) return;
         const pk = window.ZAMedia ? ZAMedia.picker(web, { toast: UI.toast }) : null;
         if (pk) f.querySelector('#nmed').appendChild(pk.el);
@@ -131,7 +134,7 @@
               box.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { execId = +r.dataset.p; who.value = r.dataset.n; box.innerHTML = ''; });
             } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
           };
-          who.oninput = () => { execId = null; clearTimeout(tm); tm = setTimeout(look, 250); };
+          who.oninput = () => { execId = null; forName = ''; clearTimeout(tm); tm = setTimeout(look, 250); };
           who.onfocus = () => { if (!who.value) look(); };
         }
         let busy = false;
@@ -147,6 +150,7 @@
         };
       };
       paint();
+      if (forName) { const f = m.querySelector('#nf'); if (f) f.title.focus(); }
     }
 
     // ---------- картка завдання ----------

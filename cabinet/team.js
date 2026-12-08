@@ -7,7 +7,7 @@
       c_none: 'Не відмітилися', c_away: 'Відсутні', c_req: 'Чекають рішення', search: 'Пошук: ПІБ або табельний', empty: 'Підлеглих поки немає. Керівника вказує адміністратор у «Користувачі».',
       s_in: 'На роботі', s_lunch: 'Обід', s_duty: 'По службі', s_out: 'Пішов', s_off: 'Вихідний', s_none: 'Не відмітився', s_notyet: 'Ще не прийшов', s_nocontrol: 'Не підключений', s_away: 'Відсутній',
       k_vacation: 'Відпустка', k_sick: 'Лікарняний', k_trip: 'Відрядження', k_leave: 'Відгул', k_unpaid: 'Без збереження з/п', k_remote: 'З дому', k_other: 'Інше',
-      late: 'запізнення', min: 'хв', tasks: 'задач', card: 'Картка', give_task: 'Поставити завдання', absence: 'Відсутність', ask: 'Запитати, де він', asked: 'Запитання надіслано',
+      late: 'запізнення', min: 'хв', tasks: 'задач', card: 'Картка', give_task: 'Поставити завдання', ts_new: 'Нова', ts_work: 'В роботі', ts_check: 'На перевірці', urgent: 'Терміново', due: 'строк', t_from: 'Від', no_tasks: 'Відкритих завдань немає', no_abs: 'Відсутностей немає', absence: 'Відсутність', ask: 'Запитати, де він', asked: 'Запитання надіслано',
       abs: 'Відсутності', abs_lead: 'Заявки від працівників і журнал відсутностей вашої команди. Оформлені тут дні «облік» не рахує неявками.',
       reqs: 'Чекають рішення', no_reqs: 'Нових заявок немає', approve: 'Погодити', reject: 'Відхилити', reason: 'Причина відмови', journal: 'Журнал', add_abs: 'Оформити відсутність',
       who: 'Співробітник', kind: 'Причина', from: 'З', to: 'По', note: 'Коментар', save: 'Зберегти', cancel: 'Скасувати', saved: 'Збережено', del: 'Видалити', del_q: 'Видалити відсутність?',
@@ -21,7 +21,7 @@
       c_none: 'Не отметились', c_away: 'Отсутствуют', c_req: 'Ждут решения', search: 'Поиск: ФИО или табельный', empty: 'Подчинённых пока нет. Руководителя указывает администратор в «Пользователи».',
       s_in: 'На работе', s_lunch: 'Обед', s_duty: 'По службе', s_out: 'Ушёл', s_off: 'Выходной', s_none: 'Не отметился', s_notyet: 'Ещё не пришёл', s_nocontrol: 'Не подключён', s_away: 'Отсутствует',
       k_vacation: 'Отпуск', k_sick: 'Больничный', k_trip: 'Командировка', k_leave: 'Отгул', k_unpaid: 'Без сохранения з/п', k_remote: 'Из дома', k_other: 'Другое',
-      late: 'опоздание', min: 'мин', tasks: 'задач', card: 'Карточка', give_task: 'Поставить задачу', absence: 'Отсутствие', ask: 'Спросить, где он', asked: 'Вопрос отправлен',
+      late: 'опоздание', min: 'мин', tasks: 'задач', card: 'Карточка', give_task: 'Поставить задачу', ts_new: 'Новая', ts_work: 'В работе', ts_check: 'На проверке', urgent: 'Срочно', due: 'срок', t_from: 'От', no_tasks: 'Открытых задач нет', no_abs: 'Отсутствий нет', absence: 'Отсутствие', ask: 'Спросить, где он', asked: 'Вопрос отправлен',
       abs: 'Отсутствия', abs_lead: 'Заявки сотрудников и журнал отсутствий вашей команды. Оформленные здесь дни «облік» не считает неявками.',
       reqs: 'Ждут решения', no_reqs: 'Новых заявок нет', approve: 'Согласовать', reject: 'Отклонить', reason: 'Причина отказа', journal: 'Журнал', add_abs: 'Оформить отсутствие',
       who: 'Сотрудник', kind: 'Причина', from: 'С', to: 'По', note: 'Комментарий', save: 'Сохранить', cancel: 'Отмена', saved: 'Сохранено', del: 'Удалить', del_q: 'Удалить отсутствие?',
@@ -33,6 +33,11 @@
   };
   const KINDS = ['vacation', 'sick', 'leave', 'remote', 'trip', 'unpaid', 'other'];
   const ST_CLS = { in: 'p-ok', lunch: 'p-wa', duty: 'p-bl', out: 'p-mu', off: 'p-mu', none: 'p-er', notyet: 'p-mu', nocontrol: 'p-mu', away: 'p-bl' };
+
+  const PCSS = `.pc-h{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 14px}.pc-b{display:flex;gap:8px;flex-wrap:wrap}
+.pc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:14px}.pc-t{padding:14px 16px}.pc-t b{font-size:22px}
+.pc-g .pc-t:first-child{grid-column:span 2}@media (max-width:700px){.pc-g .pc-t:first-child{grid-column:auto}}`;
+  { const st = document.createElement('style'); st.textContent = PCSS; document.head.appendChild(st); }
 
   function api(ctx) {
     const { web, esc, ic, lang } = ctx;
@@ -124,23 +129,32 @@
     async function person(m, id) {
       m.innerHTML = '…';
       let d; try { d = await web('person', { emp_id: id }); } catch (e) { m.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
-      const p = d.person, mo = p.month || {};
+      const p = d.person, mo = p.month || {}, n = p.now || {};
+      const tile = (lbl, val, red) => `<div class="card tile pc-t"><p>${lbl}</p><b style="${red ? 'color:var(--er)' : ''}">${val}</b></div>`;
+      const TS = { new: 'p-mu', work: 'p-wa', check: 'p-bl' };
+      const reqs = (p.requests || []).filter(r => r.status === 'new');
       m.innerHTML = `<div><a href="javascript:history.back()" class="bk">${ic('back')} ${t('back')}</a></div>
-        <div class="mh"><div><h1>${esc(p.name_uk)}</h1><p class="lead" style="margin:4px 0 0">${esc(p.tab)} · ${esc(p.pos_uk || '')} · ${esc(p.branch_uk || '')}</p></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">${d.can_task ? `<a class="btn" href="#new">${t('give_task')}</a>` : ''}${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
-        <div class="tcols"><div style="display:flex;flex-direction:column;gap:14px">
-          <section class="card sec"><h2>${t('today')} ${stPill(p.now)}${p.now.late ? ` <span class="pill p-er">${t('late')} ${p.now.late} ${t('min')}</span>` : ''}</h2>
-            ${(p.today || []).length ? (p.today).map(x => `<div class="ev"><span>${esc(x.at)}</span><b>${t('e_' + x.event)}</b><span>${esc(x.gate || '')}</span></div>`).join('') : `<p style="margin:0;color:var(--mu)">${t('no_punch')}</p>`}</section>
-          <section class="card sec"><h2>${t('month')}</h2><div class="kv"><span>${t('worked')}</span><b>${hm(mo.worked_min)}</b><span>${t('days')}</span><span style="color:var(--ink)">${mo.days}</span>
-            <span>${t('lates')}</span><span style="color:${mo.late ? 'var(--er)' : 'var(--ink)'}">${mo.late}${mo.late_min ? ` (${mo.late_min} ${t('min')})` : ''}</span><span>${t('earlies')}</span><span style="color:var(--ink)">${mo.early}</span>
-            <span>${t('absents')}</span><span style="color:${mo.absent ? 'var(--er)' : 'var(--ink)'}">${mo.absent}</span><span>${t('excused')}</span><span style="color:var(--ink)">${mo.excused}</span></div></section>
-          <section class="card sec"><h2>${t('open_tasks')}</h2>${(p.tasks || []).length ? p.tasks.map(x => `<a class="trow" href="#task-${x.id}"><div class="tl"><b>${esc(x.title)}</b><span class="tn">#${x.id}</span></div></a>`).join('') : `<p style="margin:0;color:var(--mu)">—</p>`}</section>
-        </div><div style="display:flex;flex-direction:column;gap:14px">
-          <section class="card sec"><div class="kv" style="grid-template-columns:110px 1fr"><span>${t('manager')}</span><span style="color:var(--ink)">${esc(p.manager || '—')}</span>
-            <span>${t('phone')}</span><span style="color:var(--ink)">${esc(p.phone_tel || '—')}</span><span>${t('app')}</span><span style="color:var(--ink)">${p.now.phone ? t('linked') : t('not_linked')}</span></div></section>
-          <section class="card sec"><h2>${t('abs_list')}</h2>${(p.absences || []).length ? p.absences.map(a => `<div class="ev"><span>${fd(a.from)}${a.to !== a.from ? ' – ' + fd(a.to) : ''}</span><b>${t('k_' + a.kind)}</b><span>${esc(a.note || '')}</span></div>`).join('') : `<p style="margin:0;color:var(--mu)">—</p>`}
-            ${(p.requests || []).filter(r => r.status === 'new').map(r => `<div class="ev"><span>${fd(r.from)}${r.to !== r.from ? ' – ' + fd(r.to) : ''}</span><b>${t('k_' + r.kind)} <span class="pill p-wa">${t('req_new')}</span></b></div>`).join('')}</section>
-        </div></div>`;
+        <div class="card sec pc-h"><div style="min-width:0;flex:1">
+            <h1 style="margin:0">${esc(p.name_uk)}</h1>
+            <p class="lead" style="margin:4px 0 0">${esc(p.tab)} · ${esc(p.pos_uk || '')} · ${esc(p.branch_uk || '')}</p>
+            <p style="margin:8px 0 0;color:var(--mu);font-size:14px">${t('manager')}: <b style="color:var(--ink)">${esc(p.manager || '—')}</b>${p.phone_tel ? ` · <a href="tel:${esc(p.phone_tel)}" style="color:var(--ink)">${esc(p.phone_tel)}</a>` : ''} · ${t('app')}: ${n.phone ? t('linked') : `<span style="color:var(--er)">${t('not_linked')}</span>`}</p></div>
+          <div class="pc-b">${d.can_task ? `<a class="btn pri" href="#new-${p.id}">${ic('plus')} ${t('give_task')}</a>` : ''}${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
+        <div class="pc-g">
+          <div class="card tile pc-t"><p>${t('today')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stPill(n)}${n.late ? `<span class="pill p-er">${t('late')} ${n.late} ${t('min')}</span>` : ''}</div>
+            <p style="font-size:13px">${(p.today || []).length ? p.today.map(x => `${esc(x.at)} ${t('e_' + x.event).toLowerCase()}`).join(' · ') : t('no_punch')}</p></div>
+          ${tile(t('worked'), hm(mo.worked_min))}${tile(t('days'), mo.days || 0)}
+          ${tile(t('lates'), (mo.late || 0) + (mo.late_min ? ` <small style="font-weight:400;color:var(--mu)">${mo.late_min} ${t('min')}</small>` : ''), mo.late)}
+          ${tile(t('absents'), mo.absent || 0, mo.absent)}${tile(t('excused'), mo.excused || 0)}</div>
+        <div class="tcols">
+          <section class="card sec"><h2>${t('open_tasks')} <span style="color:var(--mu);font-weight:400">${(p.tasks || []).length || ''}</span></h2>
+            ${(p.tasks || []).length ? `<div style="display:flex;flex-direction:column;gap:8px">${p.tasks.map(x => `<a class="trow" href="#task-${x.id}"><div class="tl"><b>${esc(x.title)}</b><span class="tn">#${x.id}</span></div>
+              <div class="tm"><span class="pill ${TS[x.status] || 'p-mu'}">${t('ts_' + x.status)}</span>${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.due ? `<span style="${x.overdue ? 'color:var(--er)' : ''}">${t('due')} ${fd(x.due)}</span>` : ''}${x.author ? `<span>${t('t_from')}: ${esc(x.author.name || '')}</span>` : ''}</div></a>`).join('')}</div>`
+              : `<p style="margin:0;color:var(--mu)">${t('no_tasks')}</p>`}</section>
+          <section class="card sec"><h2>${t('abs_list')}</h2>
+            ${reqs.map(r => `<div class="ev"><span>${fd(r.from)}${r.to !== r.from ? ' – ' + fd(r.to) : ''}</span><b>${t('k_' + r.kind)} <span class="pill p-wa">${t('req_new')}</span></b><span>${esc(r.note || '')}</span></div>`).join('')}
+            ${(p.absences || []).map(a => `<div class="ev"><span>${fd(a.from)}${a.to !== a.from ? ' – ' + fd(a.to) : ''}</span><b>${t('k_' + a.kind)}</b><span>${esc(a.note || '')}</span></div>`).join('')}
+            ${!reqs.length && !(p.absences || []).length ? `<p style="margin:0;color:var(--mu)">${t('no_abs')}</p>` : ''}</section>
+        </div>`;
       const pa = m.querySelector('#pa'); if (pa) pa.onclick = () => absForm({ id: p.id, name: p.name_uk }, () => person(m, id));
     }
     return { team, absences, person };

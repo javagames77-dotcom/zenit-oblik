@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.5';
+  const VER = '1.6';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -229,7 +229,7 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (!/^(task|person)-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -246,6 +246,7 @@
     if (TK && S.route === 'my') return TK.my(m);
     if (TK && S.route === 'board') return TK.board(m);
     if (TK && S.route === 'new') return TK.create(m);
+    if (TK && S.route.startsWith('new-')) return TK.create(m, +S.route.slice(4));
     if (TK && S.route.startsWith('task-')) return TK.card(m, +S.route.slice(5));
     const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts }) : null;
     if (TM && S.route === 'team') return TM.team(m);

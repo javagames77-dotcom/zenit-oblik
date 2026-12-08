@@ -13,7 +13,7 @@
       k_vacation: 'Відпустка', k_sick: 'Захворів', k_trip: 'Відрядження', k_leave: 'Відгул', k_unpaid: 'Без збереження з/п', k_remote: 'З дому', k_other: 'Інше',
       late: 'запізн.', min: 'хв', report: 'Повідомити про відсутність', why: 'Що сталося', from: 'З', to: 'По', note: 'Коментар (необов’язково)', send: 'Надіслати керівнику',
       sent: 'Надіслано керівнику', mine: 'Мої заявки', st_new: 'чекає рішення', st_approved: 'погоджено', st_rejected: 'відхилено', absence: 'Оформити відсутність', saved: 'Збережено',
-      today: 'Сьогодні', no_punch: 'Відміток немає', e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', month: 'Цей місяць', lates: 'Запізнень', absents: 'Неявок', tasks: 'Відкриті завдання'
+      today: 'Сьогодні', give_task: 'Поставити завдання', ts_new: 'Нова', ts_work: 'В роботі', ts_check: 'На перевірці', no_punch: 'Відміток немає', e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', month: 'Цей місяць', lates: 'Запізнень', absents: 'Неявок', tasks: 'Відкриті завдання'
     },
     ru: {
       tab: 'Команда', c_in: 'На работе', c_late: 'Опоздали', c_none: 'Не отметились', c_away: 'Отсутствуют', reqs: 'Ждут решения', approve: 'Согласовать', reject: 'Отклонить',
@@ -22,7 +22,7 @@
       k_vacation: 'Отпуск', k_sick: 'Заболел', k_trip: 'Командировка', k_leave: 'Отгул', k_unpaid: 'Без сохранения з/п', k_remote: 'Из дома', k_other: 'Другое',
       late: 'опозд.', min: 'мин', report: 'Сообщить об отсутствии', why: 'Что случилось', from: 'С', to: 'По', note: 'Комментарий (необязательно)', send: 'Отправить руководителю',
       sent: 'Отправлено руководителю', mine: 'Мои заявки', st_new: 'ждёт решения', st_approved: 'согласовано', st_rejected: 'отклонено', absence: 'Оформить отсутствие', saved: 'Сохранено',
-      today: 'Сегодня', no_punch: 'Отметок нет', e_IN: 'Приход', e_OUT: 'Уход', e_BREAK_OUT: 'На обед', e_BREAK_IN: 'С обеда', e_DUTY_OUT: 'По службе', e_DUTY_IN: 'Со службы', month: 'Этот месяц', lates: 'Опозданий', absents: 'Неявок', tasks: 'Открытые задачи'
+      today: 'Сегодня', give_task: 'Поставить задачу', ts_new: 'Новая', ts_work: 'В работе', ts_check: 'На проверке', no_punch: 'Отметок нет', e_IN: 'Приход', e_OUT: 'Уход', e_BREAK_OUT: 'На обед', e_BREAK_IN: 'С обеда', e_DUTY_OUT: 'По службе', e_DUTY_IN: 'Со службы', month: 'Этот месяц', lates: 'Опозданий', absents: 'Неявок', tasks: 'Открытые задачи'
     }
   };
   const t = k => TX[L()][k] || TX.uk[k] || k;
@@ -77,10 +77,12 @@
     box.innerHTML = `<div class="zc-mu">${esc(p.tab)} · ${esc(p.pos_uk || '')}</div>
       <div class="zt-kv"><span>${t('today')}</span><span>${pill(p.now)}</span>${(p.today || []).map(x => `<span>${esc(x.at)}</span><span>${t('e_' + x.event)} · ${esc(x.gate || '')}</span>`).join('') || `<span></span><span>${t('no_punch')}</span>`}</div>
       <div class="zt-kv"><span>${t('month')}</span><span></span><span>${t('lates')}</span><b>${mo.late}</b><span>${t('absents')}</span><b>${mo.absent}</b></div>
-      ${(p.tasks || []).length ? `<div class="zt-lb">${t('tasks')}</div>` + p.tasks.map(x => `<div class="zt-msg">#${x.id} ${esc(x.title)}</div>`).join('') : ''}
-      <div class="zt-acts" style="margin-top:6px">${p.now.state === 'none' && d.can_absence ? `<button class="btn" type="button" id="ask">${t('ask')}</button>` : ''}
+      ${(p.tasks || []).length ? `<div class="zt-lb">${t('tasks')}</div>` + p.tasks.map(x => `<button type="button" class="tm-p" data-tk="${x.id}"><b>${esc(x.title)}</b><span class="m"><span>#${x.id}</span><span>${esc(t('ts_' + x.status))}</span><span style="margin-left:auto">›</span></span></button>`).join('') : ''}
+      <div class="zt-acts" style="margin-top:6px">${d.can_task && ZACRM.taskNew ? `<button class="btn pri" type="button" id="gt">${t('give_task')}</button>` : ''}${p.now.state === 'none' && d.can_absence ? `<button class="btn" type="button" id="ask">${t('ask')}</button>` : ''}
         ${d.can_absence ? `<button class="btn pri" type="button" id="abs">${t('absence')}</button>` : ''}</div>`;
     const ask = box.querySelector('#ask'); if (ask) ask.onclick = async () => { try { await call(S.token, 'where_ask', { emp_id: id }); UI.toast(t('asked')); } catch (e) { UI.toast(e.message); } };
+    box.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => ZACRM.taskOpen && ZACRM.taskOpen(S, +b.dataset.tk, () => {}));
+    const gt = box.querySelector('#gt'); if (gt) gt.onclick = () => ZACRM.taskNew(S, { id: p.id, name: p.name_uk }, () => { el.remove(); personPage(S, id, done); });
     const ab = box.querySelector('#abs'); if (ab) ab.onclick = () => absPage(S, id, () => { el.remove(); done && done(); });
   }
 

@@ -155,9 +155,9 @@
   }
 
   // ---------- нова заявка ----------
-  function createPage(S, roles, done) {
-    const types = (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car']);
-    let type = types.length === 3 ? null : null, execId = null;
+  function createPage(S, roles, done, preset) {
+    const types = preset ? ['order'] : (roles.includes('head') || roles.includes('lead') || roles.includes('admin') ? ['order'] : []).concat(['it', 'aho', 'car']);
+    let type = null, execId = null;
     const el = page(t('new_btn'), `<div class="zt-lb">${t('choose')}</div><div class="zt-ty" id="ty">${types.map(x => `<button type="button" data-ty="${x}">${tp(x)}<span>${t('d_' + x)}</span></button>`).join('')}</div>
       <div id="frm" style="display:flex;flex-direction:column;gap:12px"></div>`);
     const frm = el.querySelector('#frm');
@@ -197,8 +197,10 @@
           vibe(40); el.remove(); if (r) UI.toast(t('sent') + ' · #' + r.id); done && done();
         } catch (x) { er.textContent = x.message; er.hidden = false; busy = false; }
       };
+      if (preset && who) { who.value = preset.name; execId = preset.id; }
       frm.querySelector('#ti').focus();
     };
+    if (preset) el.querySelector('#ty [data-ty]').click();
   }
 
   // ---------- картка ----------
@@ -331,5 +333,5 @@
   }
   window.addEventListener('hashchange', () => { if (/^#tasks/.test(location.hash)) location.reload(); });
   window.addEventListener('online', () => { try { const S = JSON.parse(localStorage.getItem('za-emp') || 'null'); if (S && S.token) flush(S.token); } catch (e) {} });
-  Object.assign(window.ZACRM, { tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush, pushEnable, saveAuth });
+  Object.assign(window.ZACRM, { taskNew: (S, p, done) => createPage(S, [], done, p), taskOpen: cardPage, tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush, pushEnable, saveAuth });
 })();
