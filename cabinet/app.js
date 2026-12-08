@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.4';
+  const VER = '1.5';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -28,7 +28,7 @@
       your_roles: 'Ваші ролі', next: 'Що з’явиться далі',
       t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
       t_team: 'Моя команда', t_team_p: 'Хто на роботі, запізнення, відсутності — з «обліку».',
-      t_abs: 'Відсутності й табель', t_abs_p: 'Відпустки, лікарняні, заявки від працівників, табель за місяць.',
+      t_abs: 'Табель', t_abs_p: 'Сітка «співробітник × день» за місяць з вивантаженням в Excel.',
       t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок', md_h: 'Фото й відео (Cloudinary)', md_files: 'Файлів у завданнях', md_todel: 'Чекають видалення', md_del30: 'Видалено за 30 днів', md_keep: 'Зберігати після закриття, днів', md_save: 'Зберегти', md_saved: 'Збережено', md_folder: 'папка', md_lead: 'Той самий Cloudinary, що в застосунку фотографа. Прибрані з завдань файли приховуються одразу, а з Cloudinary видаляються воркфлоу «06б».', push_h: 'Push-сповіщення', push_mine: 'Мої пристрої', push_pending: 'Чекають відправки', push_lasterr: 'Остання помилка', push_test: 'Надіслати тестове на мій телефон', push_refresh: 'Оновити', push_test_ok: 'Поставлено в чергу — прийде протягом хвилини', push_keys: 'Ключі', push_yes: 'створено', push_no: 'ще не створено', push_people: 'Людей підписано (пристроїв)', push_sent: 'Надіслано за добу', push_fail: 'помилок',
       push_lead: 'Ключі створюються тут, у браузері. Закритий ключ показується один раз — його треба вставити в n8n і більше ніде не зберігати.',
       push_gen: 'Створити ключі', push_regen: 'Створити нові ключі', push_regen_q: 'Нові ключі: усі телефони підпишуться заново автоматично, але старий ключ у n8n треба буде замінити. Продовжити?',
@@ -58,7 +58,7 @@
       your_roles: 'Ваши роли', next: 'Что появится дальше',
       t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
       t_team: 'Моя команда', t_team_p: 'Кто на работе, опоздания, отсутствия — из «обліку».',
-      t_abs: 'Отсутствия и табель', t_abs_p: 'Отпуска, больничные, заявки сотрудников, табель за месяц.',
+      t_abs: 'Табель', t_abs_p: 'Сетка «сотрудник × день» за месяц с выгрузкой в Excel.',
       t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок', md_h: 'Фото и видео (Cloudinary)', md_files: 'Файлов в задачах', md_todel: 'Ждут удаления', md_del30: 'Удалено за 30 дней', md_keep: 'Хранить после закрытия, дней', md_save: 'Сохранить', md_saved: 'Сохранено', md_folder: 'папка', md_lead: 'Тот же Cloudinary, что в приложении фотографа. Убранные из задач файлы скрываются сразу, а из Cloudinary удаляются воркфлоу «06б».', push_h: 'Push-уведомления', push_mine: 'Мои устройства', push_pending: 'Ждут отправки', push_lasterr: 'Последняя ошибка', push_test: 'Отправить тестовое на мой телефон', push_refresh: 'Обновить', push_test_ok: 'Поставлено в очередь — придёт в течение минуты', push_keys: 'Ключи', push_yes: 'созданы', push_no: 'ещё не созданы', push_people: 'Людей подписано (устройств)', push_sent: 'Отправлено за сутки', push_fail: 'ошибок',
       push_lead: 'Ключи создаются здесь, в браузере. Закрытый ключ показывается один раз — его нужно вставить в n8n и больше нигде не хранить.',
       push_gen: 'Создать ключи', push_regen: 'Создать новые ключи', push_regen_q: 'Новые ключи: все телефоны переподпишутся автоматически, но старый ключ в n8n нужно будет заменить. Продолжить?',
@@ -207,12 +207,12 @@
   ];
   function side() {
     const r = S.route;
-    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
+    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) || (id === 'team' && r.startsWith('person-')) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
       <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
-      ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team')}${it('abs', 'cal', 'abs')}${it('ts', 'grid', 'ts')}` : ''}
+      ${has('head') || has('lead') || has('admin') || has('hr') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true)}${it('abs', 'cal', 'abs', true, 'abs')}${it('ts', 'grid', 'ts')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs')}` : ''}
       <div class="sg">${t('g_mod')}</div>
       ${MOD.filter(m => m[3]()).map(m => `<a class="si" href="${m[2]}" target="_blank" rel="noopener">${ic(m[1])}<span>${t(m[0])}</span>${ic('ext').replace('class="ico"', 'class="ico ext"')}</a>`).join('')}
@@ -229,7 +229,7 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (!/^task-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
+    if (!/^(task|person)-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new', 'team', 'abs'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -247,6 +247,10 @@
     if (TK && S.route === 'board') return TK.board(m);
     if (TK && S.route === 'new') return TK.create(m);
     if (TK && S.route.startsWith('task-')) return TK.card(m, +S.route.slice(5));
+    const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts }) : null;
+    if (TM && S.route === 'team') return TM.team(m);
+    if (TM && S.route === 'abs') return TM.absences(m);
+    if (TM && S.route.startsWith('person-')) return TM.person(m, +S.route.slice(7));
     renderHome(m);
   }
   let CNT = {};
@@ -254,6 +258,7 @@
     try { CNT = await web('task_counts'); } catch (e) { return; }
     const bc = document.getElementById('bc'); if (bc) { bc.textContent = CNT.notif > 99 ? '99+' : CNT.notif; bc.style.display = CNT.notif ? '' : 'none'; }
     const my = document.querySelector('[data-cnt=my]'); if (my) my.textContent = (CNT.mine + CNT.check) || '';
+    const ab = document.querySelector('[data-cnt=abs]'); if (ab && (has('head') || has('admin') || has('hr'))) { web('absence_reqs').then(d => { ab.textContent = (d.items || []).length || ''; }).catch(() => {}); }
     document.querySelectorAll('[data-hc]').forEach(el => { el.textContent = CNT[el.dataset.hc] || 0; });
   }
   function renderHome(m) {
@@ -264,7 +269,7 @@
       <div class="grid">${tiles.map(x => `<a class="card tile" href="#my" style="text-decoration:none;color:inherit">${ic(x[2])}<p>${t(x[1])}</p><b style="font-size:30px" data-hc="${x[0]}">…</b></a>`).join('')}
         <a class="card tile" href="#new" style="text-decoration:none;color:inherit;justify-content:center;align-items:flex-start">${ic('plus')}<b>${t('new_t')}</b></a></div>
       <h2 style="margin:8px 0 0;font-size:18px">${t('next')}</h2>
-      <div class="grid">${[['t_team', 'team'], ['t_abs', 'cal']].map(x =>
+      <div class="grid">${[['t_abs', 'cal']].map(x =>
         `<div class="card tile">${ic(x[1])}<b>${t(x[0])}</b><p>${t(x[0] + '_p')}</p></div>`).join('')}</div>`;
     refreshCounts();
   }

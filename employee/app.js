@@ -7,6 +7,7 @@
   let S = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } })();
   const saveS = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
   let tab = /^#tasks/.test(location.hash) ? 'tasks' : 'code', timers = [], wakeLock = null;
+  let headChecked = false; const headFlag = () => { try { return localStorage.getItem('zacrm-head') === '1'; } catch (e) { return false; } };
   const clear = () => { timers.forEach(x => clearInterval(x)); timers = []; if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } };
   const nowSrv = () => Math.floor((Date.now() + (S && S.offset || 0)) / 1000);
 
@@ -165,10 +166,12 @@
     clear();
     app.innerHTML = `<header class="abar"><span class="brand">${UI.brandHtml('../')}</span></header>
       <main class="scr" id="scr"></main>
-      <nav class="tabbar">${[['code', 'my_code'], ['hist', 'my_punches']].concat(window.ZACRM && ZACRM.tasksView && !S.pending ? [['tasks', '']] : []).concat([['prof', 'profile']]).map(([k, l]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${k === 'tasks' ? ZACRM.tasksLabel() : t(l)}</button>`).join('')}</nav>`;
+      <nav class="tabbar">${[['code', 'my_code'], ['hist', 'my_punches']].concat(window.ZACRM && ZACRM.tasksView && !S.pending ? [['tasks', '']] : []).concat(window.ZACRM && ZACRM.teamView && !S.pending && headFlag() ? [['team', '']] : []).concat([['prof', 'profile']]).map(([k, l]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i></i>${k === 'tasks' ? ZACRM.tasksLabel() : k === 'team' ? ZACRM.teamLabel() : t(l)}</button>`).join('')}</nav>`;
     app.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderMain(); } };
     if (tab === 'tasks' && !(window.ZACRM && ZACRM.tasksView && !S.pending)) tab = 'code';
-    ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S) })[tab](document.getElementById('scr'));
+    if (tab === 'team' && !(window.ZACRM && ZACRM.teamView && !S.pending && headFlag())) tab = 'code';
+    ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S), team: v => ZACRM.teamView(v, S) })[tab](document.getElementById('scr'));
+    if (window.ZACRM && ZACRM.teamMe && !S.pending && !headChecked) { headChecked = true; ZACRM.teamMe(S).then(u => { if (!u) return; const h = ZACRM.isHead(u) ? '1' : '0'; if (h !== (headFlag() ? '1' : '0')) { try { localStorage.setItem('zacrm-head', h); } catch (e) {} renderMain(); } }); }
     if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
   }
 
