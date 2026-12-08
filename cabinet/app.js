@@ -1,8 +1,8 @@
-// Зеніт-Авто · веб-кабінет · v1.1 (вхід, каркас, користувачі)
+// Зеніт-Авто · веб-кабінет · v1.2 (вхід, каркас, користувачі, завдання)
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.1';
+  const VER = '1.2';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -29,7 +29,7 @@
       t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
       t_team: 'Моя команда', t_team_p: 'Хто на роботі, запізнення, відсутності — з «обліку».',
       t_abs: 'Відсутності й табель', t_abs_p: 'Відпустки, лікарняні, заявки від працівників, табель за місяць.',
-      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.',
+      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок',
       profile: 'Профіль і налаштування', data: 'Мої дані', tab: 'Табельний', pos: 'Посада', branch: 'Філія', roles: 'Ролі',
       from_hr: 'Дані з кадрів. Змінити може лише адміністратор.', sessions: 'Мої входи', sess_lead: 'Комп’ютери, де ви зараз увійшли.',
       this_pc: 'цей комп’ютер', logout_one: 'Вийти', logout_all: 'Вийти скрізь', no_sess: 'Немає інших входів.',
@@ -55,7 +55,7 @@
       t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
       t_team: 'Моя команда', t_team_p: 'Кто на работе, опоздания, отсутствия — из «обліку».',
       t_abs: 'Отсутствия и табель', t_abs_p: 'Отпуска, больничные, заявки сотрудников, табель за месяц.',
-      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.',
+      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок',
       profile: 'Профиль и настройки', data: 'Мои данные', tab: 'Табельный', pos: 'Должность', branch: 'Филиал', roles: 'Роли',
       from_hr: 'Данные из кадров. Изменить может только администратор.', sessions: 'Мои входы', sess_lead: 'Компьютеры, где вы сейчас вошли.',
       this_pc: 'этот компьютер', logout_one: 'Выйти', logout_all: 'Выйти везде', no_sess: 'Нет других входов.',
@@ -83,7 +83,9 @@
     bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', check: '<path d="M5 12l5 5L20 7"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>'
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+    pc: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8 2.3 2.3a4 4 0 0 0 2.4 2z"/>',
+    back: '<path d="M15 18l-6-6 6-6"/>'
   };
   const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -197,11 +199,11 @@
   ];
   function side() {
     const r = S.route;
-    const it = (id, icon, label, on) => on ? `<a class="si ${r === id ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span></a>`
+    const it = (id, icon, label, on, cnt) => on ? `<a class="si ${r === id || (id === 'my' && r.startsWith('task-')) ? 'on' : ''}" href="#${id}">${ic(icon)}<span>${t(label)}</span>${cnt ? `<span class="r" data-cnt="${cnt}"></span>` : ''}</a>`
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
-      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my')}${it('board', 'board', 'board')}${it('new', 'plus', 'new_t')}
+      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
       ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team')}${it('abs', 'cal', 'abs')}${it('ts', 'grid', 'ts')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs')}` : ''}
       <div class="sg">${t('g_mod')}</div>
@@ -219,26 +221,44 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (!['home', 'profile'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
+    if (!/^task-\d+$/.test(S.route) && !['home', 'profile', 'my', 'board', 'new'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
-        <button class="ib" title="${t('t_notif')}" disabled>${ic('bell')}</button>
+        <button class="ib" id="bell" title="${t('t_notif')}">${ic('bell')}<span class="cnt" id="bc" style="display:none"></span></button>
         <div class="who"><div class="av">${esc(initials(u))}</div><div><b>${esc(nm(u))}</b><span>${esc((lang === 'ru' ? u.pos_ru : u.pos_uk) || u.company || '')}</span></div></div>
         <a class="ib" href="#profile" title="${t('profile')}">${ic('gear')}</a></header>
       <div class="layout">${side()}<main class="main" id="main"></main></div>`;
     const m = document.getElementById('main');
     if (S.route === 'profile') return renderProfile(m);
+    const TK = window.ZATasks ? ZATasks.api({ web, esc, ic, lang: () => lang, has, refreshCounts }) : null;
+    document.getElementById('bell').onclick = e => { if (TK) TK.bell(e.currentTarget); };
+    refreshCounts();
     if (S.route === 'users' && window.ZAUsers) return ZAUsers.mount(m, { web, esc, ic, lang: () => lang, tr: t });
+    if (TK && S.route === 'my') return TK.my(m);
+    if (TK && S.route === 'board') return TK.board(m);
+    if (TK && S.route === 'new') return TK.create(m);
+    if (TK && S.route.startsWith('task-')) return TK.card(m, +S.route.slice(5));
     renderHome(m);
+  }
+  let CNT = {};
+  async function refreshCounts() {
+    try { CNT = await web('task_counts'); } catch (e) { return; }
+    const bc = document.getElementById('bc'); if (bc) { bc.textContent = CNT.notif > 99 ? '99+' : CNT.notif; bc.style.display = CNT.notif ? '' : 'none'; }
+    const my = document.querySelector('[data-cnt=my]'); if (my) my.textContent = (CNT.mine + CNT.check) || '';
+    document.querySelectorAll('[data-hc]').forEach(el => { el.textContent = CNT[el.dataset.hc] || 0; });
   }
   function renderHome(m) {
     const u = S.user;
+    const tiles = [['mine', 'h_mine', 'list'], ['check', 'h_check', 'check']].concat(has('exec') ? [['pool', 'h_pool', 'tool']] : []);
     m.innerHTML = `<h1>${t('hello')}, ${esc(nm(u).split(/\s+/)[1] || nm(u))}</h1><p class="lead">${t('home_lead')}</p>
       <div class="pills"><b style="margin-right:6px">${t('your_roles')}:</b>${rolesTxt(u)}</div>
+      <div class="grid">${tiles.map(x => `<a class="card tile" href="#my" style="text-decoration:none;color:inherit">${ic(x[2])}<p>${t(x[1])}</p><b style="font-size:30px" data-hc="${x[0]}">…</b></a>`).join('')}
+        <a class="card tile" href="#new" style="text-decoration:none;color:inherit;justify-content:center;align-items:flex-start">${ic('plus')}<b>${t('new_t')}</b></a></div>
       <h2 style="margin:8px 0 0;font-size:18px">${t('next')}</h2>
-      <div class="grid">${[['t_tasks', 'list'], ['t_team', 'team'], ['t_abs', 'cal'], ['t_notif', 'bell']].map(x =>
+      <div class="grid">${[['t_team', 'team'], ['t_abs', 'cal']].map(x =>
         `<div class="card tile">${ic(x[1])}<b>${t(x[0])}</b><p>${t(x[0] + '_p')}</p></div>`).join('')}</div>`;
+    refreshCounts();
   }
   async function renderProfile(m) {
     const u = S.user;
