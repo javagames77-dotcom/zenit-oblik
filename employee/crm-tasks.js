@@ -73,6 +73,7 @@
 .zt-ppc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.zt-ppx{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}.zt-ppx button{border:0;background:none;width:28px;height:28px;font-size:17px;color:var(--mu)}.zt-kv .zt-ppx,.zt-kv .zt-ppc{color:var(--ink)}.zt-ppadd{width:34px;height:34px;border-radius:50%;border:1px dashed var(--or);background:none;color:var(--or-ink);font-size:20px;font-weight:700}
 .zt-dk-bug{background:#FDE7E5;color:#B42318}.zt-dk-improve{background:#ECEBE8;color:#3F3F3F}.zt-dk-feature{background:#EDE6FB;color:#5B36B8}.zt-dev{background:#ECEBE8;color:#3F3F3F}
 .zt-dkb{height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-weight:700;font-size:14px;color:var(--ink)}.zt-dkb.on{border-color:var(--or);background:var(--or-soft)}
+.zt-qn{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--card);border-radius:7px;font-size:12px;font-weight:800;padding:2px 7px;margin-right:6px}
 .zt-pk{display:flex;flex-direction:column;gap:6px}.zt-pk button{text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink)}
 .zt-pk button small{display:block;color:var(--mu)}
 .zt-steps{display:flex;gap:3px}.zt-steps div{flex:1;height:6px;border-radius:3px;background:var(--bd)}.zt-steps .d{background:var(--ok)}.zt-steps .c{background:var(--or)}
@@ -144,7 +145,7 @@
       const box = v.querySelector('#ztl'); if (!box) return;
       try {
         const items = (await call(S.token, 'tasks', { filter: st.filter })).items || [];
-        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${tpx(x)}<b>${esc(x.title)}</b>
+        box.innerHTML = items.length ? items.map(x => `<button type="button" class="zt-r" data-id="${x.id}">${x.qpos && st.filter === 'mine' ? `<span class="zt-qn">№ ${x.qpos}</span>` : ''}${tpx(x)}<b>${esc(x.title)}</b>
           <span class="m">${sp(x.status)}${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}<span>#${x.id}</span>
           <span>${st.filter === 'mine' || st.filter === 'pool' ? esc(x.author && x.author.name || '') : (x.exec ? esc(x.exec.name) : t('no_exec'))}</span>
           ${x.due ? `<span class="${x.overdue ? 'zt-od' : ''}">${fd(x.due)}</span>` : ''}</span></button>`).join('') : `<p class="zc-mu">${t('empty')}</p>`;

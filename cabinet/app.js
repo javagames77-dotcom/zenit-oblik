@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.10';
+  const VER = '1.11';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -211,8 +211,8 @@
       : `<span class="si off">${ic(icon)}<span>${t(label)}</span><span class="r">${t('soon')}</span></span>`;
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
-      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${has('lead') || has('admin') || has('pm') || has('dev') ? it('queues', 'queue', 'queues', true) : ''}${it('new', 'plus', 'new_t', true)}
-      ${has('head') || has('lead') || has('admin') || has('hr') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
+      <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${it('new', 'plus', 'new_t', true)}
+      ${has('head') || has('lead') || has('admin') || has('hr') || has('pm') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs', true)}` : ''}
       <div class="sg">${t('g_mod')}</div>
       ${MOD.filter(m => m[3]()).map(m => `<a class="si" href="${m[2]}" target="_blank" rel="noopener">${ic(m[1])}<span>${t(m[0])}</span>${ic('ext').replace('class="ico"', 'class="ico ext"')}</a>`).join('')}
@@ -229,8 +229,8 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
-    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'queues', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
+    if (S.route === 'queues') S.route = 'team-queues'; if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^team-(queues|ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'queues', 'new', 'team', 'abs', 'ts'].concat(has('admin') ? ['users', 'dirs'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -255,7 +255,6 @@
     if (TM && S.route === 'team') return TM.team(m, 'list');
     if (TM && S.route.startsWith('team-')) return TM.team(m, S.route.slice(5));
     if (TM && S.route === 'abs') return TM.absences(m);
-    if (S.route === 'queues' && window.ZAQueues) return ZAQueues.mount(m, { web, esc, ic, lang: () => lang, me: () => S.user && S.user.id });
     if (S.route === 'dirs' && window.ZADirs) return ZADirs.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'ts' && window.ZATabel) return ZATabel.mount(m, { web, esc, ic, lang: () => lang });
     if (TM && S.route.startsWith('person-')) return TM.person(m, +S.route.slice(7));

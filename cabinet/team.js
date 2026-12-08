@@ -3,7 +3,7 @@
   'use strict';
   const TX = {
     uk: {
-      of: 'з', req_from: 'Заявка працівника', subs: 'Підлеглі', ts_tab: 'Табель', team_tasks: 'Завдання команди', emp: 'Співробітник', marks: 'Відмітки', lates_h: 'Запізнення', tasks_h: 'Завдання', sub_of: 'підлеглий', task_b: 'Завдання', foot: 'Підлеглі — з кадрів (керівник у картці). Відмітки — з прохідної, як у застосунку «облік».', team: 'Моя команда', lead: 'Хто зараз на роботі — з відміток «обліку». Підлеглі підлеглих — з відступом.', c_in: 'На роботі', c_late: 'Запізнилися',
+      of: 'з', req_from: 'Заявка працівника', subs: 'Підлеглі', queues_tab: 'Черги', q_title: 'Черга завдань', ts_tab: 'Табель', team_tasks: 'Завдання команди', emp: 'Співробітник', marks: 'Відмітки', lates_h: 'Запізнення', tasks_h: 'Завдання', sub_of: 'підлеглий', task_b: 'Завдання', foot: 'Підлеглі — з кадрів (керівник у картці). Відмітки — з прохідної, як у застосунку «облік».', team: 'Моя команда', lead: 'Хто зараз на роботі — з відміток «обліку». Підлеглі підлеглих — з відступом.', c_in: 'На роботі', c_late: 'Запізнилися',
       c_none: 'Не відмітилися', c_away: 'Відсутні', c_req: 'Чекають рішення', search: 'Пошук: ПІБ або табельний', empty: 'Підлеглих поки немає. Керівника вказує адміністратор у «Користувачі».',
       s_in: 'На роботі', s_lunch: 'Обід', s_duty: 'По службі', s_out: 'Пішов', s_off: 'Вихідний', s_none: 'Не відмітився', s_notyet: 'Ще не прийшов', s_nocontrol: 'Не підключений', s_away: 'Відсутній',
       k_vacation: 'Відпустка', k_sick: 'Лікарняний', k_trip: 'Відрядження', k_leave: 'Відгул', k_unpaid: 'Без збереження з/п', k_remote: 'З дому', k_other: 'Інше',
@@ -17,7 +17,7 @@
       e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', h: 'год', req_new: 'чекає', req_approved: 'погоджено', req_rejected: 'відхилено'
     },
     ru: {
-      of: 'из', req_from: 'Заявка сотрудника', subs: 'Подчинённые', ts_tab: 'Табель', team_tasks: 'Задачи команды', emp: 'Сотрудник', marks: 'Отметки', lates_h: 'Опоздания', tasks_h: 'Задачи', sub_of: 'подчинён', task_b: 'Задача', foot: 'Подчинённые — из кадров (руководитель в карточке). Отметки — с проходной, как в приложении «облік».', team: 'Моя команда', lead: 'Кто сейчас на работе — по отметкам «обліку». Подчинённые подчинённых — с отступом.', c_in: 'На работе', c_late: 'Опоздали',
+      of: 'из', req_from: 'Заявка сотрудника', subs: 'Подчинённые', queues_tab: 'Очереди', q_title: 'Очередь задач', ts_tab: 'Табель', team_tasks: 'Задачи команды', emp: 'Сотрудник', marks: 'Отметки', lates_h: 'Опоздания', tasks_h: 'Задачи', sub_of: 'подчинён', task_b: 'Задача', foot: 'Подчинённые — из кадров (руководитель в карточке). Отметки — с проходной, как в приложении «облік».', team: 'Моя команда', lead: 'Кто сейчас на работе — по отметкам «обліку». Подчинённые подчинённых — с отступом.', c_in: 'На работе', c_late: 'Опоздали',
       c_none: 'Не отметились', c_away: 'Отсутствуют', c_req: 'Ждут решения', search: 'Поиск: ФИО или табельный', empty: 'Подчинённых пока нет. Руководителя указывает администратор в «Пользователи».',
       s_in: 'На работе', s_lunch: 'Обед', s_duty: 'По службе', s_out: 'Ушёл', s_off: 'Выходной', s_none: 'Не отметился', s_notyet: 'Ещё не пришёл', s_nocontrol: 'Не подключён', s_away: 'Отсутствует',
       k_vacation: 'Отпуск', k_sick: 'Больничный', k_trip: 'Командировка', k_leave: 'Отгул', k_unpaid: 'Без сохранения з/п', k_remote: 'Из дома', k_other: 'Другое',
@@ -56,7 +56,7 @@
     const moShort = () => new Date().toLocaleDateString(lang() === 'ru' ? 'ru-RU' : 'uk-UA', { month: 'short' }).replace('.', '') + '.';
     const moLong = () => { const s = new Date().toLocaleDateString(lang() === 'ru' ? 'ru-RU' : 'uk-UA', { month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
     async function team(m, sub) {
-      sub = ['list', 'ts', 'abs', 'tasks'].includes(sub) ? sub : 'list';
+      sub = ['list', 'queues', 'ts', 'abs', 'tasks'].includes(sub) ? sub : 'list';
       m.innerHTML = `<div class="mh"><h1>${t('team')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs_a">${t('add_abs')}</button><a class="btn pri" href="#new">${ic('plus')} ${t('give_task')}</a></div></div>
         <div class="card kpis" id="tk">…</div><div id="trq" style="display:flex;flex-direction:column;gap:10px"></div>
         <div class="tabs3" id="tt"></div><div id="tc">…</div>`;
@@ -78,9 +78,10 @@
         (el, close) => { el.querySelector('#ro').onclick = async () => { try { await web('absence_decide', { id: +b.dataset.no, ok: false, reason: el.querySelector('#rr').value }); close(); ctx.refreshCounts(); team(m, sub); } catch (e) { UI.toast(e.message); } }; }));
       // вкладки
       const nTasks = items.reduce((a, x) => a + (x.tasks || 0), 0);
-      m.querySelector('#tt').innerHTML = [['list', t('subs'), items.length], ['ts', t('ts_tab'), moShort()], ['abs', t('abs'), ''], ['tasks', t('team_tasks'), nTasks]]
+      m.querySelector('#tt').innerHTML = [['list', t('subs'), items.length], ['queues', t('queues_tab'), ''], ['ts', t('ts_tab'), moShort()], ['abs', t('abs'), ''], ['tasks', t('team_tasks'), nTasks]]
         .map(x => `<a href="#team${x[0] === 'list' ? '' : '-' + x[0]}" class="${sub === x[0] ? 'on' : ''}">${x[1]}${x[2] !== '' ? `<span class="k">${x[2]}</span>` : ''}</a>`).join('');
       const tc = m.querySelector('#tc');
+      if (sub === 'queues') { if (window.ZAQueues) ZAQueues.mount(tc, ctx, { embedded: true }); return; }
       if (sub === 'ts') { if (ctx.tabel) ctx.tabel(tc); return; }
       if (sub === 'abs') { return absences(tc, true); }
       if (sub === 'tasks') { if (ctx.tasksTable) ctx.tasksTable(tc, 'team'); return; }
@@ -177,16 +178,14 @@
           ${tile(t('lates'), (mo.late || 0) + (mo.late_min ? ` <small style="font-weight:400;color:var(--mu)">${mo.late_min} ${t('min')}</small>` : ''), mo.late)}
           ${tile(t('absents'), mo.absent || 0, mo.absent)}${tile(t('excused'), mo.excused || 0)}</div>
         <div class="tcols">
-          <section class="card sec"><h2>${t('open_tasks')} <span style="color:var(--mu);font-weight:400">${(p.tasks || []).length || ''}</span></h2>
-            ${(p.tasks || []).length ? `<div style="display:flex;flex-direction:column;gap:8px">${p.tasks.map(x => `<a class="trow" href="#task-${x.id}"><div class="tl"><b>${esc(x.title)}</b><span class="tn">#${x.id}</span></div>
-              <div class="tm"><span class="pill ${TS[x.status] || 'p-mu'}">${t('ts_' + x.status)}</span>${x.priority === 'urgent' ? `<span class="pill p-er">${t('urgent')}</span>` : ''}${x.due ? `<span style="${x.overdue ? 'color:var(--er)' : ''}">${t('due')} ${fd(x.due)}</span>` : ''}${x.author ? `<span>${t('t_from')}: ${esc(x.author.name || '')}</span>` : ''}</div></a>`).join('')}</div>`
-              : `<p style="margin:0;color:var(--mu)">${t('no_tasks')}</p>`}</section>
+          <section class="card sec"><h2>${t('q_title')} <span style="color:var(--mu);font-weight:400">${(p.tasks || []).length || ''}</span></h2><div id="pq">…</div></section>
           <section class="card sec"><h2>${t('abs_list')}</h2>
             ${reqs.map(r => `<div class="ev"><span>${fd(r.from)}${r.to !== r.from ? ' – ' + fd(r.to) : ''}</span><b>${t('k_' + r.kind)} <span class="pill p-wa">${t('req_new')}</span></b><span>${esc(r.note || '')}</span></div>`).join('')}
             ${(p.absences || []).map(a => `<div class="ev"><span>${fd(a.from)}${a.to !== a.from ? ' – ' + fd(a.to) : ''}</span><b>${t('k_' + a.kind)}</b><span>${esc(a.note || '')}</span></div>`).join('')}
             ${!reqs.length && !(p.absences || []).length ? `<p style="margin:0;color:var(--mu)">${t('no_abs')}</p>` : ''}</section>
         </div>`;
       const pa = m.querySelector('#pa'); if (pa) pa.onclick = () => absForm({ id: p.id, name: p.name_uk }, () => person(m, id));
+      if (window.ZAQueues) ZAQueues.one(m.querySelector('#pq'), ctx, p.id);
     }
     return { team, absences, person };
   }
