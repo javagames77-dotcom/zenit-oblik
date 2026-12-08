@@ -57,6 +57,9 @@
 .sess:first-of-type{border-top:0}
 .sess .t{flex:1}.sess .t b{display:block}.sess .t span{font-size:13px;color:var(--mu)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.tb th{font-size:13px;color:var(--mu);font-weight:700;background:var(--bg);white-space:nowrap}.tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--bg)}
+.modal .kv{grid-template-columns:150px 1fr}
 @media (max-width:900px){.side{display:none}.lg-box{flex-direction:column}.lg-r{width:auto;border-left:0;border-top:1px solid var(--bd)}.who div{display:none}}
 </style>
 </head>
@@ -65,6 +68,7 @@
 <script src="../shared/config.js"></script>
 <script src="../shared/vendor/qrcode.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="users.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

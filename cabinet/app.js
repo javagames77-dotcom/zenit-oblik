@@ -1,8 +1,8 @@
-// Зеніт-Авто · веб-кабінет · v1.0 (крок 3: вхід і каркас)
+// Зеніт-Авто · веб-кабінет · v1.1 (вхід, каркас, користувачі)
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.0';
+  const VER = '1.1';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -203,7 +203,7 @@
       ${it('home', 'home', 'home', true)}
       <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my')}${it('board', 'board', 'board')}${it('new', 'plus', 'new_t')}
       ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team')}${it('abs', 'cal', 'abs')}${it('ts', 'grid', 'ts')}` : ''}
-      ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users')}${it('dirs', 'tag', 'dirs')}` : ''}
+      ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs')}` : ''}
       <div class="sg">${t('g_mod')}</div>
       ${MOD.filter(m => m[3]()).map(m => `<a class="si" href="${m[2]}" target="_blank" rel="noopener">${ic(m[1])}<span>${t(m[0])}</span>${ic('ext').replace('class="ico"', 'class="ico ext"')}</a>`).join('')}
       <div style="margin-top:auto;padding:16px 14px 0;font-size:12px;color:var(--mu)">v${VER}</div>
@@ -219,7 +219,7 @@
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
-    if (!['home', 'profile'].includes(S.route)) S.route = 'home';
+    if (!['home', 'profile'].concat(has('admin') ? ['users'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -229,6 +229,7 @@
       <div class="layout">${side()}<main class="main" id="main"></main></div>`;
     const m = document.getElementById('main');
     if (S.route === 'profile') return renderProfile(m);
+    if (S.route === 'users' && window.ZAUsers) return ZAUsers.mount(m, { web, esc, ic, lang: () => lang, tr: t });
     renderHome(m);
   }
   function renderHome(m) {
