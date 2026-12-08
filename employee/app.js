@@ -6,7 +6,7 @@
   UI.theme.init();
   let S = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } })();
   const saveS = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
-  let tab = 'code', timers = [], wakeLock = null;
+  let tab = /^#tasks/.test(location.hash) ? 'tasks' : 'code', timers = [], wakeLock = null;
   const clear = () => { timers.forEach(x => clearInterval(x)); timers = []; if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } };
   const nowSrv = () => Math.floor((Date.now() + (S && S.offset || 0)) / 1000);
 

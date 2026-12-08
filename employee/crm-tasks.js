@@ -1,4 +1,4 @@
-// Зеніт-Авто · CRM у застосунку працівника · вкладка «Завдання» · v1.0
+// Зеніт-Авто · CRM у застосунку працівника · вкладка «Завдання» і push-сповіщення · v1.1
 // Заявки IT / АГЧ / ремонт машини, доручення, взяти / здати / прийняти / повернути, обговорення.
 // Без зв’язку дії складаються в чергу на телефоні й відправляються, коли зв’язок з’явиться (кожна має свій id — дублів не буде).
 (function () {
@@ -22,7 +22,10 @@
       who: 'Кому доручити', who_ph: 'Почніть вводити ПІБ', send_req: 'Надіслати', auto: 'Виконавця буде призначено автоматично.', choose: 'Оберіть вид',
       empty: 'Тут поки порожньо', loading: 'Завантаження…', author: 'Від', exec: 'Виконавець', no_exec: 'у черзі', due: 'Строк', overdue: 'прострочено',
       chat: 'Обговорення', msg_ph: 'Написати…', reason: 'Напишіть причину', ok: 'Готово', cancel: 'Скасувати', sent: 'Надіслано',
-      queued: 'Немає зв’язку. Збережено на телефоні — відправимо, щойно з’явиться зв’язок.', queue_n: 'Чекають відправки:', blocker: 'Блокер', back: 'Назад'
+      queued: 'Немає зв’язку. Збережено на телефоні — відправимо, щойно з’явиться зв’язок.', queue_n: 'Чекають відправки:', blocker: 'Блокер', back: 'Назад',
+      push: 'Сповіщення на телефоні', push_on: 'увімкнено', push_off: 'вимкнено', push_ask: 'Увімкніть сповіщення, щоб одразу знати про нові завдання.', push_btn: 'Увімкнути',
+      push_denied: 'Сповіщення заборонено в налаштуваннях телефону. Дозвольте їх для цього застосунку.', push_ios: 'На iPhone сповіщення працюють, лише якщо застосунок додано на головний екран: Поділитися → «На початковий екран».',
+      push_nokey: 'Сповіщення ще не налаштовано на сервері.', push_ok: 'Сповіщення увімкнено', push_off_ok: 'Сповіщення вимкнено', push_test: 'Надіслати тестове сповіщення', push_test_ok: 'Надіслано — прийде протягом хвилини. Можна згорнути застосунок.'
     },
     ru: {
       tab: 'Задачи', f_mine: 'Мне', f_from_me: 'От меня', f_pool: 'Очередь', f_team: 'Команда', f_closed: 'Закрытые', new_btn: 'Новая заявка',
@@ -34,7 +37,10 @@
       who: 'Кому поручить', who_ph: 'Начните вводить ФИО', send_req: 'Отправить', auto: 'Исполнитель назначится автоматически.', choose: 'Выберите вид',
       empty: 'Здесь пока пусто', loading: 'Загрузка…', author: 'От', exec: 'Исполнитель', no_exec: 'в очереди', due: 'Срок', overdue: 'просрочено',
       chat: 'Обсуждение', msg_ph: 'Написать…', reason: 'Напишите причину', ok: 'Готово', cancel: 'Отмена', sent: 'Отправлено',
-      queued: 'Нет связи. Сохранено на телефоне — отправим, как только появится связь.', queue_n: 'Ждут отправки:', blocker: 'Блокер', back: 'Назад'
+      queued: 'Нет связи. Сохранено на телефоне — отправим, как только появится связь.', queue_n: 'Ждут отправки:', blocker: 'Блокер', back: 'Назад',
+      push: 'Уведомления на телефоне', push_on: 'включены', push_off: 'выключены', push_ask: 'Включите уведомления, чтобы сразу знать о новых задачах.', push_btn: 'Включить',
+      push_denied: 'Уведомления запрещены в настройках телефона. Разрешите их для этого приложения.', push_ios: 'На iPhone уведомления работают, только если приложение добавлено на главный экран: Поделиться → «На экран «Домой»».',
+      push_nokey: 'Уведомления ещё не настроены на сервере.', push_ok: 'Уведомления включены', push_off_ok: 'Уведомления выключены', push_test: 'Отправить тестовое уведомление', push_test_ok: 'Отправлено — придёт в течение минуты. Можно свернуть приложение.'
     }
   };
   const t = k => TX[L()][k] || TX.uk[k] || k;
@@ -143,6 +149,9 @@
     };
     load();
     badge(S);
+    pushBanner(v, S).catch(() => {});
+    const hm = /^#tasks-(\d+)/.exec(location.hash);
+    if (hm) { history.replaceState(null, '', location.pathname + location.search); cardPage(S, +hm[1], () => view(v, S)); }
   }
 
   // ---------- нова заявка ----------
@@ -236,6 +245,72 @@
     load();
   }
 
+
+  // ---------- push-сповіщення ----------
+  const API = String((window.ZA_CONFIG || {}).API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
+  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function keyBytes(k) { const p = '='.repeat((4 - k.length % 4) % 4); const b = atob((k + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+  async function saveAuth(S) {
+    if (!S || !S.token || !('caches' in window)) return;
+    try { const c = await caches.open('zacrm-auth'); await c.put('/__zacrm_auth', new Response(JSON.stringify({ api: API, token: S.token, lang: L() }), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
+  }
+  async function pushInfo(S) {
+    const info = { supported: pushSupported(), perm: window.Notification ? Notification.permission : 'denied', key: null, on: false, local: false };
+    if (!info.supported || !S || !S.token || S.pending) return info;
+    try { const d = await call(S.token, 'push_key'); info.key = d.key; info.on = d.on; } catch (e) {}
+    try { const reg = await navigator.serviceWorker.ready; info.local = !!(await reg.pushManager.getSubscription()); } catch (e) {}
+    return info;
+  }
+  async function pushEnable(S, quiet) {
+    const info = await pushInfo(S);
+    if (!info.supported) { if (!quiet) UI.toast(isIOS() ? t('push_ios') : t('push_denied')); return false; }
+    if (!info.key) { if (!quiet) UI.toast(t('push_nokey')); return false; }
+    const perm = Notification.permission === 'granted' ? 'granted' : (quiet ? Notification.permission : await Notification.requestPermission());
+    if (perm !== 'granted') { if (!quiet) UI.toast(t('push_denied')); return false; }
+    await saveAuth(S);
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    // ключ сервера змінився — перепідписатися
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const cur = new Uint8Array(sub.options.applicationServerKey), want = keyBytes(info.key);
+      if (cur.length !== want.length || cur.some((x, i) => x !== want[i])) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(info.key) });
+    const j = sub.toJSON();
+    await call(S.token, 'push_sub', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 300) });
+    if (!quiet) { UI.toast(t('push_ok')); vibe(40); }
+    return true;
+  }
+  async function pushDisable(S) {
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await call(S.token, 'push_unsub', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch (e) {}
+    UI.toast(t('push_off_ok'));
+  }
+  // рядок у профілі
+  const baseButtons = ZACRM.profileButtons, baseBind = ZACRM.bindProfile;
+  ZACRM.profileButtons = S => baseButtons(S) + (S && S.token && !S.pending ? `<button class="zc-li" type="button" data-zc="push">${ic('bell')}<span>${t('push')}</span><span class="r" id="zcpush">…</span></button><button class="zc-li" type="button" data-zc="ptest" style="display:none">${ic('send')}<span>${t('push_test')}</span></button>` : '');
+  ZACRM.bindProfile = (root, S) => {
+    baseBind(root, S);
+    const b = root.querySelector('[data-zc=push]'); if (!b) return;
+    const tb = root.querySelector('[data-zc=ptest]');
+    const paint = async () => { const i = await pushInfo(S); const on = i.supported && i.perm === 'granted' && i.on && i.local; const r = root.querySelector('#zcpush'); if (r) r.textContent = on ? t('push_on') : t('push_off'); if (tb) tb.style.display = on ? "" : "none"; return on; };
+    if (tb) tb.onclick = async () => { try { await call(S.token, 'push_test'); UI.toast(t('push_test_ok')); } catch (e) { UI.toast(e.message); } };
+    paint();
+    b.onclick = async () => { const on = await paint(); try { if (on) await pushDisable(S); else await pushEnable(S, false); } catch (e) { UI.toast(e.message); } paint(); };
+  };
+  P.bell = '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>';
+  async function pushBanner(v, S) {
+    await saveAuth(S);
+    const i = await pushInfo(S);
+    if (!i.key) return;
+    if (i.supported && i.perm === 'granted') { if (!i.on || !i.local) pushEnable(S, true).catch(() => {}); return; }   // тихо відновити підписку
+    if (i.perm === 'denied' && i.supported) return;
+    const box = document.createElement('div'); box.className = 'zt-q'; box.style.cssText = 'background:var(--or-soft);color:var(--ink);flex-wrap:wrap';
+    box.innerHTML = i.supported ? `${ic('bell', 18)}<span style="flex:1">${t('push_ask')}</span><button class="btn sm pri" type="button">${t('push_btn')}</button>` : `${ic('bell', 18)}<span style="flex:1">${isIOS() ? t('push_ios') : t('push_denied')}</span>`;
+    const anchor = v.querySelector('#ztn'); if (anchor) anchor.after(box);
+    const btn = box.querySelector('button'); if (btn) btn.onclick = async () => { try { if (await pushEnable(S, false)) box.remove(); } catch (e) { UI.toast(e.message); } };
+  }
+  window.addEventListener('hashchange', () => { if (/^#tasks/.test(location.hash)) location.reload(); });
   window.addEventListener('online', () => { try { const S = JSON.parse(localStorage.getItem('za-emp') || 'null'); if (S && S.token) flush(S.token); } catch (e) {} });
-  Object.assign(window.ZACRM, { tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush });
+  Object.assign(window.ZACRM, { tasksView: view, tasksLabel: () => t('tab'), tasksBadge: badge, flush, pushEnable, saveAuth });
 })();
