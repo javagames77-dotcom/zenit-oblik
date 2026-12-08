@@ -1,4 +1,4 @@
-// Зеніт-Авто · CRM · кабінет · Табель за місяць + вивантаження в Excel · v1.0
+// Зеніт-Авто · CRM · кабінет · Табель за місяць + вивантаження в Excel · v1.1
 // Дані — з «обліку» (zenit_crm.tabel → discipline_days). Нічого не зберігає.
 (function () {
   'use strict';
@@ -9,7 +9,7 @@
       people: 'Людей', h_worked: 'Годин', h_days: 'Днів', h_late: 'Запізн.', h_absent: 'Неявки', h_exc: 'Поважні', h_early: 'Ранні',
       name: 'ПІБ', tab: 'Таб. №', pos: 'Посада', branch: 'Філія', empty: 'Нікого не знайдено', loading: 'Завантаження…',
       dows: ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'], late: 'запізнення', early: 'ранній вихід', min: 'хв', h: 'год', no_out: 'немає виходу',
-      legend: 'Позначення', l_work: 'години роботи', l_late: 'запізнення або ранній вихід', l_absent: 'неявка', l_off: 'вихідний', l_hol: 'свято', l_nc: 'без контролю', l_noout: 'не відмітив вихід',
+      legend: 'Позначення', l_work: 'години роботи', l_late: 'запізнення або ранній вихід', l_absent: 'неявка', l_off: 'вихідний', l_hol: 'свято', l_nc: 'без контролю', l_x: 'ще не підключений до «обліку»', l_noout: 'не відмітив вихід',
       k_vacation: 'відпустка', k_sick: 'лікарняний', k_trip: 'відрядження', k_leave: 'відгул', k_unpaid: 'за свій рахунок', k_remote: 'дистанційно', k_other: 'інше',
       x_title: 'Табель обліку робочого часу', x_made: 'Сформовано', x_scope_team: 'команда', total: 'Разом', manager: 'Керівник'
     },
@@ -19,7 +19,7 @@
       people: 'Людей', h_worked: 'Часов', h_days: 'Дней', h_late: 'Опозд.', h_absent: 'Неявки', h_exc: 'Уважит.', h_early: 'Ранние',
       name: 'ФИО', tab: 'Таб. №', pos: 'Должность', branch: 'Филиал', empty: 'Никого не найдено', loading: 'Загрузка…',
       dows: ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], late: 'опоздание', early: 'ранний уход', min: 'мин', h: 'ч', no_out: 'нет ухода',
-      legend: 'Обозначения', l_work: 'часы работы', l_late: 'опоздание или ранний уход', l_absent: 'неявка', l_off: 'выходной', l_hol: 'праздник', l_nc: 'без контроля', l_noout: 'не отметил уход',
+      legend: 'Обозначения', l_work: 'часы работы', l_late: 'опоздание или ранний уход', l_absent: 'неявка', l_off: 'выходной', l_hol: 'праздник', l_nc: 'без контроля', l_x: 'ещё не подключён к «обліку»', l_noout: 'не отметил уход',
       k_vacation: 'отпуск', k_sick: 'больничный', k_trip: 'командировка', k_leave: 'отгул', k_unpaid: 'за свой счёт', k_remote: 'удалённо', k_other: 'другое',
       x_title: 'Табель учёта рабочего времени', x_made: 'Сформировано', x_scope_team: 'команда', total: 'Итого', manager: 'Руководитель'
     }
@@ -70,6 +70,7 @@
       if (fl === 'N') return { cls: 'nc', txt: a ? hm(w) || '·' : CODE.N, tip: `${dd} · ${t('l_nc')}${a ? ` · ${a}–${l || '…'}` : ''}` };
       if (fl === 'A') return { cls: 'abs', txt: CODE.A, tip: `${dd} · ${t('l_absent')}` };
       if (fl === 'F') return { cls: 'fut', txt: '', tip: dd };
+      if (fl === 'X') return { cls: 'fut', txt: '', tip: `${dd} · ${t('l_x')}` };
       if (KINDS.includes(fl)) return { cls: 'exc', txt: CODE[fl], tip: `${dd} · ${t('k_' + fl)}` };
       if (!a) return { cls: '', txt: '', tip: dd };
       const past = `${D.month}-${String(day.d).padStart(2, '0')}` < D.today;
