@@ -364,6 +364,7 @@
   function viewProf(v) {
     const e = S.employee;
     v.innerHTML = `<h2 class="t">${t('profile')}</h2>
+      ${window.ZACRM ? ZACRM.profileButtons(S) : ''}
       <div class="card p"><div class="kv"><span>${t('employee')}</span><b>${esc(pick(e.name))}</b><span>${t('tab_no')}</span><span class="mono">${esc(e.tab)}</span>
         <span>${t('c_pos')}</span><span>${esc(pick(e.pos))}</span><span>${t('c_branch')}</span><span>${esc(pick(e.branch))}</span></div></div>
       <div class="card p" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${t('language')}</b>
@@ -372,6 +373,7 @@
       <p class="sub" style="margin:0">${t('phone_change')}</p>
       <button class="btn" type="button" id="un">${t('unlink')}</button>`;
     I18N.apply(v);
+    if (window.ZACRM) ZACRM.bindProfile(v, S);
     document.getElementById('th').onclick = () => UI.theme.toggle();
     document.getElementById('un').onclick = () => { if (confirm(t('unlink_q'))) { if (S.pending) API.unclaim(S.token).catch(() => {}); S = null; saveS(); renderActivate(); } };
   }
