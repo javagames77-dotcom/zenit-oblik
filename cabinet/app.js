@@ -1,8 +1,8 @@
-// Зеніт-Авто · веб-кабінет · v1.2 (вхід, каркас, користувачі, завдання)
+// Зеніт-Авто · веб-кабінет · v1.3 (вхід, каркас, користувачі, завдання, push)
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.2';
+  const VER = '1.3';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -29,7 +29,11 @@
       t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
       t_team: 'Моя команда', t_team_p: 'Хто на роботі, запізнення, відсутності — з «обліку».',
       t_abs: 'Відсутності й табель', t_abs_p: 'Відпустки, лікарняні, заявки від працівників, табель за місяць.',
-      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок',
+      t_notif: 'Сповіщення', t_notif_p: 'Дзвіночок у кабінеті та Telegram.', h_mine: 'Мені в роботу', h_check: 'Чекають, щоб я прийняв', h_pool: 'Черга заявок', push_h: 'Push-сповіщення', push_mine: 'Мої пристрої', push_pending: 'Чекають відправки', push_lasterr: 'Остання помилка', push_test: 'Надіслати тестове на мій телефон', push_refresh: 'Оновити', push_test_ok: 'Поставлено в чергу — прийде протягом хвилини', push_keys: 'Ключі', push_yes: 'створено', push_no: 'ще не створено', push_people: 'Людей підписано (пристроїв)', push_sent: 'Надіслано за добу', push_fail: 'помилок',
+      push_lead: 'Ключі створюються тут, у браузері. Закритий ключ показується один раз — його треба вставити в n8n і більше ніде не зберігати.',
+      push_gen: 'Створити ключі', push_regen: 'Створити нові ключі', push_regen_q: 'Нові ключі: усі телефони підпишуться заново автоматично, але старий ключ у n8n треба буде замінити. Продовжити?',
+      push_copy_h: 'Закритий ключ — вставте в n8n', push_steps: '<li>n8n → Credentials → New → <b>Crypto</b></li><li>Назва: <b>ZA · Push</b></li><li>Поле <b>Private Key</b> — вставити ключ нижче → Save</li><li>Воркфлоу «ZA-CRM · 05 · Push»: у вузлі «Подпись» вибрати ZA · Push і ввімкнути воркфлоу</li>',
+      push_copy: 'Скопіювати ключ', push_copied: 'Скопійовано', push_once: 'Після закриття сторінки ключ більше не показується. Загубили — створіть нові ключі.',
       profile: 'Профіль і налаштування', data: 'Мої дані', tab: 'Табельний', pos: 'Посада', branch: 'Філія', roles: 'Ролі',
       from_hr: 'Дані з кадрів. Змінити може лише адміністратор.', sessions: 'Мої входи', sess_lead: 'Комп’ютери, де ви зараз увійшли.',
       this_pc: 'цей комп’ютер', logout_one: 'Вийти', logout_all: 'Вийти скрізь', no_sess: 'Немає інших входів.',
@@ -55,7 +59,11 @@
       t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
       t_team: 'Моя команда', t_team_p: 'Кто на работе, опоздания, отсутствия — из «обліку».',
       t_abs: 'Отсутствия и табель', t_abs_p: 'Отпуска, больничные, заявки сотрудников, табель за месяц.',
-      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок',
+      t_notif: 'Уведомления', t_notif_p: 'Колокольчик в кабинете и Telegram.', h_mine: 'Мне в работу', h_check: 'Ждут, чтобы я принял', h_pool: 'Очередь заявок', push_h: 'Push-уведомления', push_mine: 'Мои устройства', push_pending: 'Ждут отправки', push_lasterr: 'Последняя ошибка', push_test: 'Отправить тестовое на мой телефон', push_refresh: 'Обновить', push_test_ok: 'Поставлено в очередь — придёт в течение минуты', push_keys: 'Ключи', push_yes: 'созданы', push_no: 'ещё не созданы', push_people: 'Людей подписано (устройств)', push_sent: 'Отправлено за сутки', push_fail: 'ошибок',
+      push_lead: 'Ключи создаются здесь, в браузере. Закрытый ключ показывается один раз — его нужно вставить в n8n и больше нигде не хранить.',
+      push_gen: 'Создать ключи', push_regen: 'Создать новые ключи', push_regen_q: 'Новые ключи: все телефоны переподпишутся автоматически, но старый ключ в n8n нужно будет заменить. Продолжить?',
+      push_copy_h: 'Закрытый ключ — вставьте в n8n', push_steps: '<li>n8n → Credentials → New → <b>Crypto</b></li><li>Имя: <b>ZA · Push</b></li><li>Поле <b>Private Key</b> — вставить ключ ниже → Save</li><li>Воркфлоу «ZA-CRM · 05 · Push»: в узле «Подпись» выбрать ZA · Push и включить воркфлоу</li>',
+      push_copy: 'Скопировать ключ', push_copied: 'Скопировано', push_once: 'После закрытия страницы ключ больше не показывается. Потеряли — создайте новые ключи.',
       profile: 'Профиль и настройки', data: 'Мои данные', tab: 'Табельный', pos: 'Должность', branch: 'Филиал', roles: 'Роли',
       from_hr: 'Данные из кадров. Изменить может только администратор.', sessions: 'Мои входы', sess_lead: 'Компьютеры, где вы сейчас вошли.',
       this_pc: 'этот компьютер', logout_one: 'Выйти', logout_all: 'Выйти везде', no_sess: 'Нет других входов.',
@@ -276,11 +284,13 @@
           <div class="seg">${['uk', 'ru'].map(l => `<button data-lang="${l}" aria-pressed="${l === lang}">${l === 'uk' ? 'УКР' : 'РУС'}</button>`).join('')}</div>
           <div class="seg">${['light', 'dark'].map(x => `<button data-theme="${x}" aria-pressed="${UI.theme.get() === x}">${t(x)}</button>`).join('')}</div>
         </div></section>
+      ${has('admin') ? `<section class="card sec" id="push"><h2>${t('push_h')}</h2><div id="pb">…</div></section>` : ''}
       <div><button class="btn" id="lo">${t('logout')}</button></div>`;
     m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('zacrm-lang', lang); renderShell(); });
     m.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { UI.theme.set(b.dataset.theme); renderShell(); });
     m.querySelector('#lo').onclick = async () => { try { await web('logout'); } catch (e) {} logoutLocal(); };
     if (u.kind === 'emp') loadSessions();
+    if (has('admin')) loadPush();
   }
   async function loadSessions() {
     const box = document.getElementById('sl'); if (!box) return;
@@ -302,6 +312,40 @@
     } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   }
 
+  // ---------- push: ключі (адмін) ----------
+  async function loadPush() {
+    const box = document.getElementById('pb'); if (!box) return;
+    let d; try { d = await web('push_status'); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    box.innerHTML = `<div class="kv"><span>${t('push_keys')}</span><b>${d.public ? t('push_yes') : t('push_no')}</b>
+        <span>${t('push_people')}</span><span style="color:var(--ink)">${d.people || 0} (${d.subs || 0})</span>
+        <span>${t('push_sent')}</span><span style="color:var(--ink)">${d.sent_24h || 0}${d.failed_24h ? ` · <span style="color:var(--er)">${t('push_fail')}: ${d.failed_24h}</span>` : ''}</span>
+        <span>${t('push_mine')}</span><span style="color:var(--ink)">${d.my_subs || 0}</span>
+        ${d.pending ? `<span>${t('push_pending')}</span><span style="color:var(--ink)">${d.pending}</span>` : ''}
+        ${d.last_error ? `<span>${t('push_lasterr')}</span><span style="color:var(--er)">${esc(d.last_error)}</span>` : ''}</div>
+      <p style="margin:0;color:var(--mu);font-size:14px">${t('push_lead')}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${d.public ? `<button class="btn pri" id="pt">${t('push_test')}</button><button class="btn" id="pr">${t('push_refresh')}</button>` : ''}
+        <button class="btn ${d.public ? '' : 'pri'}" id="pg">${d.public ? t('push_regen') : t('push_gen')}</button></div><div id="pk"></div>`;
+    const pt = box.querySelector('#pt'); if (pt) pt.onclick = async () => { try { await web('push_test'); UI.toast(t('push_test_ok')); setTimeout(loadPush, 65000); } catch (e) { UI.toast(e.message); } };
+    const pr = box.querySelector('#pr'); if (pr) pr.onclick = () => loadPush();
+    box.querySelector('#pg').onclick = async () => {
+      if (d.public && !confirm(t('push_regen_q'))) return;
+      try {
+        const s = crypto.subtle;
+        const kp = await s.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+        const p8 = new Uint8Array(await s.exportKey('pkcs8', kp.privateKey)), raw = new Uint8Array(await s.exportKey('raw', kp.publicKey));
+        const b64 = u => btoa(String.fromCharCode.apply(null, Array.from(u)));
+        const pem = '-----BEGIN PRIVATE KEY-----\n' + b64(p8).match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----';
+        const pub = b64(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        await web('push_setup', { public: pub });
+        await loadPush();
+        document.getElementById('pk').innerHTML = `<div class="card" style="padding:14px;margin-top:12px;background:var(--wa-bg);display:flex;flex-direction:column;gap:10px">
+          <b>${t('push_copy_h')}</b><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${t('push_steps')}</ol>
+          <textarea class="in mono" readonly rows="6" style="height:auto;padding:10px;font-size:12px">${esc(pem)}</textarea>
+          <div><button class="btn pri" id="pc">${t('push_copy')}</button></div><p style="margin:0;font-size:13px">${t('push_once')}</p></div>`;
+        document.getElementById('pc').onclick = () => UI.copy(pem, t('push_copied'));
+      } catch (e) { UI.toast(e.message); }
+    };
+  }
   // ---------- старт ----------
   UI.theme.init();
   window.addEventListener('hashchange', () => { if (S.token) renderShell(); });
