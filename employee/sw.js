@@ -1,6 +1,6 @@
 // Service worker PWA сотрудника: экран с кодом открывается без интернета
-const CACHE = 'za-emp-v22';
-const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './crm-chats.js', './manifest.webmanifest',
+const CACHE = 'za-emp-v23';
+const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './crm-chats.js', './crm-mgr.js', './manifest.webmanifest',
   '../shared/config.js', '../shared/i18n.js', '../shared/ui.js', '../shared/ui.css', '../shared/api.js',
   '../shared/zacrm-media.js', '../shared/zachat.js', '../shared/vendor/qrcode.js', '../shared/vendor/jsQR.js', '../shared/logo.svg', '../shared/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

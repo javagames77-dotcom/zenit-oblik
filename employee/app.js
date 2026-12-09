@@ -186,6 +186,7 @@
     if (window.ZACRM && ZACRM.teamMe && !S.pending && !headChecked) { headChecked = true; ZACRM.teamMe(S).then(u => { if (!u) return; const h = ZACRM.isHead(u) ? '1' : '0'; if (h !== (headFlag() ? '1' : '0')) { try { localStorage.setItem('zacrm-head', h); } catch (e) {} renderMain(); } }); }
     if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
     if (window.ZACRM && ZACRM.chatsBadge && tab !== 'chats' && !S.pending) ZACRM.chatsBadge(S);
+    if (window.ZACRM && ZACRM.mgrCheck && !S.pending) setTimeout(() => ZACRM.mgrCheck(S), 1500);
     if (window.ZACRM && ZACRM.teamBadge && tab !== 'team' && headFlag()) ZACRM.teamBadge(S);
   }
 

@@ -51,14 +51,14 @@
     const scopeTxt = g => g.role !== 'exec' ? '' : ` · ${t('t_' + (g.scope && g.scope.type))}${g.scope && g.scope.branches && g.scope.branches.length ? ' · ' + g.scope.branches.map(brName).join(', ') : ''}`;
 
     m.innerHTML = `<h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
-      <div class="tabs2" id="ut">${['emps', 'guests', 'oadm'].map(k => `<button data-t="${k}" class="${st.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
+      <div class="tabs2" id="ut">${['emps', 'hr', 'guests', 'oadm'].map(k => `<button data-t="${k}" class="${st.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
       <div id="ub"></div>`;
     const body = m.querySelector('#ub');
     m.querySelector('#ut').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; st.tab = b.dataset.t; m.querySelectorAll('#ut button').forEach(x => x.classList.toggle('on', x === b)); show(); };
 
     web('branches').then(d => { st.branches = d.items || []; if (st.tab === 'emps') show(); }).catch(() => {});
     show();
-    function show() { ({ emps: emps, guests: guests, oadm: oadm })[st.tab](); }
+    function show() { ({ emps: emps, hr: hr, guests: guests, oadm: oadm })[st.tab](); }
 
     // ---------- співробітники ----------
     function emps() {
@@ -217,6 +217,66 @@
     }
 
     // ---------- доступ до адмінки «облік» ----------
+    // ---------- кадри й керівники ----------
+    async function hr() {
+      const ru = lang() === 'ru';
+      const H = ru ? { st: 'Синхронизация с кадрами', never: 'ещё не было', last: 'Последняя', ok: 'успешно', fail: 'не удалась', url: 'Адрес списка кадров', url_set: 'указан', url_no: 'не указан', url_ph: 'https://… (вставьте ссылку на employees.json)', save: 'Сохранить', run: 'Обновить сейчас', run_ok: 'Запрос отправлен — обновится в течение 15 минут', night: 'Каждую ночь в', k_act: 'Работают', k_mgr: 'С руководителем', k_no: 'Без руководителя', k_req: 'Ждут подтверждения', k_new: 'Новые в кадрах', dis_h: 'Ждут подтверждения увольнения', dis_p: 'За один раз из кадров пришло слишком много увольнений — проверьте, что это правда.', dis_go: 'Уволить', no_h: 'Без руководителя', no_p: 'Сотрудники сами выбирают руководителя в приложении («Кто ваш руководитель?»), руководитель подтверждает. Оставшихся назначьте здесь.', assign: 'Назначить', hint: 'в кадрах', req: 'ждёт подтверждения от', new_h: 'Новые в кадрах', new_p: 'Есть в кадрах, нет в «облік». Добавьте в админке «облік» — при следующей синхронизации свяжутся сами.', pr_h: 'Проблемы', ch_h: 'Последние изменения', q: 'Поиск', all_br: 'Все филиалы', pick: 'Руководитель для', none: '—', more: 'Показать все' }
+        : { st: 'Синхронізація з кадрами', never: 'ще не було', last: 'Остання', ok: 'успішно', fail: 'не вдалася', url: 'Адреса списку кадрів', url_set: 'вказана', url_no: 'не вказана', url_ph: 'https://… (вставте посилання на employees.json)', save: 'Зберегти', run: 'Оновити зараз', run_ok: 'Запит надіслано — оновиться протягом 15 хвилин', night: 'Щоночі о', k_act: 'Працюють', k_mgr: 'З керівником', k_no: 'Без керівника', k_req: 'Чекають підтвердження', k_new: 'Нові в кадрах', dis_h: 'Чекають підтвердження звільнення', dis_p: 'За один раз з кадрів прийшло забагато звільнень — перевірте, що це правда.', dis_go: 'Звільнити', no_h: 'Без керівника', no_p: 'Співробітники самі обирають керівника в застосунку («Хто ваш керівник?»), керівник підтверджує. Тих, хто лишився, призначте тут.', assign: 'Призначити', hint: 'у кадрах', req: 'чекає підтвердження від', new_h: 'Нові в кадрах', new_p: 'Є в кадрах, немає в «облік». Додайте в адмінці «облік» — під час наступної синхронізації зв’яжуться самі.', pr_h: 'Проблеми', ch_h: 'Останні зміни', q: 'Пошук', all_br: 'Усі філії', pick: 'Керівник для', none: '—', more: 'Показати всіх' };
+      body.innerHTML = t('loading');
+      let D; try { D = await web('hr_panel'); } catch (e) { body.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+      const hs = { q: '', br: '', all: false };
+      const L = D.last, pc = D.total ? Math.round(D.with_mgr * 100 / D.total) : 0;
+      const k = (n, l, c) => `<div style="padding:14px 18px;display:flex;flex-direction:column;gap:2px"><b style="font-size:26px;font-weight:800;color:${c || 'var(--ink)'}">${n}</b><span style="font-size:13px;color:var(--mu)">${l}</span></div>`;
+      body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">${k(D.total, H.k_act)}${k(D.with_mgr + ' · ' + pc + '%', H.k_mgr, 'var(--ok)')}${k(D.no_mgr.length, H.k_no, D.no_mgr.length ? 'var(--er)' : '')}${k(D.requests, H.k_req)}${k(D.new_hr.length, H.k_new)}</div>
+        <section class="card sec"><h2 style="margin:0 0 6px">${H.st}</h2>
+          <p style="margin:0;font-size:14.5px">${H.last}: ${L ? `<b style="color:${L.ok ? 'var(--ok)' : 'var(--er)'}">${fdt(L.at)} · ${L.ok ? H.ok : H.fail}</b>${L.note ? ' — ' + esc(L.note) : ''}` : H.never} · ${H.night} ${esc(D.hour)}:00
+            · ${H.url}: <b>${D.url_set ? H.url_set : H.url_no}</b></p>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input class="in" id="hu" type="password" autocomplete="off" placeholder="${H.url_ph}" style="flex:1;min-width:280px"><button class="btn" id="hus">${H.save}</button><button class="btn pri" id="hrn" ${D.url_set ? '' : 'disabled'}>${H.run}</button></div>
+          ${D.requested ? `<p class="mu" style="margin:8px 0 0;font-size:13.5px">${H.run_ok}</p>` : ''}</section>
+        ${D.pending_dismiss.length ? `<section class="card sec" style="border-color:var(--er)"><h2 style="margin:0 0 4px;color:var(--er)">${H.dis_h}: ${D.pending_dismiss.length}</h2><p class="mu" style="margin:0 0 8px">${H.dis_p}</p>
+          <p style="margin:0 0 10px;font-size:14px">${D.pending_dismiss.map(p => esc(p.name)).join(', ')}</p><button class="btn pri" id="hdis">${H.dis_go} (${D.pending_dismiss.length})</button></section>` : ''}
+        <section class="card sec"><h2 style="margin:0 0 4px">${H.no_h}: ${D.no_mgr.length}</h2><p class="mu" style="margin:0 0 10px;font-size:14px">${H.no_p}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="in" id="hq" placeholder="${H.q}" style="max-width:280px"><select class="in" id="hb" style="max-width:220px"><option value="">${H.all_br}</option>${[...new Set(D.no_mgr.map(p => p.branch).filter(Boolean))].sort().map(b => `<option>${esc(b)}</option>`).join('')}</select></div>
+          <div id="hn"></div></section>
+        ${D.problems.length ? `<section class="card sec"><h2 style="margin:0 0 8px">${H.pr_h}: ${D.problems.length}</h2>${D.problems.map(p => `<div style="padding:6px 0;border-top:1px solid var(--bd);font-size:14px"><b>${esc(p.emp && p.emp.name)}</b> <span class="mu">${esc(p.emp && p.emp.branch || '')}</span> — ${esc(p.text)}</div>`).join('')}</section>` : ''}
+        ${D.new_hr.length ? `<section class="card sec"><h2 style="margin:0 0 4px">${H.new_h}: ${D.new_hr.length}</h2><p class="mu" style="margin:0 0 8px;font-size:14px">${H.new_p}</p>
+          <div class="tw"><table class="tt2"><tbody>${D.new_hr.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.role || '')}</td><td>${esc(p.branch || '')}</td><td class="mono">${esc(p.phone || '')}</td><td class="mu">${esc(p.head || '')}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+        ${L && L.changes && L.changes.length ? `<section class="card sec"><h2 style="margin:0 0 8px">${H.ch_h}</h2>${L.changes.slice(0, 50).map(c => `<div style="padding:5px 0;border-top:1px solid var(--bd);font-size:14px"><b>${esc(c.name)}</b> · ${esc(c.field)}: <span class="mu">${esc(c.old || '—')}</span> → ${esc(c.new || '—')}</div>`).join('')}</section>` : ''}
+      </div>`;
+      const drawNo = () => {
+        const q = hs.q.toLowerCase();
+        const list = D.no_mgr.filter(p => (!hs.br || p.branch === hs.br) && (!q || (p.name + ' ' + (p.pos || '') + ' ' + p.tab).toLowerCase().includes(q)));
+        const shown = hs.all ? list : list.slice(0, 30);
+        body.querySelector('#hn').innerHTML = list.length ? `<div class="tw"><table class="tt2"><tbody>${shown.map(p => `<tr><td><b>${esc(p.name)}</b><div class="mu" style="font-size:13px">${esc(p.tab)} · ${esc(p.pos || '')}</div></td><td>${esc(p.branch || '')}</td>
+            <td class="mu" style="font-size:13px">${p.req ? `${H.req} <b>${esc(p.req.name)}</b>` : p.hint ? `${H.hint}: ${esc(p.hint)}` : ''}</td><td style="text-align:right"><button class="btn sm" data-as="${p.id}">${H.assign}</button></td></tr>`).join('')}</tbody></table></div>
+          ${list.length > shown.length ? `<button class="btn sm" id="hall" style="margin-top:8px">${H.more} (${list.length})</button>` : ''}` : `<p class="mu">${H.none}</p>`;
+        const ha = body.querySelector('#hall'); if (ha) ha.onclick = () => { hs.all = true; drawNo(); };
+        body.querySelectorAll('[data-as]').forEach(b => b.onclick = () => assign(D.no_mgr.find(p => p.id === +b.dataset.as)));
+      };
+      const assign = p => UI.modal(`<h2>${H.pick} ${esc(p.name)}</h2>${p.hint ? `<p class="mu">${H.hint}: <b>${esc(p.hint)}</b></p>` : ''}
+          <input class="in" id="aq" placeholder="${t('pick_ph') !== 'pick_ph' ? t('pick_ph') : H.q}" autocomplete="off" value="${esc(p.hint ? p.hint.split(' ')[0] : '')}"><div id="al" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;margin-top:8px"></div>
+          <div class="acts"><button class="btn" data-close>${t('cancel')}</button></div>`, (el, close) => {
+        const q = el.querySelector('#aq'), L2 = el.querySelector('#al'); let tm = null;
+        const find = async () => {
+          if (q.value.trim().length < 2) { L2.innerHTML = ''; return; }
+          try { const items = ((await web('emp_search', { q: q.value.trim() })).items || []).filter(x => x.id !== p.id);
+            L2.innerHTML = items.map(x => `<button class="btn" data-h="${x.id}" style="justify-content:flex-start;height:auto;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start"><b>${esc(x.name_uk)}</b><small class="mu">${esc(x.tab)} · ${esc(x.pos_uk || '')} · ${esc(x.branch_uk || '')}</small></button>`).join('') || `<p class="mu">${H.none}</p>`;
+            L2.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+              try { await web('mgr_assign', { emp_id: p.id, head_id: +b.dataset.h }); close(); UI.toast(t('saved')); D.no_mgr = D.no_mgr.filter(x => x.id !== p.id); D.with_mgr++; drawNo(); }
+              catch (e) { UI.toast(e.message); } });
+          } catch (e) { L2.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+        };
+        q.oninput = () => { clearTimeout(tm); tm = setTimeout(find, 250); }; find(); q.focus();
+      });
+      body.querySelector('#hq').oninput = e => { hs.q = e.target.value; drawNo(); };
+      body.querySelector('#hb').onchange = e => { hs.br = e.target.value; drawNo(); };
+      body.querySelector('#hus').onclick = async () => { try { await web('hr_settings', { url: body.querySelector('#hu').value.trim() }); UI.toast(t('saved')); hr(); } catch (e) { UI.toast(e.message); } };
+      body.querySelector('#hrn').onclick = async () => { try { await web('hr_run_now'); UI.toast(H.run_ok); hr(); } catch (e) { UI.toast(e.message); } };
+      const hd = body.querySelector('#hdis'); if (hd) hd.onclick = async () => { if (!confirm(H.dis_go + ' ' + D.pending_dismiss.length + '?')) return; try { await web('hr_dismiss_apply'); UI.toast(t('saved')); hr(); } catch (e) { UI.toast(e.message); } };
+      drawNo();
+    }
+
     async function oadm() {
       const ROLES = ['admin', 'sb', 'manager'];
       body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px"><p style="margin:0;color:var(--mu);max-width:760px">${t('oa_lead')}</p><button class="btn pri" id="oadd">+ ${t('oa_add')}</button></div>
@@ -258,4 +318,5 @@
     }
   }
   window.ZAUsers = { mount };
+  TX.uk.hr = 'Кадри й керівники'; TX.ru.hr = 'Кадры и руководители';
 })();

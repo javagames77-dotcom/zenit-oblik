@@ -1069,6 +1069,7 @@
     };
   }
   async function inviteModal(e, done) {
+    if (window.ZAMgr && !(await ZAMgr.ensure(e))) return;   // CRM: спочатку керівник
     const r = await API.admin.createInvite(e.id);
     UI.modal(`<h2>${t('invite_title')}</h2><p>${esc(pick(e.name))} · ${t('tab_no')} ${esc(e.tab)}</p><p>${t('invite_text')}</p>
       <div style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;align-items:center">

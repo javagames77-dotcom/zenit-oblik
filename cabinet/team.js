@@ -78,6 +78,18 @@
       rq.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { try { await web('absence_decide', { id: +b.dataset.ok, ok: true }); ctx.refreshCounts(); team(m, sub); } catch (e) { UI.toast(e.message); } });
       rq.querySelectorAll('[data-no]').forEach(b => b.onclick = () => UI.modal(`<h2>${t('reject')}</h2><label class="f">${t('reason')}<input class="in" id="rr"></label><div class="acts"><button class="btn" data-close>${t('cancel')}</button><button class="btn pri" id="ro">${t('reject')}</button></div>`,
         (el, close) => { el.querySelector('#ro').onclick = async () => { try { await web('absence_decide', { id: +b.dataset.no, ok: false, reason: el.querySelector('#rr').value }); close(); ctx.refreshCounts(); team(m, sub); } catch (e) { UI.toast(e.message); } }; }));
+      // запити «вказав вас керівником»
+      web('mgr_state').then(ms => {
+        if (!ms.requests || !ms.requests.length) return;
+        const ru = lang() === 'ru';
+        const box = document.createElement('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+        box.innerHTML = ms.requests.map(r => `<div class="card trq"><span><span style="color:var(--mu)">${ru ? 'Указал вас руководителем' : 'Вказав вас керівником'}:</span> <b>${esc(r.emp.name)}</b> <span class="mu">${esc([r.emp.pos, r.emp.branch].filter(Boolean).join(' · '))}</span></span>
+          <span style="display:flex;gap:8px"><button class="btn pri sm" data-mok="${r.id}">${ru ? 'Да, мой' : 'Так, мій'}</button><button class="btn sm" data-mno="${r.id}">${ru ? 'Нет' : 'Ні'}</button></span></div>`).join('');
+        rq.prepend(box);
+        box.querySelectorAll('[data-mok],[data-mno]').forEach(b => b.onclick = async () => {
+          try { await web('mgr_decide', { id: +(b.dataset.mok || b.dataset.mno), ok: !!b.dataset.mok }); team(m, sub); } catch (e) { UI.toast(e.message); }
+        });
+      }).catch(() => {});
       // вкладки
       const nTasks = items.reduce((a, x) => a + (x.tasks || 0), 0);
       m.querySelector('#tt').innerHTML = [['list', t('subs'), items.length], ['queues', t('queues_tab'), ''], ['ts', t('ts_tab'), moShort()], ['abs', t('abs'), ''], ['tasks', t('team_tasks'), nTasks]]

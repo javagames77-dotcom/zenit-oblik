@@ -9,7 +9,7 @@
       open: 'Відкриті', new: 'Нові', closed: 'Закриті', all: 'Усі', lv_all: 'Усі рівні', high: 'Важливі', mid: 'Середні', low: 'Інфо',
       kind_all: 'Усі види', d7: '7 днів', d30: '30 днів', d90: '90 днів',
       k_login_denied: '«Це не я»', k_pw_guess: 'Підбір пароля', k_night: 'Вхід уночі', k_new_device: 'Новий пристрій', k_phone_lost: 'Телефон втрачено',
-      k_rights: 'Зміна прав', k_admin_lock: 'Блокування адмінки', k_gate: 'Прохідна',
+      k_rights: 'Зміна прав', k_admin_lock: 'Блокування адмінки', k_gate: 'Прохідна', k_hr: 'Кадри',
       s_new: 'нова', s_seen: 'переглянуто', s_closed: 'закрито', seen: 'Переглянуто', close: 'Закрити', reopen: 'Відкрити знову', write: 'Написати', card: 'Картка',
       note_ph: 'Що з’ясували (необов’язково)', save_close: 'Закрити тривогу', cancel: 'Скасувати', all_seen: 'Усі нові — переглянуто', more_same: 'ще тривог за 30 днів:',
       only_emp: 'Лише', show_all: 'Показати всіх', top: 'Найчастіше за 30 днів', empty: 'Тривог немає — усе спокійно.', by: 'Опрацював', loading: 'Завантаження…',
@@ -21,14 +21,14 @@
       open: 'Открытые', new: 'Новые', closed: 'Закрытые', all: 'Все', lv_all: 'Все уровни', high: 'Важные', mid: 'Средние', low: 'Инфо',
       kind_all: 'Все виды', d7: '7 дней', d30: '30 дней', d90: '90 дней',
       k_login_denied: '«Это не я»', k_pw_guess: 'Подбор пароля', k_night: 'Вход ночью', k_new_device: 'Новое устройство', k_phone_lost: 'Телефон потерян',
-      k_rights: 'Изменение прав', k_admin_lock: 'Блокировка админки', k_gate: 'Проходная',
+      k_rights: 'Изменение прав', k_admin_lock: 'Блокировка админки', k_gate: 'Проходная', k_hr: 'Кадры',
       s_new: 'новая', s_seen: 'просмотрено', s_closed: 'закрыто', seen: 'Просмотрено', close: 'Закрыть', reopen: 'Открыть снова', write: 'Написать', card: 'Карточка',
       note_ph: 'Что выяснили (необязательно)', save_close: 'Закрыть тревогу', cancel: 'Отмена', all_seen: 'Все новые — просмотрено', more_same: 'ещё тревог за 30 дней:',
       only_emp: 'Только', show_all: 'Показать всех', top: 'Чаще всего за 30 дней', empty: 'Тревог нет — всё спокойно.', by: 'Обработал', loading: 'Загрузка…',
       ip: 'IP', device: 'Устройство', gates: 'Проходная', login: 'Логин', who: 'Кто изменил', tries: 'Попыток', note: 'Комментарий'
     }
   };
-  const KINDS = ['login_denied', 'pw_guess', 'night', 'new_device', 'phone_lost', 'rights', 'admin_lock', 'gate'];
+  const KINDS = ['login_denied', 'pw_guess', 'night', 'new_device', 'phone_lost', 'rights', 'admin_lock', 'gate', 'hr'];
   const CSS = `.al-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.al-k>div{padding:14px 18px;display:flex;flex-direction:column;gap:2px}.al-k>div+div{border-left:1px solid var(--bd)}
 .al-k b{font-size:26px;font-weight:800}.al-k span{font-size:13px;color:var(--mu)}
 .al-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.al-f select{height:40px;border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:0 10px;font-size:14.5px;color:var(--ink)}
