@@ -21,9 +21,11 @@
     let s = b.querySelector('.zt-bd'); if (!s) { s = document.createElement('span'); s.className = 'zt-bd'; b.style.position = 'relative'; b.appendChild(s); }
     s.textContent = n > 99 ? '99+' : (n || ''); s.style.display = n ? '' : 'none';
   }
+  let DEAD = null;
   async function badge(S) {
     if (!S || !S.token || S.pending) return;
-    try { setBadge((await call(S.token, 'chat_poll', {})).unread); } catch (e) {}
+    if (S.token === DEAD) return;
+    try { setBadge((await call(S.token, 'chat_poll', {})).unread); } catch (e) { if (e.status === 401 || e.status === 403) DEAD = S.token; }  // токен не діє — більше не питаємо
   }
 
   function openChat(S, target) {

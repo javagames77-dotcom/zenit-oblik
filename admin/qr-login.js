@@ -37,18 +37,28 @@
     };
     box.innerHTML = `<div class="aq"><b>${t('title')}</b><div class="aq-qr" id="aqq"></div><span class="aq-st" id="aqs">…</span><span class="aq-t" id="aqt"></span><p>${t('hint')}</p></div><div class="ac-or">${t('or')}</div>`;
     const alive = () => document.body.contains(box);
-    const stop = () => { clearInterval(L.poll); clearInterval(L.tick); clearTimeout(L.tick); L.poll = L.tick = null; };
+    // gen — номер поточного коду: відповіді для старого коду ігноруються, таймери не дублюються.
+    // Опитуємо лише видиму вкладку; після 10 автооновлень (~20 хв) — пауза до кліку; при помилках — пауза 5 → 60 с.
+    let gen = 0, auto = 0, fails = 0;
+    const stop = () => { gen++; clearInterval(L.poll); clearInterval(L.tick); clearTimeout(L.tick); clearTimeout(L.retry); L.poll = L.tick = L.retry = null; L.code = null; };
     const st = (cls, txt) => { const el = box.querySelector('#aqs'); if (el) { el.className = 'aq-st ' + cls; el.textContent = txt; } };
+    const later = (fn, ms) => { const g = gen; L.retry = setTimeout(() => { if (g === gen && alive()) fn(); }, ms); };
+    function pause() { stop(); const q = box.querySelector('#aqq'); if (!q) return; q.innerHTML = '<button type="button" class="btn pri" style="margin:auto">↻</button>'; q.querySelector('button').onclick = () => { auto = 0; fresh(); }; st('', '—'); const tt = box.querySelector('#aqt'); if (tt) tt.textContent = ''; }
+    function fail(e) { stop(); fails++; st('er', e && !e.net && e.message ? e.message : t('net')); later(fresh, Math.min(60000, 5000 * 2 ** (fails - 1))); }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && alive() && (!L.code || Date.now() >= L.exp)) { auto = 0; fresh(); } });
     async function fresh() {
-      stop(); if (!alive()) return;
+      stop(); if (!alive() || document.visibilityState !== 'visible') return;
+      if (auto >= 10) return pause();
+      auto++; const g = gen;
       try {
         const d = await call({ action: 'qr_new', target: 'oblik_admin', browser_key: key() });
-        L.code = d.code; L.exp = Date.now() + (d.expires_in || 120) * 1000;
+        if (g !== gen || !alive()) return;
+        fails = 0; L.code = d.code; L.exp = Date.now() + (d.expires_in || 120) * 1000;
         box.querySelector('#aqq').innerHTML = UI.qrSvg(d.qr, { margin: 1 });
         st('', t('wait'));
         L.tick = setInterval(tick, 1000); tick();
         L.poll = setInterval(poll, 2000);
-      } catch (e) { st('er', e.net ? t('net') : e.message); L.tick = setTimeout(fresh, 5000); }
+      } catch (e) { if (g === gen) fail(e); }
     }
     function tick() {
       if (!alive()) return stop();
@@ -58,14 +68,16 @@
     }
     async function poll() {
       if (!alive()) return stop();
-      if (!L.code || L.busy) return; L.busy = true;
+      if (!L.code || L.busy || document.visibilityState !== 'visible') return;
+      const g = gen, code = L.code; L.busy = true;
       try {
-        const d = await call({ action: 'qr_wait', code: L.code, browser_key: key() });
-        if (d.state === 'scanned') st('s', `${d.name_uk || ''} — ${t('scanned')}`);
+        const d = await call({ action: 'qr_wait', code, browser_key: key() });
+        if (g !== gen) return;
+        if (d.state === 'scanned') { auto = 0; st('s', `${d.name_uk || ''} — ${t('scanned')}`); }
         else if (d.state === 'expired') { st('', t('expired')); fresh(); }
-        else if (d.state === 'denied') { stop(); st('er', t('denied')); setTimeout(fresh, 4000); }
+        else if (d.state === 'denied') { stop(); st('er', t('denied')); later(fresh, 4000); }
         else if (d.state === 'ok') { stop(); st('ok', t('ok')); setTimeout(() => onOk({ token: d.token, user: d.user }), 500); }
-      } catch (e) { if (e.status === 410 || e.status === 404) fresh(); else st('er', e.net ? t('net') : e.message); }
+      } catch (e) { if (g !== gen) return; if (e.status === 410 || e.status === 404) fresh(); else fail(e); }
       finally { L.busy = false; }
     }
     fresh();

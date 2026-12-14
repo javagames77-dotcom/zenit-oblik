@@ -48,7 +48,8 @@
       const tick = async () => {
         if (dead) return;
         if (document.visibilityState === 'visible') {
-          try { const d = await ctx.web('chat_poll', {}); ctx.setUnread(d.unread); if (top >= 0 && d.top !== top) list.reload(); top = d.top; } catch (e) {}
+          try { const d = await ctx.web('chat_poll', {}); ctx.setUnread(d.unread); if (top >= 0 && d.top !== top) list.reload(); top = d.top; }
+          catch (e) { if (e.status === 401 || e.status === 403) { dead = true; return; } }
         }
         if (!dead) setTimeout(tick, 5000);
       };

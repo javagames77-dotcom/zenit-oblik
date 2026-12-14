@@ -786,11 +786,16 @@
         if ((fresh || d.top !== S.top) && opts.onListChanged) opts.onListChanged();
         S.top = d.top;
         if (opts.onUnread) opts.onUnread(d.unread);
-      } catch (e) {}
+        S.fails = 0;
+      } catch (e) {
+        if (e.status === 401 || e.status === 403) { S.dead = true; return; }   // сесія завершилась — опитування зупиняємо
+        S.fails = (S.fails || 0) + 1;
+      }
       schedule();
     }
     let needMembers = false;
-    function schedule() { clearTimeout(S.timer); if (!S.dead) S.timer = setTimeout(poll, 3000); }
+    // 3 с; при помилках сервера — пауза 6 → 12 → 24 → 60 с, щоб не навантажувати n8n
+    function schedule() { clearTimeout(S.timer); if (!S.dead) S.timer = setTimeout(poll, Math.min(60000, 3000 * 2 ** (S.fails || 0))); }
     const vis = () => { if (document.visibilityState === 'visible' && !S.dead) poll(); };
     document.addEventListener('visibilitychange', vis);
     open();

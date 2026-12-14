@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.17';
+  const VER = '1.18';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -18,7 +18,7 @@
       st2: 'Шестерня → <b>Увійти на комп’ютері</b>', st3: 'Наведіть камеру на код праворуч', st4: 'Підтвердіть вхід на телефоні',
       no_app: 'Немає застосунку?', by_pw: 'Увійти за паролем', pw_for: 'для гостей і запасного входу адміністратора.',
       by_qr: 'Увійти через застосунок', wait: 'Чекаємо на скан', scanned: 'підтвердіть на телефоні', ok: 'Підтверджено — відкриваємо кабінет',
-      denied: 'Вхід відхилено на телефоні', expired: 'Код застарів — оновлюємо', renew: 'Код оновиться через', net: 'Немає зв’язку з сервером. Пробуємо ще…',
+      denied: 'Вхід відхилено на телефоні', expired: 'Код застарів — оновлюємо', renew: 'Код оновиться через', paused: 'Код призупинено, щоб не навантажувати сервер.', resume: 'Показати новий код', pw_wait: 'Забагато спроб. Спробуйте через', sec: 'с', busy: 'Перевіряємо…', net: 'Немає зв’язку з сервером. Пробуємо ще…',
       login: 'Логін', login_ph: 'табельний або логін гостя', password: 'Пароль', enter: 'Увійти',
       alarms: 'Тривоги', g_sec: 'Безпека', chats: 'Чати', g_tasks: 'Завдання', g_people: 'Люди', g_rep: 'Звіти', summary: 'Зведення', g_admin: 'Адміністрування', g_mod: 'Модулі',
       home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
@@ -48,7 +48,7 @@
       st2: 'Шестерёнка → <b>Увійти на комп’ютері</b>', st3: 'Наведите камеру на код справа', st4: 'Подтвердите вход на телефоне',
       no_app: 'Нет приложения?', by_pw: 'Войти по паролю', pw_for: 'для гостей и запасного входа администратора.',
       by_qr: 'Войти через приложение', wait: 'Ждём скан', scanned: 'подтвердите на телефоне', ok: 'Подтверждено — открываем кабинет',
-      denied: 'Вход отклонён на телефоне', expired: 'Код устарел — обновляем', renew: 'Код обновится через', net: 'Нет связи с сервером. Пробуем ещё…',
+      denied: 'Вход отклонён на телефоне', expired: 'Код устарел — обновляем', renew: 'Код обновится через', paused: 'Код приостановлен, чтобы не нагружать сервер.', resume: 'Показать новый код', pw_wait: 'Слишком много попыток. Попробуйте через', sec: 'с', busy: 'Проверяем…', net: 'Нет связи с сервером. Пробуем ещё…',
       login: 'Логин', login_ph: 'табельный или логин гостя', password: 'Пароль', enter: 'Войти',
       alarms: 'Тревоги', g_sec: 'Безопасность', chats: 'Чаты', g_tasks: 'Задачи', g_people: 'Люди', g_rep: 'Отчёты', summary: 'Сводка', g_admin: 'Администрирование', g_mod: 'Модули',
       home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
@@ -109,7 +109,7 @@
   }
   const web = async (action, body) => {
     try { return await call('web', Object.assign({ action }, body || {}), S.token); }
-    catch (e) { if (e.status === 401) { logoutLocal(); } throw e; }
+    catch (e) { if (e.status === 401 && S.token) { logoutLocal(); } throw e; }
   };
 
   // ---------- стан ----------
@@ -122,13 +122,20 @@
     }
     return k;
   }
-  function logoutLocal() { S.token = null; S.user = null; LS.set('zacrm-token', null); stopLogin(); renderLogin(); }
+  function logoutLocal() { S.token = null; S.user = null; LS.set('zacrm-token', null); if (window.ZAChats) ZAChats.leave(); stopLogin(); renderLogin(); }
   const app = () => document.getElementById('app');
   const brand = (h) => `<a class="brand" href="#home"><img src="../shared/logo.svg" alt="Зеніт-Авто" style="height:${h || 36}px"><span class="wm">Зеніт-Авто<span>.облік</span></span></a>`;
 
   // ---------- вхід ----------
-  const L = { code: null, exp: 0, poll: null, tick: null, mode: 'qr', busy: false };
-  function stopLogin() { clearInterval(L.poll); clearInterval(L.tick); L.poll = L.tick = null; }
+  // gen — номер поточного коду: відповіді для старого коду ігноруються, тому таймери не дублюються.
+  // Захист від навантаження: опитування лише коли вкладка видима; після 10 автооновлень (~20 хв) без входу — пауза до кліку;
+  // при помилках — пауза зі збільшенням 5 → 10 → 20 → 60 с.
+  const L = { code: null, exp: 0, poll: null, tick: null, retry: null, mode: 'qr', busy: false, gen: 0, auto: 0, fails: 0, pw: false };
+  const QR_MAX_AUTO = 10, PW_MAX = 3, PW_LOCK_SEC = 60;
+  function stopLogin() { L.gen++; clearInterval(L.poll); clearInterval(L.tick); clearTimeout(L.retry); L.poll = L.tick = L.retry = null; L.code = null; }
+  const onLoginPage = () => !!document.getElementById('qr');
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && onLoginPage() && L.mode === 'qr' && (!L.code || Date.now() >= L.exp)) { L.auto = 0; newCode(); } });
+  const pwLock = () => Math.max(0, Math.ceil(((+LS.get('zacrm-pwlock') || 0) - Date.now()) / 1000));
   function renderLogin(err) {
     stopLogin();
     document.title = 'Зеніт-Авто — ' + t('login_h');
@@ -140,7 +147,7 @@
             <label class="f">${t('login')}<input class="in" name="login" placeholder="${t('login_ph')}" autocomplete="username" required></label>
             <label class="f">${t('password')}<input class="in" name="password" type="password" autocomplete="current-password" required></label>
             ${err ? `<div class="err">${esc(err)}</div>` : ''}
-            <button class="btn pri" type="submit">${t('enter')}</button></form>
+            <button class="btn pri" type="submit" id="pwb">${t('enter')}</button><div class="hint" id="pwl" style="font-size:13px"></div></form>
           <div class="lg-alt"><button data-act="qr">${t('by_qr')}</button></div>`}
         <div class="seg" style="align-self:flex-start">${['uk', 'ru'].map(l => `<button data-lang="${l}" aria-pressed="${l === lang}">${l === 'uk' ? 'УКР' : 'РУС'}</button>`).join('')}</div>
       </div>
@@ -151,48 +158,75 @@
     const pw = root.querySelector('[data-act=pw]'); if (pw) pw.onclick = () => { L.mode = 'pw'; renderLogin(); };
     const qr = root.querySelector('[data-act=qr]'); if (qr) qr.onclick = () => { L.mode = 'qr'; renderLogin(); };
     const f = root.querySelector('#pwf');
-    if (f) f.onsubmit = async e => {
-      e.preventDefault(); if (L.busy) return; L.busy = true;
-      try { const d = await call('auth', { action: 'login', login: f.login.value.trim(), password: f.password.value }); signedIn(d); }
-      catch (x) { renderLogin(x.message); } finally { L.busy = false; }
-    };
+    if (f) {
+      const btn = f.querySelector('#pwb'), note = f.querySelector('#pwl');
+      const lockUi = () => { const s = pwLock(); btn.disabled = s > 0 || L.pw; note.textContent = s > 0 ? `${t('pw_wait')} ${s} ${t('sec')}` : '';
+        clearTimeout(L.retry); if (s > 0) L.retry = setTimeout(lockUi, 1000); };
+      lockUi();
+      f.onsubmit = async e => {
+        e.preventDefault(); if (L.pw || pwLock() > 0) return;
+        L.pw = true; btn.disabled = true; btn.textContent = t('busy');
+        try { const d = await call('auth', { action: 'login', login: f.login.value.trim(), password: f.password.value }); LS.set('zacrm-pwfails', null); signedIn(d); }
+        catch (x) {
+          if (!x.net && x.status && x.status < 500) { const n = (+LS.get('zacrm-pwfails') || 0) + 1;
+            if (n >= PW_MAX) { LS.set('zacrm-pwlock', String(Date.now() + PW_LOCK_SEC * 1000 * Math.min(8, 2 ** Math.floor(n / PW_MAX - 1)))); }
+            LS.set('zacrm-pwfails', String(n)); }
+          L.pw = false; renderLogin(x.message);
+        } finally { L.pw = false; }
+      };
+    }
     if (L.mode === 'qr') newCode();
   }
   function setState(cls, icon, text) { const el = document.getElementById('st'); if (el) { el.className = 'st ' + cls; el.innerHTML = ic(icon) + esc(text); } }
+  function pauseQr() {
+    stopLogin(); const box = document.getElementById('qr'); if (!box) return;
+    box.innerHTML = `<button class="btn pri" id="qrgo" style="margin:auto">${t('resume')}</button>`; box.querySelector('#qrgo').onclick = () => { L.auto = 0; newCode(); };
+    setState('st-w', 'clock', t('paused')); const el = document.getElementById('tmr'); if (el) el.textContent = '';
+  }
+  function retryLater(e) {
+    stopLogin(); L.fails++;
+    setState('st-er', 'x', e && !e.net && e.message ? e.message : t('net'));
+    const g = L.gen; L.retry = setTimeout(() => { if (g === L.gen && onLoginPage()) newCode(); }, Math.min(60000, 5000 * 2 ** (L.fails - 1)));
+  }
   async function newCode() {
-    stopLogin();
+    stopLogin(); if (!onLoginPage() || L.mode !== 'qr') return;
+    if (document.visibilityState !== 'visible') return;              // прихована вкладка — код візьмемо, коли її відкриють
+    if (L.auto >= QR_MAX_AUTO) return pauseQr();
+    L.auto++; const g = L.gen;
     try {
       const d = await call('auth', { action: 'qr_new', target: 'cabinet', browser_key: browserKey() });
-      L.code = d.code; L.exp = Date.now() + (d.expires_in || 120) * 1000;
+      if (g !== L.gen) return;                                       // поки чекали, почався інший цикл — цей відкидаємо
       const box = document.getElementById('qr'); if (!box) return;
+      L.fails = 0; L.code = d.code; L.exp = Date.now() + (d.expires_in || 120) * 1000;
       box.innerHTML = UI.qrSvg(d.qr, { margin: 1 }); box.dataset.code = d.code;
       setState('st-w', 'clock', t('wait'));
       L.tick = setInterval(tick, 1000); tick();
       L.poll = setInterval(poll, 2000);
-    } catch (e) {
-      setState('st-er', 'x', e.net ? t('net') : e.message);
-      L.tick = setTimeout(newCode, 5000);
-    }
+    } catch (e) { if (g === L.gen) retryLater(e); }
   }
   function tick() {
+    if (!onLoginPage()) return stopLogin();
     const s = Math.max(0, Math.round((L.exp - Date.now()) / 1000)); const el = document.getElementById('tmr');
     if (el) el.textContent = `${t('renew')} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     if (s <= 0) newCode();
   }
   async function poll() {
-    if (!L.code || L.busy) return; L.busy = true;
+    if (!L.code || L.busy || document.visibilityState !== 'visible') return;
+    const g = L.gen, code = L.code; L.busy = true;
     try {
-      const d = await call('auth', { action: 'qr_wait', code: L.code, browser_key: browserKey() });
-      if (d.state === 'scanned') setState('st-s', 'phone', `${d.name_uk || ''} — ${t('scanned')}`);
+      const d = await call('auth', { action: 'qr_wait', code, browser_key: browserKey() });
+      if (g !== L.gen) return;
+      if (d.state === 'scanned') { L.auto = 0; setState('st-s', 'phone', `${d.name_uk || ''} — ${t('scanned')}`); }
       else if (d.state === 'expired') { setState('st-w', 'clock', t('expired')); newCode(); }
-      else if (d.state === 'denied') { stopLogin(); setState('st-er', 'x', t('denied')); setTimeout(newCode, 4000); }
+      else if (d.state === 'denied') { stopLogin(); setState('st-er', 'x', t('denied')); const g2 = L.gen; L.retry = setTimeout(() => { if (g2 === L.gen) newCode(); }, 4000); }
       else if (d.state === 'ok') { stopLogin(); setState('st-ok', 'check', t('ok')); setTimeout(() => signedIn(d), 600); }
     } catch (e) {
-      if (e.status === 410 || e.status === 404) newCode(); else setState('st-er', 'x', e.net ? t('net') : e.message);
+      if (g !== L.gen) return;
+      if (e.status === 410 || e.status === 404) newCode(); else retryLater(e);
     } finally { L.busy = false; }
   }
   function signedIn(d) {
-    S.token = d.token; S.user = d.user; LS.set('zacrm-token', d.token);
+    S.token = d.token; S.user = d.user; LS.set('zacrm-token', d.token); L.auto = 0; L.fails = 0;
     if (d.user && d.user.lang && !LS.get('zacrm-lang')) lang = d.user.lang;
     L.mode = 'qr'; location.hash = '#home'; renderShell();
   }
