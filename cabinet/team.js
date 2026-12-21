@@ -13,7 +13,7 @@
       who: 'Співробітник', kind: 'Причина', from: 'З', to: 'По', note: 'Коментар', save: 'Зберегти', cancel: 'Скасувати', saved: 'Збережено', del: 'Видалити', del_q: 'Видалити відсутність?',
       by: 'оформив', nothing: 'Немає записів', back: 'Назад', today: 'Сьогодні', month: 'Цей місяць', worked: 'Відпрацьовано', days: 'Днів з відмітками', lates: 'Запізнень',
       earlies: 'Ранніх уходів / без уходу', absents: 'Неявок', excused: 'Поважних', abs_list: 'Відсутності', open_tasks: 'Відкриті завдання', no_punch: 'Сьогодні відміток немає',
-      manager: 'Керівник', phone: 'Телефон', app: 'Застосунок', linked: 'прив’язаний', not_linked: 'не прив’язаний',
+      manager: 'Керівник', m_chg: 'Змінити', m_set: 'Призначити', m_del: 'Прибрати', m_pick: 'Новий керівник для', m_q: 'Почніть вводити ПІБ або табельний номер', m_del_q: 'Прибрати керівника? Співробітник у застосунку знову побачить «Хто ваш керівник?». Якщо керівник вказаний у кадрах, нічна синхронізація може підставити його знову.', phone: 'Телефон', app: 'Застосунок', linked: 'прив’язаний', not_linked: 'не прив’язаний',
       e_IN: 'Прихід', e_OUT: 'Ухід', e_BREAK_OUT: 'На обід', e_BREAK_IN: 'З обіду', e_DUTY_OUT: 'По службі', e_DUTY_IN: 'Зі служби', h: 'год', req_new: 'чекає', req_approved: 'погоджено', req_rejected: 'відхилено'
     },
     ru: {
@@ -27,7 +27,7 @@
       who: 'Сотрудник', kind: 'Причина', from: 'С', to: 'По', note: 'Комментарий', save: 'Сохранить', cancel: 'Отмена', saved: 'Сохранено', del: 'Удалить', del_q: 'Удалить отсутствие?',
       by: 'оформил', nothing: 'Нет записей', back: 'Назад', today: 'Сегодня', month: 'Этот месяц', worked: 'Отработано', days: 'Дней с отметками', lates: 'Опозданий',
       earlies: 'Ранних уходов / без ухода', absents: 'Неявок', excused: 'Уважительных', abs_list: 'Отсутствия', open_tasks: 'Открытые задачи', no_punch: 'Сегодня отметок нет',
-      manager: 'Руководитель', phone: 'Телефон', app: 'Приложение', linked: 'привязано', not_linked: 'не привязано',
+      manager: 'Руководитель', m_chg: 'Изменить', m_set: 'Назначить', m_del: 'Убрать', m_pick: 'Новый руководитель для', m_q: 'Начните вводить ФИО или табельный номер', m_del_q: 'Убрать руководителя? Сотрудник в приложении снова увидит «Хто ваш керівник?». Если руководитель указан в кадрах, ночная синхронизация может подставить его снова.', phone: 'Телефон', app: 'Приложение', linked: 'привязано', not_linked: 'не привязано',
       e_IN: 'Приход', e_OUT: 'Уход', e_BREAK_OUT: 'На обед', e_BREAK_IN: 'С обеда', e_DUTY_OUT: 'По службе', e_DUTY_IN: 'Со службы', h: 'ч', req_new: 'ждёт', req_approved: 'согласовано', req_rejected: 'отклонено'
     }
   };
@@ -179,11 +179,12 @@
       const tile = (lbl, val, red) => `<div class="pc-t"><p>${lbl}</p><b style="${red ? 'color:var(--er)' : ''}">${val}</b></div>`;
       const TS = { new: 'p-mu', work: 'p-wa', check: 'p-bl' };
       const reqs = (p.requests || []).filter(r => r.status === 'new');
+      const canMgr = ctx.has && (ctx.has('admin') || ctx.has('hr'));   // змінити / прибрати керівника — адміністратор або кадри
       m.innerHTML = `<div><a href="javascript:history.back()" class="bk">${ic('back')} ${t('back')}</a></div>
         <div class="card sec pc-h"><div style="min-width:0;flex:1">
             <h1 style="margin:0">${esc(p.name_uk)}</h1>
             <p class="lead" style="margin:4px 0 0">${esc(p.tab)} · ${esc(p.pos_uk || '')} · ${esc(p.branch_uk || '')}</p>
-            <p style="margin:8px 0 0;color:var(--mu);font-size:14px">${t('manager')}: <b style="color:var(--ink)">${esc(p.manager || '—')}</b>${p.phone_tel ? ` · <a href="tel:${esc(p.phone_tel)}" style="color:var(--ink)">${esc(p.phone_tel)}</a>` : ''} · ${t('app')}: ${n.phone ? t('linked') : `<span style="color:var(--er)">${t('not_linked')}</span>`}</p></div>
+            <p style="margin:8px 0 0;color:var(--mu);font-size:14px">${t('manager')}: <b style="color:var(--ink)">${esc(p.manager || '—')}</b>${canMgr ? ` <button id="mchg" style="border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0 4px;color:var(--ac,#E8590C)">${p.manager ? t('m_chg') : t('m_set')}</button>${p.manager ? ` <button id="mdel" style="border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0 4px;color:var(--er)">${t('m_del')}</button>` : ''}` : ''}${p.phone_tel ? ` · <a href="tel:${esc(p.phone_tel)}" style="color:var(--ink)">${esc(p.phone_tel)}</a>` : ''} · ${t('app')}: ${n.phone ? t('linked') : `<span style="color:var(--er)">${t('not_linked')}</span>`}</p></div>
           <div class="pc-b">${d.can_task ? `<a class="btn pri" href="#new-${p.id}">${ic('plus')} ${t('give_task')}</a>` : ''}<a class="btn" href="#chat-e-${p.id}">${ic('msg')} ${lang() === 'ru' ? 'Написать' : 'Написати'}</a>${d.can_absence ? `<button class="btn" id="pa">${t('absence')}</button>` : ''}</div></div>
         <div class="card pc-g">
           <div class="pc-t"><p>${t('today')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stPill(n)}${n.late ? `<span class="pill p-er">${t('late')} ${n.late} ${t('min')}</span>` : ''}</div>
@@ -198,6 +199,23 @@
             ${(p.absences || []).map(a => `<div class="ev"><span>${fd(a.from)}${a.to !== a.from ? ' – ' + fd(a.to) : ''}</span><b>${t('k_' + a.kind)}</b><span>${esc(a.note || '')}</span></div>`).join('')}
             ${!reqs.length && !(p.absences || []).length ? `<p style="margin:0;color:var(--mu)">${t('no_abs')}</p>` : ''}</section>
         </div>`;
+      if (canMgr) {
+        const setMgr = async (head) => { await web('mgr_assign', { emp_id: p.id, head_id: head }); UI.toast(t('saved') !== 'saved' ? t('saved') : '✓'); person(m, id); };
+        const del = m.querySelector('#mdel');
+        if (del) del.onclick = async () => { if (!confirm(t('m_del_q'))) return; try { await setMgr(null); } catch (e) { UI.toast(e.message); } };
+        m.querySelector('#mchg').onclick = () => UI.modal(`<h2>${t('m_pick')} ${esc(p.name_uk)}</h2>
+            <input class="in" id="mq" placeholder="${t('m_q')}" autocomplete="off"><div id="ml" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;margin-top:8px"></div>
+            <div class="acts"><button class="btn" data-close>${lang() === 'ru' ? 'Отмена' : 'Скасувати'}</button></div>`, (el, close) => {
+          const q = el.querySelector('#mq'), L2 = el.querySelector('#ml'); let tm = null;
+          const find = async () => {
+            if (q.value.trim().length < 2) { L2.innerHTML = ''; return; }
+            try { const items = ((await web('emp_search', { q: q.value.trim() })).items || []).filter(x => x.id !== p.id);
+              L2.innerHTML = items.map(x => `<button class="btn" data-h="${x.id}" style="justify-content:flex-start;height:auto;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start"><b>${esc(x.name_uk)}</b><small class="mu">${esc(x.tab)} · ${esc(x.pos_uk || '')} · ${esc(x.branch_uk || '')}</small></button>`).join('');
+              L2.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { try { await setMgr(+b.dataset.h); close(); } catch (e) { UI.toast(e.message); } });
+            } catch (e) { L2.innerHTML = `<div class="err">${esc(e.message)}</div>`; } };
+          q.oninput = () => { clearTimeout(tm); tm = setTimeout(find, 250); }; q.focus();
+        });
+      }
       const pa = m.querySelector('#pa'); if (pa) pa.onclick = () => absForm({ id: p.id, name: p.name_uk }, () => person(m, id));
       if (window.ZAQueues) ZAQueues.one(m.querySelector('#pq'), ctx, p.id);
     }

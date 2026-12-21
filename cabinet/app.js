@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.19';
+  const VER = '1.20';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -292,7 +292,7 @@
     if (TK && S.route === 'new') return TK.create(m);
     if (TK && S.route.startsWith('new-')) return TK.create(m, +S.route.slice(4));
     if (TK && S.route.startsWith('task-')) return TK.card(m, +S.route.slice(5));
-    const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts,
+    const TM = window.ZATeam ? ZATeam.api({ web, esc, ic, lang: () => lang, refreshCounts, has,
       tabel: el => window.ZATabel && ZATabel.mount(el, { web, esc, ic, lang: () => lang }, { embedded: true }),
       tasksTable: (el, f) => TK && TK.table(el, f) }) : null;
     if (TM && S.route === 'team') return TM.team(m, 'list');
