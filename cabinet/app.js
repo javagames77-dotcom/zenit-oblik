@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.18';
+  const VER = '1.19';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -23,7 +23,7 @@
       alarms: 'Тривоги', g_sec: 'Безпека', chats: 'Чати', g_tasks: 'Завдання', g_people: 'Люди', g_rep: 'Звіти', summary: 'Зведення', g_admin: 'Адміністрування', g_mod: 'Модулі',
       home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
       queues: 'Черги розробників', rules: 'Нагадування', users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
-      m_users: 'Користувачі (облік)', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
+      m_users: 'Користувачі (облік)', m_reg: 'Реєстр інфраструктури', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
       hello: 'Вітаємо', home_lead: 'Кабінет Зеніт-Авто: завдання, команда, відсутності й табель. Розділи з’являються поступово.',
       your_roles: 'Ваші ролі', next: 'Що з’явиться далі',
       t_tasks: 'Доручення й заявки', t_tasks_p: 'IT, АГЧ, ремонт машини: створити, взяти, здати, прийняти.',
@@ -53,7 +53,7 @@
       alarms: 'Тревоги', g_sec: 'Безопасность', chats: 'Чаты', g_tasks: 'Задачи', g_people: 'Люди', g_rep: 'Отчёты', summary: 'Сводка', g_admin: 'Администрирование', g_mod: 'Модули',
       home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
       queues: 'Очереди разработчиков', rules: 'Напоминания', users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
-      m_users: 'Пользователи (облік)', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
+      m_users: 'Пользователи (облік)', m_reg: 'Реестр инфраструктуры', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
       hello: 'Здравствуйте', home_lead: 'Кабинет Зеніт-Авто: задачи, команда, отсутствия и табель. Разделы появляются постепенно.',
       your_roles: 'Ваши роли', next: 'Что появится дальше',
       t_tasks: 'Поручения и заявки', t_tasks_p: 'IT, АХО, ремонт машины: создать, взять, сдать, принять.',
@@ -93,7 +93,7 @@
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', check: '<path d="M5 12l5 5L20 7"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
     pc: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8 2.3 2.3a4 4 0 0 0 2.4 2z"/>',
-    back: '<path d="M15 18l-6-6 6-6"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>'
+    back: '<path d="M15 18l-6-6 6-6"/>', srv: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>'
   };
   const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -122,7 +122,7 @@
     }
     return k;
   }
-  function logoutLocal() { S.token = null; S.user = null; LS.set('zacrm-token', null); if (window.ZAChats) ZAChats.leave(); stopLogin(); renderLogin(); }
+  function logoutLocal() { S.token = null; S.user = null; S.regRole = undefined; LS.set('zacrm-token', null); if (window.ZAChats) ZAChats.leave(); stopLogin(); renderLogin(); }
   const app = () => document.getElementById('app');
   const brand = (h) => `<a class="brand" href="#home"><img src="../shared/logo.svg" alt="Зеніт-Авто" style="height:${h || 36}px"><span class="wm">Зеніт-Авто<span>.облік</span></span></a>`;
 
@@ -235,6 +235,7 @@
   const has = r => S.user && (S.user.roles || []).includes(r);
   const MOD = [
     ['m_users', 'users', '../admin/index.html', () => has('admin') || has('hr') || has('sb')],
+    ['m_reg', 'srv', '../registry/', () => !!S.regRole],   // реєстр: роль видає «Керівництво» в самому реєстрі
     ['m_log', 'truck', 'https://zenith-to.onrender.com/logist.html', () => true],
     ['m_gps', 'pin', 'https://zenit-lmm.extranet.club/admin/index.html', () => has('admin') || has('lead') || has('sb') || has('head')],
     ['m_photo', 'cam', 'https://zenith-to.onrender.com/admin.html', () => true]
@@ -264,6 +265,10 @@
     if (!S.token) return renderLogin();
     if (!S.user) {
       try { S.user = (await web('me')).user; } catch (e) { if (!S.token) return; app().innerHTML = `<div class="lg"><div class="err">${esc(e.message)}</div></div>`; return; }
+    }
+    if (S.regRole === undefined && !has('guest')) {        // один запит за вхід: чи є роль у реєстрі
+      S.regRole = null;
+      web('reg_me').then(d => { S.regRole = d.role || null; const nav = document.querySelector('nav.side'); if (S.regRole && S.token && nav) nav.outerHTML = side(); }).catch(() => {});
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
     if (S.route === 'queues') S.route = 'team-queues'; if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';

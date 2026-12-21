@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зеніт-Авто.реєстр — системи, доступи, ризики</title>
+<link rel="icon" href="../shared/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<script src="../shared/config.js"></script>
+<script src="../shared/vendor/vue.global.prod.js"></script>
+<style>
+
+:root{color-scheme:light;--bg:#F4F3F0;--surface:#fff;--surface2:#F6F5F2;--text:#1B1B1B;--text2:#3F3E3B;--muted:#6B6A66;--muted2:#8A8883;--line:#E7E5E0;--line2:#D3D0C9;--track:#EAE8E3;--col:#ECEBE7;--col-drop:#F3EEE8;--acc-bg:#FCE7D6;--sel:#FEF3EA;--warn-bg:#FFF7F1;--warn-line:#F6C7A8;--acc-text:#9A3412;--link:#C2410C;--neg:#C2410C;--pos:#1E6B33}
+[data-theme=dark]{color-scheme:dark;--bg:#121212;--surface:#1C1C1C;--surface2:#242424;--text:#ECECEA;--text2:#D4D3CF;--muted:#A9A7A2;--muted2:#8C8A85;--line:#2C2C2C;--line2:#3B3B3B;--track:#2B2B2B;--col:#191919;--col-drop:#2A2019;--acc-bg:#3B2415;--sel:#2C1F16;--warn-bg:#2A1D14;--warn-line:#5C3A22;--acc-text:#FDBA8C;--link:#FB8A4A;--neg:#FB8A4A;--pos:#86D6A1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Golos Text",system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:14px;font-weight:400}
+[v-cloak]{display:none}
+a{color:var(--link)}
+button{font:inherit;cursor:pointer;color:inherit}
+.sr{position:absolute;left:-9999px}
+.num{font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-weight:400}
+.strong{font-weight:600}
+
+/* ---------- каркас ---------- */
+.app{display:flex;height:100vh;overflow:hidden;position:relative}
+.rail{flex:none;width:64px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px;gap:2px;transition:width .15s;overflow:hidden}
+.rail.wide{width:236px}
+.brand{display:flex;align-items:center;gap:10px;height:44px;padding:0 2px;margin-bottom:10px;white-space:nowrap}
+.brand img{width:40px;height:43px;flex:none;object-fit:contain}
+.bn{font-weight:800;font-size:16.5px;letter-spacing:-.01em}
+.bn span{color:#E8590C}
+.rgrp{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em;padding:14px 12px 6px;white-space:nowrap}
+.rsep{height:1px;background:var(--line);margin:8px 6px}
+.rl{position:relative;display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:12px;color:var(--text2);text-decoration:none;font-weight:500;font-size:14.5px;white-space:nowrap;border:0;background:none;width:100%;text-align:left}
+.rl:hover{background:var(--surface2);color:var(--text)}
+.rl.on{background:var(--acc-bg);color:var(--acc-text);font-weight:600}
+.rl.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:#E8590C}
+.rl svg{flex:none}
+.rl .lab{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rail.wide .rl .lab{display:block}
+.rl .cnt{display:none;font-size:12px;color:var(--muted2);font-weight:500}
+.rail.wide .rl .cnt{display:block}
+.rail .sp{flex:1}
+.av{width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:11.5px;flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* ---------- панель інструментів ---------- */
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px 12px;background:var(--bg)}
+.tb h1{margin:0 10px 0 0;font-size:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.tb .sp{flex:1}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--text)}
+.btn:hover{background:var(--surface2);border-color:var(--line2)}
+.btn.pri{background:#E8590C;border-color:#E8590C;color:#fff;font-weight:600}.btn.pri:hover{background:#D24E08}
+.btn.dark{background:var(--text);border-color:var(--text);color:var(--surface)}.btn.dark:hover{background:var(--text2)}
+.btn.danger{color:#C2410C;border-color:#F6C7A8}.btn.danger:hover{background:#FEF3EA}
+.btn .badge-n{background:#E8590C;color:#fff;border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:11px;font-weight:700;padding:0 5px}
+.ib{width:36px;height:36px;border-radius:10px;border:0;background:none;display:inline-grid;place-items:center;color:var(--muted);flex:none}
+.ib:hover{background:var(--track);color:var(--text)}
+.tb .ib{border:1px solid var(--line);background:var(--surface)}
+.views,.seg{display:inline-flex;gap:2px;background:var(--track);border-radius:11px;padding:3px;overflow-x:auto;max-width:100%}
+.views button,.seg button{height:30px;padding:0 11px;border:0;border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.views button.on,.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.search{position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:11px;color:var(--muted2)}
+.search input{height:36px;width:230px;padding:0 10px 0 34px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13.5px;background:var(--surface);outline:0}
+.search input:focus{border-color:#E8590C;box-shadow:0 0 0 3px var(--acc-bg)}
+.kbd{font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:0 5px;color:var(--muted);background:var(--surface)}
+.chipsbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 20px 10px}
+.fchip{height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500}
+.fchip span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted2)}
+.fchip:hover span{background:var(--track);color:var(--text)}
+.linkbtn{border:0;background:none;font-size:12.5px;font-weight:600;color:var(--link);padding:4px}
+
+/* ---------- підсумки ---------- */
+.kpis{margin:0 20px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.kpi-h{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 6px;min-height:42px;flex-wrap:wrap}
+.kpi-tg{border:0;background:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi-tg:hover{background:var(--surface2);color:var(--text)}
+.kpi-line{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.kpi-line b{font-weight:600;color:var(--text)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
+.kpi{border:0;background:none;text-align:left;padding:10px 14px;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;border-right:1px solid var(--line);min-width:0}
+.kpi:last-child{border-right:0}
+.kpi:hover{background:var(--surface2)}
+.kpi b{font-size:17px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.kpi span{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi span i{width:7px;height:7px;border-radius:50%;flex:none}
+.kpi small{font-size:12px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- спливаючі меню ---------- */
+.pw{position:relative}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(27,27,27,.12);padding:8px;min-width:220px;display:flex;flex-direction:column;gap:2px}
+.pop.right{left:auto;right:0}
+.pop.wide{width:min(520px,92vw);padding:16px;gap:14px}
+.mi{height:36px;border:0;background:none;border-radius:9px;text-align:left;padding:0 10px;font-size:13.5px;font-weight:400;display:flex;align-items:center;gap:8px}
+.mi:hover{background:var(--surface2)}
+.mi.on{font-weight:600;color:var(--acc-text)}
+.msep{height:1px;background:var(--line);margin:4px 2px}
+.fg{display:flex;flex-direction:column;gap:7px}
+.fg-l{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.chip:hover{border-color:var(--line2)}
+.chip.on{background:var(--text);border-color:var(--text);color:var(--surface)}
+.popfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+
+/* ---------- поля ---------- */
+.fld{height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;color:var(--text);outline:0;width:100%;min-width:0}
+.fld.sm{height:34px;font-size:13.5px}
+.fld:focus{border-color:#E8590C;box-shadow:0 0 0 3px var(--acc-bg)}
+textarea.fld{height:auto;padding:9px 12px;resize:vertical;line-height:1.45}
+.lbl{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:500;color:var(--muted);min-width:0}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;font-weight:400}
+.chk input{width:17px;height:17px;accent-color:#E8590C;margin:1px 0 0;flex:none}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.err{background:#FEF3EA;color:#C2410C;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:500}
+.warnbar{background:#FFF8E6;color:#7A5300;padding:9px 16px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #F3E6C0}
+.infobar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 20px 12px;padding:10px 14px;font-size:13.5px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text2)}
+.infobar b{font-weight:700;color:var(--text)}
+.infobar.red{border-color:var(--warn-line);background:var(--warn-bg)}
+.infobar .dot{width:8px;height:8px;border-radius:50%;background:#E8590C;flex:none}
+
+/* ---------- бейджі ---------- */
+.badge{display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:500}
+.st-план{background:#F1EFEA;color:var(--muted)}
+.st-резерв{background:#FEF3D7;color:#7A5300}
+.st-перенос{background:var(--acc-bg);color:var(--acc-text)}
+.st-оплачено{background:#E3F2E7;color:#1E6B33}
+.st-скасовано{background:#EFEDE8;color:#6B6A66;text-decoration:line-through}
+.pr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:500;color:var(--muted)}
+.pr::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none}
+.pr-1{color:#C2410C;font-weight:600}.pr-1::before{background:#E8590C}
+.pr-2{color:var(--acc-text)}.pr-2::before{background:#F5A25D}
+.pr-3::before{background:var(--muted2)}
+.pr-4{color:var(--muted2)}.pr-4::before{background:var(--surface);border:1.5px solid var(--line2)}
+
+/* ---------- таблиця ---------- */
+.gridwrap{flex:1;overflow:auto;margin:0 20px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.t{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:13.5px;table-layout:fixed}
+.t th,.t td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:middle;font-weight:400}
+.t td:first-child{white-space:nowrap}
+.tv-dense .t th,.tv-dense .t td{padding:6px 10px;font-size:13px}
+.tv-dense .t td+td,.tv-dense .t th+th{border-left:1px solid var(--line)}
+.tv-dense .t tbody tr.row.odd td{background:var(--surface2)}
+.tv-dense .t tbody tr.row:hover td{background:var(--sel)}
+.tv-clean .t th,.tv-clean .t td{padding:12px 14px}
+.tv-clean .t tr.gh td{padding:9px 14px;top:42px}
+.tcards tr.gh td{top:37px}
+.quiet{font-size:12.5px;color:var(--muted2)}
+.prdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;flex:none}
+.prdot.p1{background:#E8590C}.prdot.p2{background:#F5A25D}.prdot.p4{background:transparent;border:1.5px solid var(--line2)}
+.tcards{min-width:0!important;table-layout:auto!important}
+.tcards td{white-space:normal!important;padding:11px 16px;vertical-align:top}
+.tcards .l1{font-size:14px;display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.tcards td.r .l1{justify-content:flex-end;font-weight:600;font-size:14.5px}
+.tcards .l2{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.tcards tr.gh td{padding:8px 16px}
+.t thead th{position:sticky;top:0;z-index:2;background:var(--surface);font-size:13.5px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap;border-bottom:4px solid var(--bg);box-shadow:inset 0 -1px 0 var(--line2),0 1px 0 var(--line2)}
+.tv-dense .t th+th{border-left-color:transparent;box-shadow:inset 1px 0 0 var(--line),inset 0 -1px 0 var(--line2),0 1px 0 var(--line2)}
+.t thead tr th{padding-top:13px!important;padding-bottom:13px!important}
+.t .r{text-align:right}
+.t thead th{cursor:pointer;user-select:none}
+.t thead th:hover{color:var(--text)}
+.th-in{display:flex;align-items:center;gap:4px;overflow:hidden}
+.t th.r .th-in{justify-content:flex-end}
+.sort-ar{font-size:12px;opacity:0;color:var(--muted2)}
+.t thead th:hover .sort-ar{opacity:.6}
+.t thead th.sorted{color:var(--acc-text)}
+.t thead th.sorted .sort-ar{opacity:1;color:var(--acc-text)}
+.col-rz{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:3}
+.col-rz::after{content:"";position:absolute;left:4px;top:22%;bottom:22%;width:2px;border-radius:2px;background:var(--line2);opacity:0}
+.t thead th:hover .col-rz::after,.col-rz.act::after{opacity:1}
+.col-rz.act::after{background:#E8590C}
+.t thead th.coldrop{box-shadow:inset 3px 0 0 #E8590C}
+.t thead th.coldrag{opacity:.45}
+.viewpop{width:330px;padding:12px;gap:12px;max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain}
+.pop>*{flex-shrink:0}
+.viewpop .seg{overflow:visible}
+.wrapbtn{height:auto;min-height:36px;white-space:normal;text-align:center;justify-content:center;line-height:1.25;padding:7px 12px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.log li{display:flex;align-items:center;gap:8px;padding:7px 6px 7px 10px;border-radius:10px;font-size:13px;line-height:1.35;border-left:2px solid var(--line)}
+.log li:hover{background:var(--surface2)}
+.log li.off .ltext{color:var(--muted2);text-decoration:line-through}
+.fchip.sortc{border-color:var(--warn-line);background:var(--sel)}
+.t tbody tr.row{cursor:pointer}
+.t tbody tr.row:hover td{background:var(--surface2)}
+.t tbody tr.sel td{background:var(--sel)}
+.t tbody tr.cancel td{color:var(--muted2);text-decoration:line-through}
+.t tr.gh td{background:var(--surface2);font-size:12.5px;color:var(--muted);padding:6px 12px;position:sticky;top:34px;z-index:1;font-weight:400}
+.tv-dense .t tr.gh td{top:30px}
+.t tr.gh b{font-weight:600;color:var(--text)}
+.t tr.gh td{font-weight:600;color:var(--text);padding-top:11px!important;padding-bottom:11px!important;background:var(--col);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.t tr.gh td:first-child{box-shadow:inset 3px 0 0 #E8590C}
+.t tr.gh td{top:46px!important}
+.t tr.gh .hint{color:var(--text);font-weight:600}
+.tv-dense .t tr.gh td+td{border-left:0}
+[data-theme=dark] .t tr.gh td{background:#262626;border-color:#3B3B3B}
+.t td .sup{font-weight:400}
+.t td .strong{font-weight:400}
+.sup{font-weight:600;color:var(--text);background:none;border:0;padding:0;text-align:left}
+.sup:hover{color:var(--link)}
+.pur{color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reg .pur{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sub2{display:block;font-size:12px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.t td{overflow:hidden;white-space:nowrap}
+.t td .sup{white-space:normal}
+.trn{font-size:12.5px;color:var(--muted2);white-space:nowrap}
+.dt{white-space:nowrap}
+.empty{padding:56px 20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty b{font-size:16px;font-weight:600;color:var(--text)}
+
+/* ---------- бічна панель ---------- */
+.panel{flex:none;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;position:relative;min-width:0}
+.panel.float{position:absolute;z-index:50;border:1px solid var(--line2);border-radius:18px;box-shadow:0 22px 56px rgba(0,0,0,.18);overflow:hidden}
+.panel.float .ph{cursor:grab}
+.resizer{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3}
+.resizer:hover,.resizer.act{background:linear-gradient(90deg,transparent 3px,#E8590C 3px,#E8590C 5px,transparent 5px)}
+.ph{display:flex;align-items:center;gap:6px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--line);user-select:none}
+.ph h2{margin:0;font-size:17px;font-weight:600;letter-spacing:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:13px}
+.pf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.pf .sp{flex:1}
+.sumline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);background:var(--surface2);border-radius:12px;padding:10px 13px}
+.sumline b{color:var(--text);font-weight:600}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.trc{border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:11px}
+.trc.focus{border-color:#E8590C;box-shadow:0 0 0 3px var(--acc-bg)}
+.trh{display:flex;align-items:center;gap:8px}
+.trh b{white-space:nowrap;font-size:13.5px;font-weight:700}
+.uah{font-size:12.5px;color:var(--muted);text-align:right}
+.uah b{color:var(--text);font-size:14px;font-weight:600}
+.hist summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 0}
+.hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.hist li{font-size:12.5px;line-height:1.45;color:var(--text2);border-left:2px solid var(--line);padding-left:10px}
+.hist li span{color:var(--muted2)}
+
+/* ---------- графік (канбан) ---------- */
+.board{flex:1;overflow:auto;display:flex;gap:14px;padding:0 20px 16px;align-items:stretch}
+.col{flex:none;width:286px;background:var(--col);border-radius:20px;display:flex;flex-direction:column;min-height:0;max-height:100%}
+.col.dropt{box-shadow:inset 0 0 0 2px #E8590C;background:var(--col-drop)}
+.colh{padding:14px 14px 10px;display:flex;flex-direction:column;gap:9px}
+.colh .tt{display:flex;align-items:center;gap:8px}
+.colh .tt b{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted2)}
+.ccnt{min-width:26px;height:26px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700;padding:0 4px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:11.5px;color:var(--muted);background:var(--surface);border-radius:12px;padding:8px 10px}
+.nums b{display:block;font-size:13px;font-weight:700;color:var(--text)}
+.meter{height:4px;border-radius:999px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px}
+.colb{flex:1;overflow-y:auto;padding:2px 10px 12px;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.card{background:var(--surface);border:1px solid transparent;border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;font-size:13px;text-align:left;width:100%;box-shadow:0 1px 2px rgba(27,27,27,.05)}
+.card[draggable=true]{cursor:grab}
+.card:hover{border-color:var(--line2)}
+.card.dragging{opacity:.4}
+.card.paid{opacity:.7;box-shadow:none}
+.hlbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 20px 12px}
+.hlbar .search{width:320px;height:30px;border-radius:999px;margin-right:4px}
+.hlbar select.fld{height:30px;border-radius:999px;font-size:12.5px;padding:0 28px 0 11px;width:auto}
+.hlbar select.fld.on{border-color:var(--text)}
+.hlbar .hlsum{font-size:13px;color:var(--muted);margin-left:6px}
+.hlbar .hlsum b{color:var(--text);font-weight:600}
+.hlbar .lnk{background:none;border:0;color:var(--link);font-size:13px;padding:0 4px}
+.card.dim{opacity:.28;box-shadow:none}
+.card.dim:hover{opacity:.6}
+.card.hit{border-color:#E8590C}
+.card.def{background:transparent;border:1px dashed var(--line2);box-shadow:none}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .nm{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ds{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.card .ft b{font-weight:700}
+.mv{font-size:12px;font-weight:500;color:var(--acc-text)}
+.colsub{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;padding:8px 2px 0}
+.addf{border:1px dashed var(--line2);background:transparent;border-radius:12px;height:34px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.addf:hover{border-color:#E8590C;color:var(--acc-text);background:var(--surface)}
+
+/* ---------- різне ---------- */
+.overlay{position:fixed;inset:0;background:rgba(17,19,24,.35);z-index:80;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.palette{width:min(640px,94vw);background:var(--surface);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.22);overflow:hidden}
+.palette .pi{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.palette .pi input{flex:1;border:0;outline:0;font:inherit;font-size:17px}
+.palette ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.palette li button{width:100%;border:0;background:none;border-radius:11px;padding:9px 10px;display:flex;align-items:center;gap:10px;text-align:left}
+.palette li button.act{background:var(--sel)}
+.palette .grp{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;padding:8px 10px 2px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;background:#1B1B1B;color:#fff;border-radius:12px;padding:11px 18px;font-size:13.5px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.page{flex:1;overflow:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:16px}
+.page>*,.main>*{flex-shrink:0}
+.main>.gridwrap,.main>.board,.main>.page{flex-shrink:1}
+[data-theme=dark] .toast{background:#3A3A3A}
+.card2{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card2 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card2 .hd h2{margin:0;font-size:16px;font-weight:600;flex:1}
+.t2{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.t2 th,.t2 td{border-bottom:1px solid var(--line);padding:10px 18px;text-align:left;vertical-align:middle;font-weight:400}
+.t2 thead th{font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em}
+.t2 tbody tr:last-child td,.t2 tbody tr:last-child th{border-bottom:0}
+
+/* ---------- вхід ---------- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.login form{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:16px}
+
+
+/* ---------- темна тема ---------- */
+[data-theme=dark] .brand img{background:#fff;border-radius:10px;padding:2px}
+[data-theme=dark] .st-план{background:#2C2C2C;color:#CFCDC8}
+[data-theme=dark] .st-резерв{background:#3A3115;color:#F5D06B}
+[data-theme=dark] .st-перенос{background:#3B2415;color:#FDBA8C}
+[data-theme=dark] .st-оплачено{background:#16301F;color:#86D6A1}
+[data-theme=dark] .st-скасовано{background:#2C2C2C;color:#A9A7A2;text-decoration:line-through}
+[data-theme=dark] .pr-1{color:#FB8A4A}[data-theme=dark] .pr-2{color:#FDBA8C}
+[data-theme=dark] .pr-4::before{background:transparent}
+[data-theme=dark] .err{background:#3B2415;color:#FDBA8C}
+[data-theme=dark] .warnbar{background:#2E2610;color:#F5D06B;border-color:#4A3D17}
+[data-theme=dark] .btn.danger{color:#FDBA8C;border-color:#5C3A22}[data-theme=dark] .btn.danger:hover{background:#3B2415}
+[data-theme=dark] .card{box-shadow:none}
+[data-theme=dark] .t tbody tr.cancel td{color:#6F6D69}
+.setpop{position:fixed;top:64px;right:20px;left:auto;z-index:45}
+.tvopts{display:flex;flex-direction:column;gap:6px}
+.tvopt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px}
+.tvopt b{font-weight:600;font-size:13.5px}
+.tvopt span{font-size:12px;color:var(--muted)}
+.tvopt:hover{border-color:var(--line2)}
+.tvopt.on{border-color:#E8590C;background:var(--sel)}
+.sethead{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
+.sethead b{font-weight:600;flex:1}
+.tb .ib.gear.on{background:var(--acc-bg);color:var(--acc-text);border-color:var(--warn-line)}
+.prefs{position:fixed;top:auto;bottom:110px;padding:14px;gap:14px;min-width:0;width:max-content}
+@media (max-width:900px){
+  .panel{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:60;border-radius:0!important}
+  .resizer{display:none}
+  .search input{width:160px}
+  .tb,.chipsbar{padding-left:12px;padding-right:12px}
+  .gridwrap,.kpis,.infobar{margin-left:12px;margin-right:12px}
+  .board,.page{padding-left:12px;padding-right:12px}
+}
+@media print{
+  .rail,.panel,.noprint,.chipsbar,.toast,.kpis{display:none!important}
+  .app,.main,.gridwrap{height:auto;overflow:visible;border:0;margin:0}
+  .t{min-width:0;font-size:10px}.t th,.t td{padding:3px 5px;position:static!important}
+  body{background:var(--surface)}
+}
+
+
+/* ===== реєстр: доповнення до дизайн-системи платежів ===== */
+.rl{position:relative}.rdot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#E8590C}
+.lv-1{background:#FDE3D3;color:#B23A0A}.lv-2{background:var(--acc-bg);color:var(--acc-text)}.lv-3{background:#F1EFEA;color:var(--muted)}.lv-4{background:#E6F2E9;color:#1E6B33}
+.sso-builtin{background:#E6F2E9;color:#1E6B33}.sso-easy{background:#E8EEF8;color:#2B4C7E}.sso-hard{background:var(--acc-bg);color:var(--acc-text)}.sso-no,.sso-unk{background:#F1EFEA;color:var(--muted)}
+.bk-ok{background:#E6F2E9;color:#1E6B33}.bk-unk{background:#F1EFEA;color:var(--muted)}.bk-no{background:#FDE3D3;color:#B23A0A}.bk-manual{background:var(--acc-bg);color:var(--acc-text)}
+.rs-open{background:#FDE3D3;color:#B23A0A}.rs-work{background:var(--acc-bg);color:var(--acc-text)}.rs-closed{background:#E6F2E9;color:#1E6B33}.rs-accepted,.rs-late{background:#F1EFEA;color:var(--muted)}.rs-late{background:#B23A0A;color:#fff}
+[data-theme=dark] .lv-1,[data-theme=dark] .bk-no,[data-theme=dark] .rs-open{background:#3A1C10;color:#FB8A4A}
+[data-theme=dark] .lv-3,[data-theme=dark] .sso-no,[data-theme=dark] .sso-unk,[data-theme=dark] .bk-unk,[data-theme=dark] .rs-accepted{background:#2C2C2C;color:#CFCDC8}
+[data-theme=dark] .lv-4,[data-theme=dark] .sso-builtin,[data-theme=dark] .bk-ok,[data-theme=dark] .rs-closed{background:#16301F;color:#86D6A1}
+[data-theme=dark] .sso-easy{background:#1A2638;color:#9DB8E3}
+.fdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--muted2)}
+.f-ok{background:#2F9E58}.f-said{background:#F5A25D}.f-ask{background:#E8590C}.f-unk{background:transparent;border:1.5px solid var(--muted2)}
+.ptabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
+.ptabs button{flex:none;border:0;background:none;font:inherit;font-size:13px;color:var(--muted);padding:10px 9px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;display:flex;gap:5px;align-items:center}
+.ptabs button.on{color:var(--text);font-weight:600;border-bottom-color:#E8590C}
+.ptabs i{font-style:normal;font-size:11px;background:var(--track);border-radius:999px;padding:0 6px;color:var(--muted)}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lrow code{font:11px ui-monospace,Menlo,monospace;color:var(--muted2);font-weight:400}
+.factrow{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.factrow select,.factrow input{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--text2);padding:3px 6px;height:26px}
+.factrow input{flex:1;min-width:0}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.node{border:1px solid var(--line2);border-radius:8px;padding:2px 8px;font-size:12.5px;background:var(--surface2)}.node.me{border-color:#E8590C;background:var(--acc-bg);color:var(--acc-text);font-weight:600}
+.panel .log li{display:flex;gap:10px;align-items:center}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border:1.5px dashed var(--line2);border-radius:14px;cursor:pointer;text-align:center;background:var(--surface2)}
+.drop.on,.drop:hover{border-color:#E8590C;background:var(--sel)}
+.reg td .sub2{max-width:330px;overflow:hidden;text-overflow:ellipsis}
+@media print{.rail,.tb .btn,.tb .ib,.tb .pw,.panel,.kpis,.chipsbar,.toast{display:none!important}.app,.main{display:block;height:auto;overflow:visible}.gridwrap{overflow:visible;max-height:none;border:0}body{background:#fff}}
+.infobar>span{flex:1;min-width:0}
+.subbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 20px 12px}
+.subbar .views .vc{margin-left:6px;font-size:11.5px;color:var(--muted2)}
+.tb .search input{width:100%}
+.pb .seg,.pb .chips{flex:none}
+.gatebox{width:400px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:16px}
+.btn:disabled{opacity:.55;cursor:default}
+
+</style>
+</head>
+<body>
+<div id="app" v-cloak :data-theme="ui.theme">
+<!-- ======================= ВХІД ======================= -->
+<div v-if="gate!=='ok'" class="login">
+  <div class="gatebox">
+    <div class="brand" style="margin:0"><img :src="LOGO" alt=""><span class="bn">{{ L('Зеніт-Авто') }}<span>{{ L('.реєстр') }}</span></span></div>
+    <template v-if="gate==='load'"><b style="font-size:17px;font-weight:600">{{ L('Завантажуємо реєстр…') }}</b></template>
+    <template v-else-if="gate==='login'"><b style="font-size:19px;font-weight:600">{{ L('Увійдіть у кабінет') }}</b>
+      <p class="hint" style="margin:0;font-size:13.5px;line-height:1.5">{{ L('Реєстр відкривається з кабінету «облік» — тим самим входом через QR. Увійдіть у кабінет і відкрийте «Реєстр інфраструктури» в меню.') }}</p>
+      <a class="btn pri" style="height:42px;justify-content:center;text-decoration:none" :href="cabinetUrl">{{ L('Відкрити кабінет') }}</a>
+      <button class="btn" style="justify-content:center" @click="gate='load';boot()">{{ L('Я вже увійшов — оновити') }}</button></template>
+    <template v-else-if="gate==='denied'"><b style="font-size:19px;font-weight:600">{{ L('Немає доступу до реєстру') }}</b>
+      <p class="hint" style="margin:0;font-size:13.5px;line-height:1.5">{{ gateMsg }}</p>
+      <a class="btn" style="height:42px;justify-content:center;text-decoration:none" :href="cabinetUrl">{{ L('Повернутися в кабінет') }}</a></template>
+    <template v-else><b style="font-size:19px;font-weight:600">{{ L('Сервер недоступний') }}</b>
+      <p class="hint" style="margin:0;font-size:13.5px">{{ gateMsg }}</p>
+      <button class="btn pri" style="height:42px;justify-content:center" @click="gate='load';boot()">{{ L('Спробувати ще') }}</button></template>
+  </div>
+</div>
+
+<!-- ======================= КАБІНЕТ ======================= -->
+<div v-else class="app" @click="pop=null">
+  <nav class="rail" :class="{wide: ui.railWide}" :aria-label="L('Розділи')">
+    <div class="brand"><img :src="LOGO" alt=""><span v-if="ui.railWide" class="bn">{{ L('Зеніт-Авто') }}<span>{{ L('.реєстр') }}</span></span></div>
+    <button class="rl" @click="ui.railWide=!ui.railWide" :title="ui.railWide?L('Згорнути меню'):L('Розгорнути меню')"><ic :n="ui.railWide?'left':'menu'"></ic><span class="lab">{{ L('Згорнути меню') }}</span></button>
+    <span v-if="ui.railWide" class="rgrp">{{ L('Інфраструктура') }}</span><div v-else class="rsep"></div>
+    <a v-for="n in NAV1" :key="n.k" class="rl" :class="{on: route===n.k}" :href="'#'+n.k" :title="L(n.l)">
+      <ic :n="n.i"></ic><span class="lab">{{ L(n.l) }}</span><span class="cnt" :style="navCnt(n.k).hot ? 'color:#C2410C;font-weight:700' : ''">{{ navCnt(n.k).n || '' }}</span>
+      <i v-if="!ui.railWide && navCnt(n.k).hot" class="rdot"></i>
+    </a>
+    <span v-if="ui.railWide" class="rgrp">{{ L('Керування') }}</span><div v-else class="rsep"></div>
+    <a v-for="n in NAV2" :key="n.k" class="rl" :class="{on: route===n.k}" :href="'#'+n.k" :title="L(n.l)"><ic :n="n.i"></ic><span class="lab">{{ L(n.l) }}</span></a>
+    <span class="sp"></span>
+    <div class="rl" style="padding:0 6px;cursor:default;height:50px" :title="session.name"><span class="av">{{ initials(session.name) }}</span>
+      <span class="lab" style="font-size:12.5px;line-height:1.25"><b style="display:block;font-weight:600">{{ session.name }}</b><span class="hint">{{ L(ROLE[me.role]) }}</span></span></div>
+    <a class="rl" :href="cabinetUrl" :title="L('До кабінету')"><ic n="left"></ic><span class="lab">{{ L('До кабінету') }}</span></a>
+  </nav>
+
+  <div class="main" :class="'tv-'+ui.tv">
+    <!-- ======================= СИСТЕМИ ======================= -->
+    <template v-if="route==='systems'">
+      <div class="tb">
+        <h1>{{ L('Системи') }}</h1>
+        <div class="pw" @click.stop><button class="btn" @click="pop=pop==='grp'?null:'grp'">{{ L(GROUPS[ui.grp]) }}<ic n="down" :s="15"></ic></button>
+          <div v-if="pop==='grp'" class="pop"><button v-for="(g,k) in GROUPS" :key="k" class="mi" :class="{on: ui.grp===k}" @click="ui.grp=k;pop=null">{{ L(g) }}</button></div></div>
+        <span class="sp"></span>
+        <label class="search" style="width:240px"><span class="sr">{{ L('Пошук') }}</span><ic n="search" :s="16"></ic><input v-model="ui.q" :placeholder="L('Назва, домен, людина')"></label>
+        <div class="pw" @click.stop><button class="btn" @click="pop=pop==='flt'?null:'flt'"><ic n="filter" :s="15"></ic>{{ L('Фільтри') }}<span v-if="fltCount" class="badge-n">{{ fltCount }}</span></button>
+          <div v-if="pop==='flt'" class="pop right wide">
+            <div class="fg"><span class="fg-l">{{ L('Критичність') }}</span><div class="chips"><button v-for="(c,k) in CRIT" :key="k" class="chip" :class="{on: ui.f.crit.includes(+k)}" @click="tgl(ui.f.crit,+k)">{{ L(c) }}</button></div></div>
+            <div class="fg"><span class="fg-l">{{ L('Де працює') }}</span><div class="chips"><button v-for="h in hostings" :key="h" class="chip" :class="{on: ui.f.host.includes(h)}" @click="tgl(ui.f.host,h)">{{ h }}</button></div></div>
+            <div class="fg"><span class="fg-l">{{ L('Єдиний вхід') }}</span><div class="chips"><button v-for="(c,k) in SSO" :key="k" class="chip" :class="{on: ui.f.sso.includes(k)}" @click="tgl(ui.f.sso,k)">{{ L(c) }}</button></div></div>
+            <div class="fg"><span class="fg-l">{{ L('Рекомендація') }}</span><div class="chips"><button v-for="(c,k) in RECO" :key="k" class="chip" :class="{on: ui.f.reco.includes(k)}" @click="tgl(ui.f.reco,k)">{{ L(c) }}</button></div></div>
+            <div class="popfoot"><button class="btn" @click="clearFilters">{{ L('Скинути') }}</button><span class="sp" style="flex:1"></span><span class="hint">{{ L('Знайдено') }}: {{ sysRows.length }}</span></div>
+          </div></div>
+        <div class="pw" @click.stop><button class="ib" @click="pop=pop==='more'?null:'more'" :title="L('Ще')"><ic n="dots"></ic></button>
+          <div v-if="pop==='more'" class="pop right">
+            <button class="mi" :disabled="!can.export" @click="exportXlsx();pop=null"><ic n="dl" :s="16"></ic>{{ L('Експорт усього в Excel') }}</button>
+            <button class="mi" :disabled="!can.export" @click="printView();pop=null"><ic n="print" :s="16"></ic>{{ L('Друк / PDF для керівництва') }}</button>
+            <div class="msep"></div><a class="mi" href="#data"><ic n="up" :s="16"></ic>{{ L('Імпорт з Excel') }}</a>
+          </div></div>
+        <button v-if="can.edit" class="btn pri" @click="openSys(null)"><ic n="plus" :s="16"></ic>{{ L('Система') }}</button>
+        <button class="ib gear" :class="{on: pop==='set'}" @click.stop="pop=pop==='set'?null:'set'" :title="L('Налаштування')"><ic n="cog"></ic></button>
+      </div>
+      <div class="subbar"><div class="views"><button v-for="(v,k) in QUICK" :key="k" :class="{on: ui.quick===k}" @click="ui.quick=k">{{ L(v) }}<span v-if="k!=='all'" class="vc">{{ quickCnt(k) }}</span></button></div>
+        <span v-for="c in fltChips" :key="c.k" class="fchip">{{ c.l }}<span @click="c.rm()"><ic n="x" :s="13"></ic></span></span><button v-if="fltChips.length" class="linkbtn" @click="clearFilters">{{ L('Скинути все') }}</button></div>
+      <div v-if="false" class="chipsbar"><span v-for="c in fltChips" :key="c.k" class="fchip">{{ c.l }}<span @click="c.rm()"><ic n="x" :s="13"></ic></span></span><button class="linkbtn" @click="clearFilters">{{ L('Скинути все') }}</button></div>
+      <div class="kpis">
+        <div class="kpi-h"><button class="kpi-tg" @click="ui.kpiOpen=!ui.kpiOpen"><ic :n="ui.kpiOpen?'down':'right'" :s="15"></ic>{{ L('Підсумки') }}</button>
+          <span v-if="ui.kpiOpen" class="hint" style="font-size:13px">{{ L('натисніть картку, щоб відфільтрувати') }}</span>
+          <span v-else class="kpi-line"><span v-for="k in kpis" :key="k.k">{{ L(k.l) }} <b>{{ k.n }}</b></span></span></div>
+        <div v-if="ui.kpiOpen" class="kpi-grid"><button v-for="k in kpis" :key="k.k" class="kpi" :class="{on: ui.kpi===k.k}" @click="ui.kpi = ui.kpi===k.k ? '' : k.k">
+          <span><i :style="{background:k.c}"></i>{{ L(k.l) }}</span><b class="num">{{ k.n }}</b><small>{{ money(k.cost) }} ₴ / {{ L('міс') }}</small></button></div>
+      </div>
+      <div class="gridwrap reg">
+        <table class="t" :style="{minWidth: tableMin + 'px'}">
+          <thead><tr><th v-for="c in effCols" :key="c.k" :class="{r:c.r, sorted: ui.sort.k===c.k}" :style="{width: c.w ? c.w+'px' : 'auto'}" @click="sortBy(c.k)">
+            <span class="th-in">{{ L(c.l) }}<span class="sort-ar">{{ ui.sort.k===c.k ? (ui.sort.dir>0?'↑':'↓') : '↕' }}</span></span></th></tr></thead>
+          <tbody v-for="g in sysGroups" :key="g.key">
+            <tr v-if="ui.grp!=='none'" class="gh"><td :colspan="costIdx"><b>{{ g.title }}</b> <span class="hint">· {{ g.rows.length }}</span></td>
+              <td class="r"><b class="num">{{ money(g.cost) }}</b></td><td v-if="effCols.length-costIdx-1>0" :colspan="effCols.length-costIdx-1"></td></tr>
+            <tr v-for="(s,ri) in g.rows" :key="s.id" class="row" :class="{sel: panel.type==='sys' && panel.id===s.id, odd: ri%2===1, cancel: s.status==='off'}" @click="openSys(s)">
+              <td v-for="c in effCols" :key="c.k" :class="{r:c.r, num:c.r}">
+                <template v-if="c.k==='name'"><button class="sup" @click.stop="openSys(s)">{{ s.name }}</button><span class="sub2">{{ s.purpose }}</span></template>
+                <template v-else-if="c.k==='criticality'"><span class="pr" :class="'pr-'+(s.criticality===1?1:s.criticality===2?3:4)">{{ L(CRIT[s.criticality]) }}</span></template>
+                <template v-else-if="c.k==='owner_business'||c.k==='owner_tech'"><span v-if="s[c.k]">{{ s[c.k] }}</span><span v-else class="badge lv-1">{{ L('немає') }}</span></template>
+                <template v-else-if="c.k==='cost_month'"><span class="strong">{{ s.cost_month ? money(s.cost_month) : '—' }}</span></template>
+                <template v-else-if="c.k==='sso'"><span class="badge" :class="'sso-'+s.sso">{{ L(SSO[s.sso]) }}</span></template>
+                <template v-else-if="c.k==='risks'"><span v-if="risksOf(s).length" class="badge" :class="'lv-'+Math.min(...risksOf(s).map(r=>r.level))">{{ risksOf(s).length }}</span><span v-else class="quiet">—</span></template>
+                <template v-else-if="c.k==='recommendation'"><span class="hint">{{ L(RECO[s.recommendation]) }}</span></template>
+                <template v-else-if="c.k==='backup'"><span class="badge" :class="'bk-'+s.backup">{{ L(BACKUP[s.backup]) }}</span></template>
+                <template v-else-if="c.k==='checked_at'"><span class="fdot" :class="'f-'+sysFact(s)"></span><span class="hint">{{ s.checked_at ? dmy(s.checked_at) : L('не перевірено') }}</span></template>
+                <template v-else>{{ s[c.k] }}</template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="!sysRows.length" class="empty"><b>{{ L('Нічого не знайдено') }}</b><span>{{ L('Змініть фільтри.') }}</span><button class="btn" @click="clearFilters">{{ L('Показати все') }}</button></div>
+      </div>
+    </template>
+
+    <!-- ======================= ПРОДОВЖЕННЯ ======================= -->
+    <template v-if="route==='renew'">
+      <div class="tb"><h1>{{ L('Продовження') }}</h1>
+        <div class="views"><button v-for="(v,k) in RENEW_F" :key="k" :class="{on: ui.renewF===k}" @click="ui.renewF=k">{{ L(v) }}</button></div><span class="sp"></span>
+        <span class="hint" style="font-size:13px">{{ L('Нагадування за 30 і 7 днів і в день строку приходять у сповіщення кабінету ролям «Керівництво» й «Редактор»') }}</span></div>
+      <div v-if="renewCols[0].items.length" class="infobar red"><i class="dot"></i><span><b>{{ L('Прострочено або ≤ 7 днів') }}: {{ renewSoon }}.</b> {{ L('Перевірте, на кого оформлено — продовжити може лише власник акаунта.') }}</span></div>
+      <div class="board">
+        <div v-for="c in renewCols" :key="c.k" class="col">
+          <div class="colh"><div class="tt"><i class="dot" :style="{background:c.color}"></i><b>{{ c.title }}</b><span class="ccnt">{{ c.items.length }}</span></div>
+            <div class="nums" style="grid-template-columns:1fr 1fr"><span>{{ L('До сплати') }}<b>{{ money(c.sum) }} ₴</b></span><span>{{ L('Позицій') }}<b>{{ c.items.length }}</b></span></div></div>
+          <div class="colb">
+            <button v-for="it in c.items" :key="it.key" class="card" @click="it.open()">
+              <div class="top"><span class="mv" :style="{color: it.days<=7 ? '#C2410C' : ''}">{{ it.when }}</span><span class="hint" style="font-size:12px">{{ L(it.kind) }}</span></div>
+              <span class="nm">{{ it.name }}</span><span class="ds">{{ it.sys }}</span>
+              <div class="ft"><b>{{ it.cost ? money(it.cost)+' ₴' : L('безкоштовно') }}</b><span v-if="it.warn" class="badge lv-1">{{ L(it.warn) }}</span></div>
+            </button>
+            <div v-if="!c.items.length" class="hint" style="font-size:12.5px;padding:6px 4px">{{ L('Нічого не спливає') }}</div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======================= ДОСТУПИ Й ВІДНОВЛЕННЯ ======================= -->
+    <template v-if="route==='access'">
+      <div class="tb"><h1>{{ L('Доступи й відновлення') }}</h1>
+        <div class="views"><button v-for="(v,k) in ACC_F" :key="k" :class="{on: ui.accF===k}" @click="ui.accF=k">{{ L(v) }} · {{ accRows(k).length }}</button></div><span class="sp"></span>
+        <button v-if="can.export" class="btn" @click="printView()"><ic n="print" :s="16"></ic>{{ L('PDF у сейф') }}</button>
+        <button v-if="can.edit" class="btn pri" @click="openAcc(null)"><ic n="plus" :s="16"></ic>{{ L('Акаунт') }}</button></div>
+      <div class="infobar red"><i class="dot"></i><span><b>{{ accRows('one').length }} {{ L('сервісів тримаються на одній людині') }}</b>, {{ accRows('personal').length }} {{ L('оформлено на особисту або чужу пошту') }}, {{ accRows('jobs').length }} {{ L('з задачами від особистих учеток') }}. {{ L('Паролів тут немає — лише де вони зберігаються.') }}</span></div>
+      <div class="gridwrap"><table class="t" style="min-width:1150px">
+        <thead><tr><th style="width:210px">{{ L('Сервіс') }}</th><th style="width:190px">{{ L('Оформлено на') }}</th><th style="width:130px">{{ L('Оплата') }}</th><th>{{ L('У кого доступ') }}</th><th style="width:90px">2FA</th><th style="width:190px">{{ L('Задачі від особистої учетки') }}</th><th style="width:200px">{{ L('Якщо людина піде') }}</th></tr></thead>
+        <tbody><tr v-for="(a,ri) in accRows(ui.accF)" :key="a.id" class="row" :class="{sel: panel.type==='acc'&&panel.id===a.id, odd: ri%2===1}" @click="openAcc(a)">
+          <td><button class="sup" @click.stop="openAcc(a)">{{ a.service }}</button><span class="sub2">{{ a.systems }}</span></td>
+          <td><span :class="{'badge lv-1': a.email_type!=='corp'}">{{ L(EMAIL[a.email_type]) }}</span><span v-if="can.secrets && a.email_note" class="sub2">{{ a.email_note }}</span></td>
+          <td><span :class="{'badge lv-2': a.payment==='personal'}">{{ L(PAY[a.payment]) }}</span></td>
+          <td style="white-space:normal">{{ a.access || '—' }}<span v-if="!accPeople(a).length" class="badge lv-1" style="margin-left:6px">{{ L('нікого') }}</span></td>
+          <td><span class="badge" :class="a.twofa==='yes'?'bk-ok':a.twofa==='no'?'lv-1':'lv-2'">{{ L(FA[a.twofa]) }}</span></td>
+          <td style="white-space:normal">{{ a.personal_jobs || '—' }}</td>
+          <td style="white-space:normal"><span class="badge" :class="'lv-'+leaveRisk(a).lv">{{ L(leaveRisk(a).t) }}</span></td></tr></tbody></table>
+        <div v-if="!accRows(ui.accF).length" class="empty"><b>{{ L('Немає записів') }}</b></div></div>
+    </template>
+
+    <!-- ======================= РИЗИКИ ======================= -->
+    <template v-if="route==='risks'">
+      <div class="tb"><h1>{{ L('Ризики') }}</h1>
+        <div class="views"><button v-for="(v,k) in RISK_F" :key="k" :class="{on: ui.riskF===k}" @click="ui.riskF=k">{{ L(v) }} · {{ riskRows(k).length }}</button></div><span class="sp"></span>
+        <button v-if="can.edit" class="btn pri" @click="openRisk(null)"><ic n="plus" :s="16"></ic>{{ L('Ризик') }}</button></div>
+      <div class="gridwrap"><table class="t" style="min-width:1050px">
+        <thead><tr><th style="width:120px">{{ L('Рівень') }}</th><th>{{ L('Ризик') }}</th><th style="width:170px">{{ L('Система') }}</th><th style="width:110px">{{ L('Звідки') }}</th><th style="width:160px">{{ L('Відповідальний') }}</th><th style="width:100px">{{ L('Строк') }}</th><th style="width:130px">{{ L('Статус') }}</th></tr></thead>
+        <tbody><tr v-for="(r,ri) in riskRows(ui.riskF)" :key="r.id" class="row" :class="{odd: ri%2===1, cancel: r.status==='closed'}" @click="openRisk(r)">
+          <td><span class="pr" :class="'pr-'+(r.level===1?1:r.level===2?2:4)">{{ L(LEVEL[r.level]) }}</span></td>
+          <td style="white-space:normal"><b style="font-weight:600">{{ r.title }}</b><span v-if="r.note" class="sub2">{{ r.note }}</span></td>
+          <td>{{ sysName(r.system_id) || '—' }}</td><td><span class="badge" :class="r.auto?'sso-builtin':'st-план'">{{ r.auto ? L('правило') : L('вручну') }}</span></td>
+          <td>{{ r.owner || '—' }}</td><td :style="{color: overdue(r) ? '#C2410C' : ''}">{{ r.due ? dmy(r.due) : '—' }}</td>
+          <td><span class="badge" :class="'rs-'+r.status">{{ L(RSTAT[overdue(r)?'late':r.status]) }}</span></td></tr></tbody></table>
+        <div v-if="!riskRows(ui.riskF).length" class="empty"><b>{{ L('Ризиків немає') }}</b></div></div>
+    </template>
+
+    <!-- ======================= ПРАВИЛА Й ДОВІДНИКИ ======================= -->
+    <template v-if="route==='refs'">
+      <div class="tb"><h1>{{ L('Правила й довідники') }}</h1></div>
+      <div class="page">
+        <div class="card2"><div class="hd"><h2>{{ L('Автоматичні ризики') }}</h2><span class="hint" style="font-size:13px">{{ L('Створюються самі з даних реєстру. Закрити можна в картці ризику з коментарем.') }}</span></div>
+          <table class="t2"><thead><tr><th>{{ L('Якщо') }}</th><th style="width:170px">{{ L('Рівень') }}</th><th style="width:140px">{{ L('Знайдено зараз') }}</th><th style="width:110px">{{ L('Увімкнено') }}</th></tr></thead>
+            <tbody><tr v-for="r in RULES" :key="r.k"><td>{{ L(r.l) }}</td>
+              <td><select class="fld sm" style="width:150px" v-model.number="db.rules[r.k].level" :disabled="!can.edit" @change="saveRules"><option v-for="(l,k) in LEVEL" :key="k" :value="+k">{{ L(l) }}</option></select></td>
+              <td><b>{{ autoRisks.filter(x=>x.rule===r.k).length }}</b></td>
+              <td><label class="chk"><input type="checkbox" v-model="db.rules[r.k].on" :disabled="!can.edit" @change="saveRules"></label></td></tr></tbody></table></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px">
+          <div class="card2"><div class="hd"><h2>{{ L('Статус факту') }}</h2></div><table class="t2"><tbody>
+            <tr v-for="(f,k) in FACT" :key="k"><td style="width:170px"><span class="fdot" :class="'f-'+k"></span>{{ L(f) }}</td><td class="hint">{{ L(FACT_HINT[k]) }}</td></tr></tbody></table></div>
+          <div class="card2"><div class="hd"><h2>{{ L('Єдиний вхід') }}</h2></div><table class="t2"><tbody>
+            <tr v-for="(f,k) in SSO" :key="k"><td style="width:170px"><span class="badge" :class="'sso-'+k">{{ L(f) }}</span></td><td class="hint">{{ L(SSO_HINT[k]) }}</td></tr></tbody></table></div>
+        </div>
+        <div class="card2"><div class="hd"><h2>{{ L('Люди') }} · {{ refPeople.length }}</h2><span class="hint" style="font-size:13px">{{ L('Співробітники — з «обліку» (тут лише ті, хто згаданий у реєстрі); підрядників додаємо тут.') }}</span><button v-if="can.edit" class="btn" @click="addPerson"><ic n="plus" :s="15"></ic>{{ L('Людина') }}</button></div>
+          <table class="t2"><thead><tr><th>{{ L('ПІБ / роль') }}</th><th>{{ L('Хто') }}</th><th>{{ L('Посада') }}</th><th>{{ L('Систем') }}</th><th>{{ L('Акаунтів') }}</th></tr></thead>
+            <tbody><tr v-for="p in refPeople" :key="p.kind+p.name"><td><b style="font-weight:600">{{ p.name }}</b></td><td><span class="badge" :class="p.kind==='ex'?'lv-1':'st-план'">{{ L(PKIND[p.kind]) }}</span></td><td class="hint">{{ p.pos }}</td>
+              <td>{{ db.systems.filter(s=>s.owner_business===p.name||s.owner_tech===p.name).length }}</td><td>{{ db.accounts.filter(a=>accPeople(a).includes(p.name)).length }}</td></tr></tbody></table></div>
+      </div>
+    </template>
+
+    <!-- ======================= ДОСТУП ДО РЕЄСТРУ ======================= -->
+    <template v-if="route==='members'">
+      <div class="tb"><h1>{{ L('Доступ до реєстру') }}</h1><span class="hint" style="font-size:13px;max-width:560px">{{ L('Реєстр — карта всієї інфраструктури, тому доступ лише за роллю. Кожна дія пишеться в журнал.') }}</span><span class="sp"></span>
+        <button v-if="can.members" class="btn pri" @click="openMember"><ic n="plus" :s="16"></ic>{{ L('Надати доступ') }}</button></div>
+      <div class="page">
+        <div class="card2"><table class="t2"><thead><tr><th>{{ L('ПІБ') }}</th><th>{{ L('Посада') }}</th><th>{{ L('Роль у реєстрі') }}</th><th>{{ L('Надано') }}</th><th></th></tr></thead>
+          <tbody><tr v-if="me.implicit"><td colspan="5" class="hint" style="font-size:13px">{{ L('Ви бачите реєстр як адміністратор CRM («Керівництво» за посадою). Видайте доступ людям — і вас буде закріплено в списку.') }}</td></tr>
+            <tr v-for="m in db.members" :key="m.emp_id"><td><b style="font-weight:600">{{ m.name }}</b><span v-if="m.emp_id===me.id" class="hint"> · {{ L('це ви') }}</span></td><td class="hint">{{ m.pos }}</td>
+            <td><div class="seg" style="width:fit-content"><button v-for="(r,k) in ROLE" :key="k" :class="{on: m.role===k}" :disabled="!can.members || m.emp_id===me.id" @click="setRole(m,k)">{{ L(r) }}</button></div></td>
+            <td class="hint">{{ dmy(m.at) }}</td><td style="width:50px"><button v-if="can.members && m.emp_id!==me.id" class="ib" @click="removeMember(m)" :title="L('Забрати доступ')"><ic n="x" :s="16"></ic></button></td></tr></tbody></table></div>
+        <div class="card2"><div class="hd"><h2>{{ L('Що бачить кожна роль') }}</h2></div><table class="t2"><thead><tr><th></th><th v-for="(r,k) in ROLE" :key="k">{{ L(r) }}</th></tr></thead>
+          <tbody><tr v-for="row in ROLE_TABLE" :key="row[0]"><td><b style="font-weight:600">{{ L(row[0]) }}</b></td><td v-for="(c,i) in row.slice(1)" :key="i">{{ L(c) }}</td></tr></tbody></table></div>
+        <div class="card2"><div class="hd"><h2>{{ L('Журнал') }} · {{ db.log.length }}</h2></div>
+          <ul class="log" style="padding:8px 12px"><li v-for="h in db.log.slice(0,100)" :key="h.id"><span class="hint" style="white-space:nowrap">{{ fmtTs(h.at) }}</span><b style="font-weight:600;white-space:nowrap">{{ h.by_name || L('система') }}</b><span>{{ logText(h) }}</span></li>
+            <li v-if="!db.log.length" class="hint">{{ L('Поки змін не було.') }}</li></ul></div>
+      </div>
+    </template>
+
+    <!-- ======================= ДАНІ: ІМПОРТ / ЕКСПОРТ ======================= -->
+    <template v-if="route==='data'">
+      <div class="tb"><h1>{{ L('Імпорт і експорт') }}</h1></div>
+      <div class="page">
+        <div class="card2"><div class="hd"><h2>{{ L('1. Шаблон для збору даних') }}</h2></div>
+          <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+            <span>{{ L('Excel з аркушами systems · resources · accounts · integrations · risks · people. Перший рядок — коди полів (це майбутні поля бази), другий — підписи українською. Заповнюйте з третього рядка.') }}</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" @click="exportXlsx(true)"><ic n="dl" :s="16"></ic>{{ L('Завантажити порожній шаблон') }}</button><button class="btn" :disabled="!can.export" @click="exportXlsx()"><ic n="dl" :s="16"></ic>{{ L('Експорт поточних даних') }}</button></div></div></div>
+        <div class="card2"><div class="hd"><h2>{{ L('2. Імпорт з Excel') }}</h2></div>
+          <div style="padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+            <label class="drop" :class="{on: ui.dragOver}" @dragover.prevent="ui.dragOver=true" @dragleave="ui.dragOver=false" @drop.prevent="ui.dragOver=false;readFile($event.dataTransfer.files[0])">
+              <input type="file" accept=".xlsx" class="sr" :disabled="!can.edit || busy" @change="readFile($event.target.files[0]);$event.target.value=''">
+              <b>{{ L('Перетягніть файл .xlsx сюди або натисніть, щоб обрати') }}</b><span class="hint">{{ L('Спочатку покажемо, що зміниться. Зберігаємо лише після «Застосувати».') }}</span></label>
+            <template v-if="imp">
+              <table class="t2"><thead><tr><th>{{ L('Аркуш') }}</th><th>{{ L('Нових') }}</th><th>{{ L('Змінено') }}</th><th>{{ L('Без змін') }}</th><th>{{ L('Помилки') }}</th></tr></thead>
+                <tbody><tr v-for="s in imp.sheets" :key="s.k"><td><b style="font-weight:600">{{ s.k }}</b></td><td>{{ s.add }}</td><td>{{ s.upd }}</td><td class="hint">{{ s.same }}</td>
+                  <td style="white-space:normal"><span v-if="!s.err.length" class="hint">—</span><span v-for="(e,i) in s.err.slice(0,4)" :key="i" class="err" style="display:block;margin:2px 0;padding:4px 8px">{{ e }}</span></td></tr></tbody></table>
+              <div style="display:flex;gap:8px"><button class="btn" @click="imp=null">{{ L('Скасувати') }}</button><button class="btn pri" :disabled="busy || !imp.plan.length" @click="applyImport">{{ busy ? L('Зберігаємо…') : L('Застосувати') }}</button></div>
+            </template></div></div>
+        <div v-if="can.export" class="card2"><div class="hd"><h2>{{ L('3. Копія даних') }}</h2></div>
+          <div style="padding:14px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="hint" style="font-size:13px;flex:1;min-width:280px">{{ L('Дані реєстру зберігаються в базі «облік» (схема zenit_registry) і потрапляють у її резервні копії. Тут можна вивантажити окрему копію у файл — зберігайте її так само, як інші конфіденційні документи.') }}</span>
+            <button class="btn" @click="backup"><ic n="dl" :s="16"></ic>{{ L('Зберегти копію (JSON)') }}</button></div></div>
+      </div>
+    </template>
+  </div>
+
+  <!-- ======================= БІЧНА ПАНЕЛЬ ======================= -->
+  <aside v-if="panel.type" class="panel" :style="{width: ui.panelW+'px'}" @click.stop>
+    <div class="resizer" :class="{act: resizing}" @pointerdown="startResize"></div>
+    <div class="ph"><button v-if="panel.back" class="ib" @click="goBack" :title="L('Назад')"><ic n="left"></ic></button><h2>{{ panelTitle }}</h2>
+      <button class="ib" @click="widen" :title="L('Ширше / вужче')"><ic n="expand"></ic></button>
+      <button class="ib" @click="closePanel" :title="L('Закрити')"><ic n="x"></ic></button></div>
+    <div v-if="pending" class="warnbar"><span style="flex:1">{{ L('Є незбережені зміни.') }}</span><button class="btn" @click="resolvePending('save')">{{ L('Зберегти') }}</button><button class="btn" @click="resolvePending('drop')">{{ L('Не зберігати') }}</button><button class="btn" @click="pending=null">{{ L('Залишитись') }}</button></div>
+
+    <!-- система -->
+    <template v-if="panel.type==='sys' && dr">
+      <div class="ptabs"><button v-for="(t,k) in SYS_TABS" :key="k" :class="{on: panel.tab===k}" @click="panel.tab=k">{{ L(t) }}<i v-if="tabCnt(k)">{{ tabCnt(k) }}</i></button></div>
+      <div class="pb">
+        <template v-if="panel.tab==='card'">
+          <div class="chips"><span class="pr" :class="'pr-'+(dr.criticality===1?1:dr.criticality===2?3:4)">{{ L(CRIT[dr.criticality]) }}</span><span class="badge" :class="'sso-'+dr.sso">{{ L('Єдиний вхід') }}: {{ L(SSO[dr.sso]) }}</span><span v-if="dr.recommendation!=='unk'" class="badge st-перенос">{{ L(RECO[dr.recommendation]) }}</span></div>
+          <div class="seg" style="width:fit-content"><button :class="{on: !ui.fullCard}" @click="ui.fullCard=false">{{ L('Коротка картка') }}</button><button :class="{on: ui.fullCard}" @click="ui.fullCard=true">{{ L('Повна') }}</button></div>
+          <template v-for="f in SYS_F" :key="f.k"><div v-if="!f.full || ui.fullCard" class="lbl">
+            <span class="lrow">{{ L(f.l) }}<code>{{ f.k }}</code></span>
+            <select v-if="f.o" class="fld" v-model="dr[f.k]" :disabled="!can.edit"><option v-for="(o,k) in f.o" :key="k" :value="f.n ? +k : k">{{ L(o) }}</option></select>
+            <textarea v-else-if="f.t==='text'" class="fld" rows="2" v-model="dr[f.k]" :disabled="!can.edit"></textarea>
+            <input v-else-if="f.t==='date'" class="fld" type="date" v-model="dr[f.k]" :disabled="!can.edit">
+            <input v-else class="fld" :class="{num: f.t==='num'}" v-model="dr[f.k]" :list="f.list" :disabled="!can.edit" :inputmode="f.t==='num'?'decimal':null">
+            <span v-if="f.fact" class="factrow"><span class="fdot" :class="'f-'+fact(f.k).st"></span>
+              <select v-model="fact(f.k).st" :disabled="!can.edit"><option v-for="(x,k) in FACT" :key="k" :value="k">{{ L(x) }}</option></select>
+              <input v-model="fact(f.k).src" :disabled="!can.edit" :placeholder="fact(f.k).st==='ask' ? L('у кого уточнити') : L('джерело: анкета, панель, звіт…')"></span>
+          </div></template>
+          <datalist id="dl-people"><option v-for="p in db.people.filter(x=>x.kind!=='ex')" :key="p.kind+p.name" :value="p.name"></option></datalist>
+          <datalist id="dl-host"><option v-for="h in hostings" :key="h" :value="h"></option></datalist>
+        </template>
+        <template v-else-if="panel.tab==='res'">
+          <div class="sech"><span>{{ L('Ресурси') }}: {{ L('домени, сервери, бази, сховища, репозиторії') }}</span><button v-if="can.edit && dr.id" class="btn" @click="openRes(null)"><ic n="plus" :s="15"></ic>{{ L('Додати') }}</button></div>
+          <ul class="log"><li v-for="r in resOf(dr.id)" :key="r.id" @click="openRes(r)" style="cursor:pointer"><span class="badge st-план" style="min-width:86px;text-align:center">{{ L(RKIND[r.kind]) }}</span><span style="flex:1;min-width:0"><b style="font-weight:600">{{ r.name }}</b><br><span class="hint" style="font-size:12.5px">{{ [r.where, r.params].filter(Boolean).join(' · ') }}</span></span><span v-if="r.expires" class="hint" style="font-size:12px;white-space:nowrap" :style="{color: daysTo(r.expires)<=30?'#C2410C':''}">{{ L('до') }} {{ dmy(r.expires) }}</span></li>
+            <li v-if="!resOf(dr.id).length" class="hint">{{ dr.id ? L('Ресурсів ще немає.') : L('Спочатку збережіть систему.') }}</li></ul>
+        </template>
+        <template v-else-if="panel.tab==='acc'">
+          <div class="sech"><span>{{ L('Акаунти й підписки, від яких залежить система') }}</span><button v-if="can.edit && dr.id" class="btn" @click="openAcc(null, dr.name)"><ic n="plus" :s="15"></ic>{{ L('Додати') }}</button></div>
+          <ul class="log"><li v-for="a in accOf(dr)" :key="a.id" @click="openAcc(a)" style="cursor:pointer"><span style="flex:1"><b style="font-weight:600">{{ a.service }}</b><br><span class="hint" style="font-size:12.5px">{{ L(EMAIL[a.email_type]) }} · {{ L(PAY[a.payment]) }} · 2FA: {{ L(FA[a.twofa]) }}</span></span><span class="badge" :class="'lv-'+leaveRisk(a).lv">{{ L(leaveRisk(a).t) }}</span></li>
+            <li v-if="!accOf(dr).length" class="hint">{{ L('Акаунтів ще немає.') }}</li></ul>
+        </template>
+        <template v-else-if="panel.tab==='int'">
+          <div class="sech"><span>{{ L('Звідки → куди передаються дані') }}</span><button v-if="can.edit && dr.id" class="btn" @click="openInt(null, dr.name)"><ic n="plus" :s="15"></ic>{{ L('Додати') }}</button></div>
+          <ul class="log"><li v-for="x in intOf(dr)" :key="x.id" @click="openInt(x)" style="cursor:pointer"><span class="flow"><span class="node" :class="{me: x.from===dr.name}">{{ x.from }}</span><span class="hint">{{ L(METHOD[x.method]) }} →</span><span class="node" :class="{me: x.to===dr.name}">{{ x.to }}</span></span><span class="hint" style="font-size:12.5px;margin-left:auto">{{ x.freq }}</span></li>
+            <li v-if="!intOf(dr).length" class="hint">{{ L('Зв’язків ще немає.') }}</li></ul>
+        </template>
+        <template v-else-if="panel.tab==='risk'">
+          <div class="sech"><span>{{ L('Ризики системи') }}</span><button v-if="can.edit && dr.id" class="btn" @click="openRisk(null, dr.id)"><ic n="plus" :s="15"></ic>{{ L('Додати') }}</button></div>
+          <ul class="log"><li v-for="r in risksOf(dr, true)" :key="r.id" @click="openRisk(r)" style="cursor:pointer"><span class="pr" :class="'pr-'+(r.level===1?1:r.level===2?2:4)" style="min-width:90px">{{ L(LEVEL[r.level]) }}</span><span style="flex:1">{{ r.title }}<br><span class="hint" style="font-size:12px">{{ r.auto ? L('правило') : L('вручну') }}<template v-if="r.owner"> · {{ r.owner }}</template><template v-if="r.due"> · {{ L('до') }} {{ dmy(r.due) }}</template></span></span><span class="badge" :class="'rs-'+r.status">{{ L(RSTAT[r.status]) }}</span></li>
+            <li v-if="!risksOf(dr,true).length" class="hint">{{ L('Ризиків немає.') }}</li></ul>
+        </template>
+        <template v-else-if="panel.tab==='hist'">
+          <ul class="log"><li v-for="(h,i) in (dr.history||[]).slice().reverse()" :key="i"><span class="hint" style="white-space:nowrap">{{ fmtTs(h.at) }}</span><b style="font-weight:600;white-space:nowrap">{{ h.by }}</b><span>{{ histText(h, 'systems') }}</span></li>
+            <li v-if="!(dr.history||[]).length" class="hint">{{ L('Змін ще не було.') }}</li></ul>
+        </template>
+        <div v-if="dr.err" class="err">{{ dr.err }}</div>
+      </div>
+      <div class="pf" v-if="can.edit">
+        <template v-if="dr.id"><button v-if="!dr.confirmDel" class="btn danger" @click="dr.confirmDel=true">{{ L('Видалити') }}</button><button v-else class="btn danger" style="background:var(--warn-bg)" @click="delSys">{{ L('Точно видалити?') }}</button></template>
+        <span class="sp"></span><button class="btn" @click="revert" :disabled="!dirty" :style="!dirty?'opacity:.5':''">{{ L('Скасувати зміни') }}</button><button class="btn pri" :disabled="busy" @click="saveSys()">{{ busy ? L('Зберігаємо…') : L('Зберегти') }}</button></div>
+    </template>
+
+    <!-- ресурс / акаунт / зв'язок / ризик: одна форма за описом полів -->
+    <template v-if="['res','acc','int','risk'].includes(panel.type) && dr">
+      <div class="pb">
+        <div v-if="panel.type==='risk' && dr.auto" class="infobar" style="margin:0"><span>{{ L('Ризик створено правилом') }} «{{ L(ruleName(dr.rule)) }}». {{ L('Він зникне сам, коли причину усунуть, або закрийте його з коментарем.') }}</span></div>
+        <template v-for="f in FORMS[panel.type]" :key="f.k"><label v-if="!(dr.auto && f.k!=='status' && f.k!=='note' && f.k!=='owner' && f.k!=='due')" class="lbl">
+          <span class="lrow">{{ L(f.l) }}<code>{{ f.k }}</code></span>
+          <div v-if="f.o && f.seg" class="chips"><button v-for="(o,k) in f.o" :key="k" type="button" class="chip" :class="{on: dr[f.k]==(f.n?+k:k)}" :disabled="!can.edit" @click="dr[f.k]=f.n?+k:k">{{ L(o) }}</button></div>
+          <select v-else-if="f.o" class="fld" v-model="dr[f.k]" :disabled="!can.edit"><option v-for="(o,k) in f.o" :key="k" :value="f.n ? +k : k">{{ L(o) }}</option></select>
+          <select v-else-if="f.t==='sys'" class="fld" v-model="dr[f.k]" :disabled="!can.edit"><option value="">—</option><option v-for="s in db.systems" :key="s.id" :value="s.id">{{ s.name }}</option></select>
+          <textarea v-else-if="f.t==='text'" class="fld" rows="2" v-model="dr[f.k]" :disabled="!can.edit" :placeholder="L(f.ph||'')"></textarea>
+          <input v-else-if="f.t==='date'" class="fld" type="date" v-model="dr[f.k]" :disabled="!can.edit">
+          <input v-else-if="f.secret && !can.secrets" class="fld" :value="L('приховано для ролі «Перегляд»')" disabled>
+          <input v-else class="fld" v-model="dr[f.k]" :list="f.list" :disabled="!can.edit" :placeholder="L(f.ph||'')"><span v-if="f.hint" class="hint" style="font-size:12px">{{ L(f.hint) }}</span>
+        </label></template>
+        <div v-if="panel.type==='acc'" class="sumline"><span>{{ L('Якщо людина піде') }}: <b>{{ L(leaveRisk(dr).t) }}</b></span><span>{{ L('Людей з доступом') }}: <b>{{ accPeople(dr).length }}</b></span></div>
+        <div v-if="dr.err" class="err">{{ dr.err }}</div>
+        <details v-if="dr.history && dr.history.length" class="hist"><summary>{{ L('Історія змін ·') }} {{ dr.history.length }}</summary>
+          <ul><li v-for="(h,i) in dr.history.slice().reverse()" :key="i"><span>{{ fmtTs(h.at) }} · {{ h.by }}</span><br>{{ histText(h, KIND_OF[panel.type]) }}</li></ul></details>
+      </div>
+      <div class="pf" v-if="can.edit">
+        <template v-if="dr.id && !dr.auto"><button v-if="!dr.confirmDel" class="btn danger" @click="dr.confirmDel=true">{{ L('Видалити') }}</button><button v-else class="btn danger" style="background:var(--warn-bg)" @click="delItem">{{ L('Точно видалити?') }}</button></template>
+        <span class="sp"></span><button class="btn" @click="revert" :disabled="!dirty" :style="!dirty?'opacity:.5':''">{{ L('Скасувати зміни') }}</button><button class="btn pri" :disabled="busy" @click="saveItem()">{{ busy ? L('Зберігаємо…') : L('Зберегти') }}</button></div>
+    </template>
+
+    <!-- надати доступ -->
+    <template v-if="panel.type==='member'">
+      <div class="pb"><p class="hint" style="margin:0;font-size:13px">{{ L('Співробітники — з «обліку». Оберіть роль і знайдіть людину (від 2 літер).') }}</p>
+        <div class="seg" style="width:fit-content"><button v-for="(r,k) in ROLE" :key="k" :class="{on: accRole===k}" @click="accRole=k">{{ L(r) }}</button></div>
+        <label class="search" style="width:100%"><ic n="search" :s="16"></ic><input v-model="accQ" style="width:100%" :placeholder="L('ПІБ, посада…')"></label>
+        <ul class="log"><li v-if="accQ.trim().length<2" class="hint">{{ L('Почніть вводити ПІБ або посаду.') }}</li>
+          <li v-for="e in memberCandidates" :key="e.id"><div style="flex:1"><b style="font-weight:600">{{ e.name }}</b><br><span class="hint" style="font-size:12.5px">{{ e.pos }}</span></div><button class="btn" @click="addMember(e)">{{ L('Надати') }}</button></li>
+          <li v-if="accQ.trim().length>=2 && !memberCandidates.length" class="hint">{{ L('Нікого не знайдено.') }}</li></ul></div>
+    </template>
+  </aside>
+
+  <!-- налаштування таблиці -->
+  <div v-if="pop==='set'" class="pop setpop viewpop" @click.stop>
+    <div class="sethead"><b>{{ L('Таблиця') }}</b></div>
+    <div class="tvopts"><button v-for="v in TVIEWS" :key="v.k" class="tvopt" :class="{on: ui.tv===v.k}" @click="ui.tv=v.k"><b>{{ L(v.l) }}</b><span>{{ L(v.d) }}</span></button></div>
+    <div class="fg"><span class="fg-l">{{ L('Колонки') }}</span><label v-for="c in COLS" :key="c.k" class="chk"><input type="checkbox" :checked="ui.cols.includes(c.k)" :disabled="c.k==='name'||c.k==='cost_month'" @change="tgl(ui.cols,c.k)"><span>{{ L(c.l) }}</span></label></div>
+    <div class="fg"><span class="fg-l">{{ L('Оформлення') }}</span><div class="seg"><button :class="{on: ui.theme==='light'}" @click="ui.theme='light'"><ic n="sun" :s="14"></ic> {{ L('Світла') }}</button><button :class="{on: ui.theme==='dark'}" @click="ui.theme='dark'"><ic n="moon" :s="14"></ic> {{ L('Темна') }}</button></div></div>
+  </div>
+
+  <!-- Ctrl+K -->
+  <div v-if="pal.on" class="overlay" @click.self="pal.on=false">
+    <div class="palette"><div class="pi"><ic n="search"></ic><input ref="palIn" v-model="pal.q" :placeholder="L('Системи, акаунти, ресурси, люди…')" @keydown.down.prevent="pal.i=Math.min(pal.i+1,palItems.length-1)" @keydown.up.prevent="pal.i=Math.max(pal.i-1,0)" @keydown.enter.prevent="palGo(palItems[pal.i])" @keydown.esc="pal.on=false"><span class="kbd">Esc</span></div>
+      <ul><template v-for="(it,i) in palItems" :key="it.key"><li v-if="it.grp" class="grp">{{ L(it.grp) }}</li><li><button :class="{act: i===pal.i}" @mouseenter="pal.i=i" @click="palGo(it)"><ic :n="it.icon" :s="16"></ic><span style="flex:1"><b style="font-weight:600">{{ it.t }}</b> <span class="hint">{{ it.s }}</span></span></button></li></template>
+        <li v-if="!palItems.length" class="hint" style="padding:14px">{{ L('Нічого не знайдено') }}</li></ul></div></div>
+  <div v-if="toast" class="toast">{{ toast }}</div>
+</div>
+</div>
+
+<script>
+const LOGO = '../shared/logo.svg';
+const ICONS = {
+  table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/>',
+  cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/>',
+  wallet: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h2M2 10h20"/>',
+  book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+  cols: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', up: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  float: '<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M8 3h13v13"/>',
+  dock: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>',
+  out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2"/>',
+  dots: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  wand: '<path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21 14 10"/>',
+  go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>'
+};
+
+
+// ============ Зеніт-Авто · Реєстр інфраструктури · v1.0 (модуль CRM) ============
+// Дані — у базі «облік», схема zenit_registry. Вхід — сесія кабінету (той самий токен), запити — кабінетний /web, дії reg_*.
+// Сервер перевіряє роль на кожен запит; паролів і ключів реєстр не зберігає.
+const { createApp, reactive, ref, computed, watch, nextTick, onMounted } = Vue;
+const LANG = ref('uk');
+const RU = {};
+const L = (s) => (LANG.value === 'ru' && RU[s] !== undefined) ? RU[s] : s;
+
+const DAY = 864e5;
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const iso = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const plus = (n) => iso(today().getTime() + n * DAY);
+const daysTo = (s) => s ? Math.round((new Date(s + 'T00:00:00') - today()) / DAY) : 9999;
+const dmy = (s) => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return d + '.' + m + '.' + y; };
+const money = (n) => Math.round(+n || 0).toLocaleString('uk-UA').replace(/,/g, ' ');
+const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+
+// ---------- довідники ----------
+const ROLE = { boss: 'Керівництво', editor: 'Редактор', viewer: 'Перегляд' };
+const CRIT = { 1: 'Критична', 2: 'Важлива', 3: 'Звичайна', 4: 'Допоміжна' };
+const STATUS = { work: 'Працює', test: 'Тест / пілот', off: 'Виведена' };
+const SSO = { builtin: 'Вже через «облік»', easy: 'Легко підключити', hard: 'Потрібна доробка', no: 'Неможливо', unk: 'Не оцінено' };
+const SSO_HINT = { builtin: 'Вхід уже йде через QR / сесію «обліку».', easy: 'Є готова підтримка OpenID Connect або власний код — підключення за кілька днів.', hard: 'Свій механізм входу, потрібна переробка.', no: 'Коробка або зовнішній сервіс без такої можливості.', unk: 'Ще не дивились.' };
+const RECO = { keep: 'Залишити як є', move: 'Перенести', merge: 'Об’єднати', off: 'Вивести', unk: 'Ще не вирішили' };
+const BACKUP = { ok: 'Є, перевірено', manual: 'Вручну', no: 'Немає', unk: 'Невідомо' };
+const FACT = { ok: 'Перевірено', said: 'Зі слів', ask: 'Уточнити', unk: 'Немає даних' };
+const FACT_HINT = { ok: 'Бачили самі: панель, рахунок, конфіг.', said: 'Сказав власник або підрядник, не перевіряли.', ask: 'Відомо, у кого спитати — вкажіть, у кого.', unk: 'Ніхто не знає. Це вже ризик.' };
+const RKIND = { domain: 'Домен', server: 'Сервер', db: 'База', storage: 'Сховище', repo: 'Репозиторій', ssl: 'Сертифікат', service: 'Сервіс' };
+const EMAIL = { corp: 'Корпоративна пошта', personal: 'Особиста пошта', foreign: 'Пошта підрядника', unk: 'Невідомо' };
+const PAY = { company: 'Картка компанії', personal: 'Особиста картка', invoice: 'Рахунок', free: 'Безкоштовно', unk: 'Невідомо' };
+const FA = { yes: 'Є', no: 'Немає', unk: '?' };
+const METHOD = { api: 'API', webhook: 'вебхук', file: 'файл', db: 'база', manual: 'вручну' };
+const LEVEL = { 1: 'Критичний', 2: 'Високий', 3: 'Середній', 4: 'Низький' };
+const RSTAT = { open: 'Відкрито', work: 'В роботі', closed: 'Закрито', accepted: 'Прийнято', late: 'Прострочено' };
+const PKIND = { emp: 'Співробітник', contractor: 'Підрядник', ex: 'Звільнений' };
+const GROUPS = { hosting: 'Групи: розміщення', crit: 'Групи: критичність', owner: 'Групи: власник', none: 'Без груп' };
+const QUICK = { all: 'Усі', mine: 'Мої', crit: 'Критичні', move: 'Переносимо', unchecked: 'Не перевірено' };
+const RENEW_F = { all: 'Усе', domain: 'Домени й сертифікати', sub: 'Підписки й сервери' };
+const ACC_F = { all: 'Усі', one: 'Одна людина', personal: 'Особиста пошта / картка', jobs: 'Задачі від особистих', no2fa: 'Без 2FA' };
+const RISK_F = { open: 'Відкриті', mine: 'Мої', auto: 'Від правил', closed: 'Закриті' };
+const SYS_TABS = { card: 'Коротко', res: 'Ресурси', acc: 'Акаунти', int: 'Зв’язки', risk: 'Ризики', hist: 'Журнал' };
+const TVIEWS = [{ k: 'dense', l: 'Щільна', d: 'Більше рядків на екрані' }, { k: 'clean', l: 'Простора', d: 'Легше читати' }];
+const NAV1 = [{ k: 'systems', l: 'Системи', i: 'server' }, { k: 'renew', l: 'Продовження', i: 'cal' }, { k: 'access', l: 'Доступи й відновлення', i: 'key' }, { k: 'risks', l: 'Ризики', i: 'alert' }];
+const NAV2 = [{ k: 'refs', l: 'Правила й довідники', i: 'book' }, { k: 'members', l: 'Доступ до реєстру', i: 'shield' }, { k: 'data', l: 'Імпорт і експорт', i: 'up' }];
+const COLS = [
+  { k: 'name', l: 'Система', w: 280 }, { k: 'criticality', l: 'Критичність', w: 120 }, { k: 'hosting', l: 'Де працює', w: 160 },
+  { k: 'owner_business', l: 'Власник', w: 150 }, { k: 'owner_tech', l: 'Тех. відповідальний', w: 160 }, { k: 'cost_month', l: '₴ / міс', w: 100, r: 1 },
+  { k: 'sso', l: 'Єдиний вхід', w: 150 }, { k: 'backup', l: 'Бекап', w: 120 }, { k: 'risks', l: 'Ризики', w: 80 },
+  { k: 'recommendation', l: 'Рішення', w: 140 }, { k: 'checked_at', l: 'Перевірено', w: 140 }];
+const DEF_COLS = ['name', 'criticality', 'hosting', 'owner_business', 'owner_tech', 'cost_month', 'sso', 'backup', 'risks', 'checked_at'];
+
+// поля картки системи; fact — у поля є статус «звідки знаємо»
+const SYS_F = [
+  { k: 'name', l: 'Назва' }, { k: 'purpose', l: 'Для чого', t: 'text' },
+  { k: 'criticality', l: 'Критичність', o: CRIT, n: 1 }, { k: 'status', l: 'Стан', o: STATUS },
+  { k: 'owner_business', l: 'Власник від бізнесу', list: 'dl-people', fact: 1 }, { k: 'owner_tech', l: 'Технічний відповідальний', list: 'dl-people', fact: 1 },
+  { k: 'hosting', l: 'Де працює', list: 'dl-host', fact: 1 }, { k: 'url', l: 'Адреса' },
+  { k: 'cost_month', l: 'Витрати, ₴ / міс', t: 'num', fact: 1 }, { k: 'backup', l: 'Бекап', o: BACKUP, fact: 1 },
+  { k: 'sso', l: 'Єдиний вхід', o: SSO }, { k: 'recommendation', l: 'Рішення', o: RECO },
+  { k: 'contractor', l: 'Підрядник / розробник', full: 1, list: 'dl-people' }, { k: 'users_who', l: 'Хто користується', full: 1 },
+  { k: 'stack', l: 'Технології', full: 1, fact: 1 }, { k: 'repo', l: 'Де код', full: 1, fact: 1 },
+  { k: 'personal_data', l: 'Персональні дані', o: { yes: 'Так', no: 'Ні', unk: 'Невідомо' }, full: 1 },
+  { k: 'recovery', l: 'Як відновити, якщо впаде', t: 'text', full: 1, fact: 1 },
+  { k: 'checked_at', l: 'Дата перевірки', t: 'date', full: 1 }, { k: 'notes', l: 'Примітки', t: 'text', full: 1 }];
+const FORMS = {
+  res: [{ k: 'system_id', l: 'Система', t: 'sys' }, { k: 'kind', l: 'Тип', o: RKIND, seg: 1 }, { k: 'name', l: 'Назва', ph: 'zenit-avto.ua, VPS-1, zenit_oblik…' },
+    { k: 'where', l: 'Де', ph: 'реєстратор, хостинг, дата-центр' }, { k: 'params', l: 'Параметри', ph: '2 CPU · 4 ГБ · 80 ГБ' },
+    { k: 'expires', l: 'Діє до', t: 'date' }, { k: 'cost_year', l: 'Вартість, ₴ / рік' }, { k: 'auto_renew', l: 'Автопродовження', o: { yes: 'Так', no: 'Ні', unk: 'Невідомо' }, seg: 1 }, { k: 'notes', l: 'Примітки', t: 'text' }],
+  acc: [{ k: 'service', l: 'Сервіс', ph: 'Render, реєстратор домену, Google Workspace…' }, { k: 'systems', l: 'Для яких систем', ph: 'через кому' },
+    { k: 'email_type', l: 'На яку пошту оформлено', o: EMAIL, seg: 1 }, { k: 'email_note', l: 'Чия саме', secret: 1, ph: 'наприклад: особиста пошта підрядника' },
+    { k: 'payment', l: 'Чим оплачується', o: PAY, seg: 1 }, { k: 'access', l: 'У кого є доступ', ph: 'ПІБ через кому', list: 'dl-people' },
+    { k: 'twofa', l: '2FA', o: FA, seg: 1 }, { k: 'recovery_where', l: 'Де зберігається доступ', secret: 1, ph: 'сейф, менеджер паролів компанії…', hint: 'Сам пароль сюди не пишемо — лише місце.' },
+    { k: 'personal_jobs', l: 'Задачі / ключі від особистої учетки', ph: 'cron, API-ключ, бот…' }, { k: 'renew_date', l: 'Наступна оплата', t: 'date' }, { k: 'cost_year', l: 'Вартість, ₴ / рік' }, { k: 'notes', l: 'Примітки', t: 'text' }],
+  int: [{ k: 'from', l: 'Звідки' }, { k: 'to', l: 'Куди' }, { k: 'method', l: 'Як', o: METHOD, seg: 1 }, { k: 'what', l: 'Що передається' }, { k: 'freq', l: 'Як часто', ph: 'щохвилини, раз на добу…' }, { k: 'notes', l: 'Примітки', t: 'text' }],
+  risk: [{ k: 'title', l: 'Ризик' }, { k: 'system_id', l: 'Система', t: 'sys' }, { k: 'level', l: 'Рівень', o: LEVEL, n: 1, seg: 1 }, { k: 'status', l: 'Статус', o: { open: 'Відкрито', work: 'В роботі', closed: 'Закрито', accepted: 'Прийнято' }, seg: 1 },
+    { k: 'owner', l: 'Відповідальний', list: 'dl-people' }, { k: 'due', l: 'Строк', t: 'date' }, { k: 'note', l: 'Що робимо / коментар', t: 'text' }]
+};
+const RULES = [
+  { k: 'one_person', l: 'Доступ до акаунта лише в однієї людини або ні в кого' },
+  { k: 'personal_email', l: 'Акаунт оформлено на особисту пошту або пошту підрядника' },
+  { k: 'personal_pay', l: 'Оплата з особистої картки' },
+  { k: 'ex_access', l: 'Доступ має звільнена людина' },
+  { k: 'no_backup', l: 'Критична або важлива система без перевіреного бекапу' },
+  { k: 'no_owner', l: 'У системи немає власника або технічного відповідального' },
+  { k: 'expiring', l: 'Домен, сертифікат або підписка спливає за 14 днів' },
+  { k: 'no_2fa', l: 'Немає 2FA на акаунті критичної системи' },
+  { k: 'personal_jobs', l: 'Задачі або ключі прив’язані до особистої учетки' }];
+const ROLE_TABLE = [
+  ['Системи, ресурси, зв’язки', 'бачить', 'бачить і змінює', 'бачить'],
+  ['Де зберігаються доступи, чия пошта', 'бачить', 'бачить і змінює', 'приховано'],
+  ['Ризики', 'бачить, призначає', 'веде', 'бачить'],
+  ['Експорт у Excel / PDF', 'так', 'так', 'ні'],
+  ['Хто має доступ до реєстру', 'керує', 'бачить', 'бачить'],
+  ['Паролі, ключі, токени', 'не зберігаються', 'не зберігаються', 'не зберігаються']];
+
+// ---------- аркуші Excel: рядок 1 — коди полів, рядок 2 — підписи ----------
+const SHEETS = {
+  systems: { key: 'name', f: ['id', 'name', 'purpose', 'criticality', 'status', 'owner_business', 'owner_tech', 'hosting', 'url', 'cost_month', 'backup', 'sso', 'recommendation', 'contractor', 'users_who', 'stack', 'repo', 'personal_data', 'recovery', 'checked_at', 'notes'] },
+  resources: { key: 'name', f: ['id', 'system', 'kind', 'name', 'where', 'params', 'expires', 'cost_year', 'auto_renew', 'notes'] },
+  accounts: { key: 'service', f: ['id', 'service', 'systems', 'email_type', 'email_note', 'payment', 'access', 'twofa', 'recovery_where', 'personal_jobs', 'renew_date', 'cost_year', 'notes'] },
+  integrations: { key: 'what', f: ['id', 'from', 'to', 'method', 'what', 'freq', 'notes'] },
+  risks: { key: 'title', f: ['id', 'system', 'title', 'level', 'status', 'owner', 'due', 'note'] },
+  people: { key: 'name', f: ['name', 'kind', 'pos'] }
+};
+const LABELS = { id: '№ (не змінювати)', system: 'Система', what: 'Що передається', from: 'Звідки', to: 'Куди', method: 'Як', freq: 'Як часто', kind: 'Тип', pos: 'Посада', title: 'Ризик', level: 'Рівень 1–4', status: 'Статус', owner: 'Відповідальний', due: 'Строк', note: 'Коментар' };
+[...SYS_F, ...FORMS.res, ...FORMS.acc].forEach((f) => { if (!LABELS[f.k]) LABELS[f.k] = f.l; });
+const CODES = { criticality: CRIT, status: { ...STATUS, open: 'Відкрито', work: 'В роботі', closed: 'Закрито', accepted: 'Прийнято' }, backup: BACKUP, sso: SSO, recommendation: RECO, kind: { ...RKIND, ...PKIND }, email_type: EMAIL, payment: PAY, twofa: FA, method: METHOD, level: LEVEL };
+
+// ---------- сервер ----------
+const CFG = window.ZA_CONFIG || {};
+const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
+const KEY = 'za-registry-v1';
+const token = () => { try { return localStorage.getItem('zacrm-token') || ''; } catch (e) { return ''; } };
+async function call(action, body) {
+  let r;
+  try { r = await fetch(API + '/web', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify(Object.assign({ action }, body || {})) }); }
+  catch (e) { throw Object.assign(new Error('Немає зв’язку з сервером'), { net: true }); }
+  let j = null; try { j = await r.json(); } catch (e) { }
+  if (!j) throw Object.assign(new Error('Немає зв’язку з сервером'), { net: true, status: r.status });
+  if (!j.success) throw Object.assign(new Error(j.error || 'Помилка'), { status: r.status });
+  return j.data || {};
+}
+const db = reactive({ systems: [], resources: [], accounts: [], integrations: [], risks: [], people: [], regPeople: [], emps: [], members: [], rules: {}, autoState: {}, log: [] });
+let UI0 = {}; try { UI0 = JSON.parse(localStorage.getItem(KEY + '-ui') || '{}'); } catch (e) { }
+
+// ---------- xlsx: запис (кілька аркушів) і читання ----------
+const XL = (() => {
+  const enc = new TextEncoder();
+  const T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const xe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function zip(files) {
+    const parts = [], cen = []; let off = 0;
+    const u16 = (n) => [n & 255, (n >>> 8) & 255], u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+    files.forEach((f) => { const nm = enc.encode(f.name), d = enc.encode(f.data), c = crc(d);
+      const hd = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(nm.length), u16(0));
+      parts.push(new Uint8Array(hd), nm, d); cen.push({ nm, c, len: d.length, off }); off += hd.length + nm.length + d.length; });
+    let cs = 0;
+    cen.forEach((x) => { const hd = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(x.c), u32(x.len), u32(x.len), u16(x.nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(x.off));
+      parts.push(new Uint8Array(hd), x.nm); cs += hd.length + x.nm.length; });
+    parts.push(new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(cen.length), u16(cen.length), u32(cs), u32(off), u16(0))));
+    return new Blob(parts, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  // sheets: [{ name, rows: [[v,...]], head: кількість рядків-заголовків, widths }]
+  function build(sheets) {
+    const files = [], ws = [];
+    sheets.forEach((s, i) => {
+      const rows = s.rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => { if (v == null || v === '') return ''; const ref = col(ci) + (ri + 1), st = ri < (s.head || 0) ? ` s="${ri === 0 ? 1 : 2}"` : '';
+        return typeof v === 'number' ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; }).join('')}</row>`).join('');
+      const cols = s.widths ? `<cols>${s.widths.map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+      const pane = s.head ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${s.head}" topLeftCell="A${s.head + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '';
+      files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData></worksheet>` });
+      ws.push(s.name);
+    });
+    const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ws.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><sz val="9"/><color rgb="FF8A8883"/><name val="Consolas"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE7D6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+    files.unshift({ name: '[Content_Types].xml', data: ct },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${ws.map((n, i) => `<sheet name="${xe(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+      { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${ws.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${ws.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: 'xl/styles.xml', data: styles });
+    return zip(files);
+  }
+  async function unzip(buf) {
+    const u = new Uint8Array(buf), dv = new DataView(buf), out = {};
+    let e = u.length - 22; while (e > 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e <= 0) throw new Error('Це не файл .xlsx');
+    let p = dv.getUint32(e + 16, true); const cnt = dv.getUint16(e + 10, true);
+    for (let i = 0; i < cnt; i++) {
+      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + csz);
+      if (!/\.xml$|\.rels$/.test(name)) continue;
+      let data = raw;
+      if (meth === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      out[name] = new TextDecoder().decode(data);
+    }
+    return out;
+  }
+  async function read(file) {
+    const f = await unzip(await file.arrayBuffer()), P = (s) => new DOMParser().parseFromString(s, 'application/xml');
+    const ss = f['xl/sharedStrings.xml'] ? [...P(f['xl/sharedStrings.xml']).getElementsByTagName('si')].map((si) => [...si.getElementsByTagName('t')].map((t) => t.textContent).join('')) : [];
+    const rels = {}; [...P(f['xl/_rels/workbook.xml.rels'] || '<r/>').getElementsByTagName('Relationship')].forEach((r) => { rels[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/'); });
+    const res = {};
+    [...P(f['xl/workbook.xml']).getElementsByTagName('sheet')].forEach((sh) => {
+      const xml = f[rels[sh.getAttribute('r:id')]]; if (!xml) return;
+      const rows = [];
+      [...P(xml).getElementsByTagName('row')].forEach((r) => { const ri = +r.getAttribute('r') - 1, row = [];
+        [...r.getElementsByTagName('c')].forEach((c) => { const ref = c.getAttribute('r').replace(/\d+/g, ''); let ci = 0; for (const ch of ref) ci = ci * 26 + ch.charCodeAt(0) - 64; ci--;
+          const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+          row[ci] = t === 's' ? ss[+v.textContent] : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map((x) => x.textContent).join('') : v ? v.textContent : ''; });
+        rows[ri] = row; });
+      res[sh.getAttribute('name')] = rows;
+    });
+    return res;
+  }
+  const save = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+  return { build, read, save };
+})();
+
+const app = createApp({
+  setup() {
+    const ui = reactive(Object.assign({ theme: 'light', railWide: true, tv: 'dense', grp: 'hosting', quick: 'all', q: '', kpi: '', kpiOpen: true,
+      f: { crit: [], host: [], sso: [], reco: [] }, sort: { k: '', dir: 1 }, cols: DEF_COLS.slice(), panelW: 540, fullCard: false,
+      renewF: 'all', accF: 'all', riskF: 'open', dragOver: false }, UI0, { q: '', kpi: '', dragOver: false }));
+    // gate: load — завантаження, ok — працюємо, login — немає сесії кабінету, denied — немає ролі, error — сервер недоступний
+    const gate = ref('load'), gateMsg = ref(''), meRaw = ref({ name: '', role: 'viewer' });
+    const session = computed(() => (gate.value === 'ok' ? { name: meRaw.value.name } : null));
+    const route = ref('systems'), pop = ref(null), toast = ref(''), imp = ref(null), busy = ref(false);
+    const panel = reactive({ type: null, id: null, tab: 'card', back: null });
+    const dr = ref(null), orig = ref(''), pending = ref(null), resizing = ref(false);
+    const pal = reactive({ on: false, q: '', i: 0 }), palIn = ref(null);
+    const accQ = ref(''), accRole = ref('viewer');
+
+    watch(() => JSON.stringify({ ...ui, q: '', kpi: '' }), (v) => { try { localStorage.setItem(KEY + '-ui', v); } catch (e) { } });
+    let tt = 0; const flash = (t) => { toast.value = t; clearTimeout(tt); tt = setTimeout(() => (toast.value = ''), 3200); };
+    const logPush = (l) => { if (l && l.id) db.log.unshift(l); if (db.log.length > 300) db.log.length = 300; };
+
+    // ---------- завантаження з сервера ----------
+    let bootAt = 0;
+    const apply = (d) => {
+      const fixN = (o) => { ['cost_month', 'cost_year'].forEach((k) => { if (o[k] != null && o[k] !== '') o[k] = +o[k]; }); return o; };
+      db.systems = (d.systems || []).map((s) => fixN({ ...s, facts: s.facts || {} }));
+      db.resources = (d.resources || []).map(fixN); db.accounts = (d.accounts || []).map(fixN);
+      db.integrations = d.integrations || []; db.risks = d.risks || [];
+      db.regPeople = d.people || []; db.emps = d.emps || [];
+      db.people = [...db.regPeople, ...(d.ex || []), ...db.emps];
+      db.members = d.members || []; db.autoState = d.auto_state || {}; db.log = d.log || [];
+      const rules = {}; RULES.forEach((r) => { rules[r.k] = Object.assign({ on: true, level: ['one_person', 'personal_email', 'ex_access', 'no_backup'].includes(r.k) ? 1 : 2 }, (d.rules || {})[r.k] || {}); });
+      db.rules = rules;
+      meRaw.value = d.me || meRaw.value; bootAt = Date.now();
+    };
+    const boot = async (silent) => {
+      if (!token()) { gate.value = 'login'; return; }
+      try { apply(await call('reg_boot')); gate.value = 'ok'; }
+      catch (e) {
+        if (e.status === 401) gate.value = 'login';
+        else if (e.status === 403) { gate.value = 'denied'; gateMsg.value = e.message; }
+        else if (!silent) { gate.value = gate.value === 'ok' ? 'ok' : 'error'; gateMsg.value = e.message; if (gate.value === 'ok') flash(e.message); }
+      }
+    };
+    // помилка запиту: сесія скінчилась — на екран входу; інше — показати
+    const fail = (e, d) => { if (e.status === 401) { gate.value = 'login'; return; } if (e.status === 403) { boot(true); } if (d) d.err = e.message; else flash(e.message); };
+
+    const me = computed(() => meRaw.value);
+    const can = computed(() => { const r = me.value.role; return { edit: r === 'editor' || r === 'boss', members: r === 'boss', export: r !== 'viewer', secrets: r !== 'viewer' }; });
+    const cabinetUrl = '../cabinet/';
+    const initials = (n) => String(n || '').split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+
+    // ---------- довідкові обчислення ----------
+    const sysName = (id) => (db.systems.find((s) => s.id === id) || {}).name;
+    const hostings = computed(() => [...new Set(db.systems.map((s) => s.hosting).filter(Boolean))].sort());
+    const ppl = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const accPeople = (a) => ppl(a.access);
+    const pkind = (n) => (db.people.find((p) => p.name === n) || {}).kind;
+    const leaveRisk = (a) => { const p = accPeople(a); if (p.some((x) => pkind(x) === 'ex')) return { lv: 1, t: 'Доступ у звільненого' };
+      if (!p.length) return { lv: 1, t: 'Доступу немає ні в кого' };
+      if (p.length === 1) return { lv: a.email_type === 'corp' ? 2 : 1, t: a.email_type === 'corp' ? 'Відновимо через пошту' : 'Втратимо доступ' };
+      return { lv: 4, t: 'Є заміна' }; };
+    const resOf = (id) => db.resources.filter((r) => r.system_id === id);
+    const accOf = (s) => db.accounts.filter((a) => ppl(a.systems).includes(s.name));
+    const intOf = (s) => db.integrations.filter((x) => x.from === s.name || x.to === s.name);
+
+    // автоматичні ризики — рахуються з даних, стан (закрито/прийнято) зберігається окремо
+    const autoRisks = computed(() => {
+      const out = [], R = db.rules, add = (rule, key, sys, title) => { if (!R[rule] || !R[rule].on) return; const st = db.autoState[key] || {};
+        out.push({ id: 'a:' + key, key, rule, auto: true, system_id: sys, title, level: R[rule].level, status: st.status || 'open', owner: st.owner || '', due: st.due || '', note: st.note || '', history: st.history || [] }); };
+      const sysByName = (n) => (db.systems.find((s) => s.name === n) || {}).id;
+      db.accounts.forEach((a) => { const sys = sysByName(ppl(a.systems)[0]), p = accPeople(a);
+        if (p.length <= 1) add('one_person', 'one:' + a.id, sys, `${a.service}: ${p.length ? 'доступ лише в однієї людини (' + p[0] + ')' : 'доступу немає ні в кого'}`);
+        if (a.email_type === 'personal' || a.email_type === 'foreign') add('personal_email', 'mail:' + a.id, sys, `${a.service}: оформлено на ${a.email_type === 'personal' ? 'особисту пошту' : 'пошту підрядника'}`);
+        if (a.payment === 'personal') add('personal_pay', 'pay:' + a.id, sys, `${a.service}: оплата з особистої картки`);
+        p.filter((x) => pkind(x) === 'ex').forEach((x) => add('ex_access', 'ex:' + a.id + ':' + x, sys, `${a.service}: доступ має ${x}`));
+        if (a.personal_jobs) add('personal_jobs', 'jobs:' + a.id, sys, `${a.service}: ${a.personal_jobs} — від особистої учетки`);
+        if (a.twofa === 'no' && ppl(a.systems).some((n) => (db.systems.find((s) => s.name === n) || {}).criticality <= 2)) add('no_2fa', '2fa:' + a.id, sys, `${a.service}: немає 2FA`);
+        if (a.renew_date && daysTo(a.renew_date) <= 14) add('expiring', 'acc-exp:' + a.id + ':' + a.renew_date, sys, `${a.service}: оплата ${daysTo(a.renew_date) < 0 ? 'прострочена' : 'до ' + dmy(a.renew_date)}`); });
+      db.systems.filter((s) => s.status !== 'off').forEach((s) => {
+        if (s.criticality <= 2 && s.backup !== 'ok') add('no_backup', 'bk:' + s.id, s.id, `${s.name}: ${s.backup === 'no' ? 'бекапу немає' : s.backup === 'manual' ? 'бекап лише вручну' : 'невідомо, чи є бекап'}`);
+        if (!s.owner_business || !s.owner_tech) add('no_owner', 'own:' + s.id, s.id, `${s.name}: немає ${!s.owner_business ? 'власника' : 'технічного відповідального'}`); });
+      db.resources.forEach((r) => { if (r.expires && daysTo(r.expires) <= 14) add('expiring', 'res-exp:' + r.id + ':' + r.expires, r.system_id, `${r.name}: ${daysTo(r.expires) < 0 ? 'прострочено ' + dmy(r.expires) : 'спливає ' + dmy(r.expires)}`); });
+      return out;
+    });
+    const allRisks = computed(() => [...db.risks, ...autoRisks.value]);
+    const overdue = (r) => r.due && r.status !== 'closed' && r.status !== 'accepted' && daysTo(r.due) < 0;
+    const isOpen = (r) => r.status === 'open' || r.status === 'work';
+    const risksOf = (s, all) => allRisks.value.filter((r) => r.system_id === s.id && (all || isOpen(r))).sort((a, b) => a.level - b.level);
+    const riskRows = (k) => allRisks.value.filter((r) => k === 'closed' ? !isOpen(r) : isOpen(r) && (k === 'open' || (k === 'auto' && r.auto) || (k === 'mine' && r.owner === session.value.name)))
+      .sort((a, b) => a.level - b.level || (a.due || '9').localeCompare(b.due || '9'));
+    const ruleName = (k) => (RULES.find((r) => r.k === k) || {}).l || '';
+
+    const FACT_ORDER = { ask: 0, unk: 1, said: 2, ok: 3 };
+    const sysFact = (s) => { const v = Object.values(s.facts || {}).map((f) => f.st); if (!s.checked_at && !v.length) return 'unk'; return v.sort((a, b) => FACT_ORDER[a] - FACT_ORDER[b])[0] || 'ok'; };
+
+    // ---------- таблиця систем ----------
+    const effCols = computed(() => COLS.filter((c) => ui.cols.includes(c.k)));
+    const costIdx = computed(() => effCols.value.findIndex((c) => c.k === 'cost_month'));
+    const tableMin = computed(() => effCols.value.reduce((a, c) => a + (c.w || 160), 0));
+    const KPI_F = {
+      all: () => true, crit: (s) => s.criticality === 1, noown: (s) => !s.owner_business || !s.owner_tech,
+      nobk: (s) => s.criticality <= 2 && s.backup !== 'ok' && s.status !== 'off', risk: (s) => risksOf(s).some((r) => r.level === 1), sso: (s) => s.sso === 'builtin' || s.sso === 'easy' };
+    const QF = { all: () => true, mine: (s) => [s.owner_business, s.owner_tech].includes(session.value.name), crit: (s) => s.criticality <= 2, move: (s) => s.recommendation === 'move' || s.recommendation === 'merge' || s.recommendation === 'off', unchecked: (s) => sysFact(s) !== 'ok' };
+    const sysRows = computed(() => {
+      const q = ui.q.trim().toLowerCase(), f = ui.f;
+      let r = db.systems.filter((s) => QF[ui.quick](s) && (!ui.kpi || KPI_F[ui.kpi](s))
+        && (!f.crit.length || f.crit.includes(s.criticality)) && (!f.host.length || f.host.includes(s.hosting))
+        && (!f.sso.length || f.sso.includes(s.sso)) && (!f.reco.length || f.reco.includes(s.recommendation))
+        && (!q || [s.name, s.purpose, s.url, s.owner_business, s.owner_tech, s.contractor, s.hosting, s.stack, ...resOf(s.id).map((x) => x.name)].join(' ').toLowerCase().includes(q)));
+      const k = ui.sort.k, d = ui.sort.dir;
+      if (k) r = r.slice().sort((a, b) => { const va = k === 'risks' ? risksOf(a).length : a[k], vb = k === 'risks' ? risksOf(b).length : b[k];
+        return (typeof va === 'number' || typeof vb === 'number' ? (+va || 0) - (+vb || 0) : String(va || '').localeCompare(String(vb || ''), 'uk')) * d; });
+      else r = r.slice().sort((a, b) => a.criticality - b.criticality || a.name.localeCompare(b.name, 'uk'));
+      return r;
+    });
+    const sysGroups = computed(() => {
+      if (ui.grp === 'none') return [{ key: 'all', title: '', rows: sysRows.value, cost: 0 }];
+      const key = (s) => ui.grp === 'hosting' ? (s.hosting || 'Не вказано') : ui.grp === 'crit' ? s.criticality : (s.owner_business || 'Без власника');
+      const m = new Map(); sysRows.value.forEach((s) => { const k = key(s); if (!m.has(k)) m.set(k, []); m.get(k).push(s); });
+      return [...m.entries()].map(([k, rows]) => ({ key: String(k), title: ui.grp === 'crit' ? L(CRIT[k]) : k, rows, cost: rows.reduce((a, s) => a + (+s.cost_month || 0), 0) }))
+        .sort((a, b) => ui.grp === 'crit' ? a.key - b.key : b.cost - a.cost);
+    });
+    const kpis = computed(() => {
+      const act = db.systems.filter((s) => s.status !== 'off'), K = (k, l, c) => { const rows = db.systems.filter(KPI_F[k]); return { k, l, c, n: rows.length, cost: rows.reduce((a, s) => a + (+s.cost_month || 0), 0) }; };
+      return [K('all', 'Усього систем', '#8A8883'), K('crit', 'Критичні', '#E8590C'), K('risk', 'З критичними ризиками', '#B23A0A'), K('nobk', 'Без надійного бекапу', '#F5A25D'), K('noown', 'Без відповідального', '#C9A227'), K('sso', 'Готові до єдиного входу', '#2F9E58')];
+    });
+    const quickCnt = (k) => db.systems.filter(QF[k]).length;
+    const sortBy = (k) => { if (ui.sort.k !== k) { ui.sort.k = k; ui.sort.dir = 1; } else if (ui.sort.dir === 1) ui.sort.dir = -1; else ui.sort.k = ''; };
+    const tgl = (arr, v) => { const i = arr.indexOf(v); i > -1 ? arr.splice(i, 1) : arr.push(v); };
+    const fltCount = computed(() => ui.f.crit.length + ui.f.host.length + ui.f.sso.length + ui.f.reco.length);
+    const fltChips = computed(() => { const o = [];
+      ui.f.crit.forEach((v) => o.push({ k: 'c' + v, l: L(CRIT[v]), rm: () => tgl(ui.f.crit, v) })); ui.f.host.forEach((v) => o.push({ k: 'h' + v, l: v, rm: () => tgl(ui.f.host, v) }));
+      ui.f.sso.forEach((v) => o.push({ k: 's' + v, l: L('Вхід') + ': ' + L(SSO[v]), rm: () => tgl(ui.f.sso, v) })); ui.f.reco.forEach((v) => o.push({ k: 'r' + v, l: L(RECO[v]), rm: () => tgl(ui.f.reco, v) }));
+      if (ui.kpi) { const k = kpis.value.find((x) => x.k === ui.kpi); o.push({ k: 'kpi', l: L(k.l), rm: () => (ui.kpi = '') }); }
+      if (ui.q) o.push({ k: 'q', l: '«' + ui.q + '»', rm: () => (ui.q = '') }); return o; });
+    const clearFilters = () => { ui.f = { crit: [], host: [], sso: [], reco: [] }; ui.kpi = ''; ui.q = ''; ui.quick = 'all'; };
+
+    // ---------- продовження ----------
+    const renewItems = computed(() => {
+      const out = [];
+      if (ui.renewF !== 'sub') db.resources.filter((r) => r.expires && (r.kind === 'domain' || r.kind === 'ssl')).forEach((r) => out.push({ key: 'r' + r.id, date: r.expires, name: r.name, sys: sysName(r.system_id), kind: RKIND[r.kind], cost: +r.cost_year || 0, warn: r.auto_renew === 'no' ? 'без автопродовження' : '', open: () => openRes(r) }));
+      if (ui.renewF !== 'domain') { db.resources.filter((r) => r.expires && r.kind !== 'domain' && r.kind !== 'ssl').forEach((r) => out.push({ key: 'r' + r.id, date: r.expires, name: r.name, sys: sysName(r.system_id), kind: RKIND[r.kind], cost: Math.round((+r.cost_year || 0) / 12), warn: '', open: () => openRes(r) }));
+        db.accounts.filter((a) => a.renew_date).forEach((a) => out.push({ key: 'a' + a.id, date: a.renew_date, name: a.service, sys: a.systems, kind: 'Підписка', cost: Math.round((+a.cost_year || 0) / 12), warn: a.payment === 'personal' ? 'особиста картка' : accPeople(a).length <= 1 ? 'одна людина' : '', open: () => openAcc(a) })); }
+      return out.map((x) => ({ ...x, days: daysTo(x.date), when: x.date ? dmy(x.date) + ' · ' + (daysTo(x.date) < 0 ? L('прострочено') : daysTo(x.date) === 0 ? L('сьогодні') : L('через') + ' ' + daysTo(x.date) + ' ' + L('дн.')) : '' })).sort((a, b) => a.days - b.days);
+    });
+    const renewCols = computed(() => {
+      const t = today(), cols = [{ k: 'soon', title: L('Прострочено і ≤ 30 днів'), color: '#E8590C', test: (x) => x.days <= 30 }];
+      for (let i = 1; i <= 3; i++) { const m = new Date(t.getFullYear(), t.getMonth() + i, 1), m2 = new Date(t.getFullYear(), t.getMonth() + i + 1, 1);
+        cols.push({ k: 'm' + i, title: L(MONTHS[m.getMonth()]) + ' ' + m.getFullYear(), color: '#F5A25D', test: (x) => x.days > 30 && new Date(x.date) >= m && new Date(x.date) < m2 }); }
+      cols.push({ k: 'later', title: L('Пізніше / інше'), color: '#8A8883', test: null });
+      const used = new Set();
+      return cols.map((c) => { const items = renewItems.value.filter((x) => !used.has(x.key) && (c.test ? c.test(x) : true)); items.forEach((x) => used.add(x.key)); return { ...c, items, sum: items.reduce((a, x) => a + x.cost, 0) }; });
+    });
+    const renewSoon = computed(() => renewItems.value.filter((x) => x.days <= 7).length);
+
+    // ---------- доступи ----------
+    const accRows = (k) => db.accounts.filter((a) => k === 'all' || (k === 'one' && accPeople(a).length <= 1) || (k === 'personal' && (a.email_type !== 'corp' || a.payment === 'personal'))
+      || (k === 'jobs' && a.personal_jobs) || (k === 'no2fa' && a.twofa !== 'yes')).sort((a, b) => leaveRisk(a).lv - leaveRisk(b).lv || a.service.localeCompare(b.service, 'uk'));
+
+    const navCnt = (k) => k === 'systems' ? { n: db.systems.filter((s) => s.status !== 'off').length } : k === 'renew' ? { n: renewItems.value.filter((x) => x.days <= 30).length, hot: renewSoon.value > 0 }
+      : k === 'access' ? { n: accRows('one').length, hot: accRows('one').length > 0 } : k === 'risks' ? { n: riskRows('open').length, hot: riskRows('open').some((r) => r.level === 1) } : { n: 0 };
+
+    // ---------- бічна панель (чернетка + захист незбережених змін) ----------
+    const clean = (o) => { const c = JSON.parse(JSON.stringify(o)); delete c.err; delete c.confirmDel; return JSON.stringify(c); };
+    const dirty = computed(() => !!dr.value && clean(dr.value) !== orig.value);
+    const guard = (fn) => { if (dirty.value) { pending.value = fn; return; } pending.value = null; fn(); };
+    const setDraft = (type, obj, extra) => { dr.value = JSON.parse(JSON.stringify(obj)); orig.value = clean(dr.value); panel.type = type; panel.id = obj.id || null; Object.assign(panel, { back: null }, extra || {}); };
+    const openSys = (s, tab) => guard(() => {
+      const o = s || { name: '', purpose: '', criticality: 3, status: 'work', owner_business: '', owner_tech: '', hosting: '', cost_month: '', backup: 'unk', sso: 'unk', recommendation: 'unk', personal_data: 'unk', facts: {}, history: [] };
+      const c = JSON.parse(JSON.stringify(o)); c.facts = c.facts || {}; fillFacts(c);
+      setDraft('sys', c); orig.value = clean(dr.value); panel.tab = tab || 'card'; if (!s) ui.fullCard = false; });
+    const fillFacts = (c) => { SYS_F.filter((f) => f.fact).forEach((f) => { if (!c.facts[f.k]) c.facts[f.k] = { st: c[f.k] !== '' && c[f.k] != null && c[f.k] !== 'unk' ? 'said' : 'unk', src: '' }; }); return c; };
+    const backTo = () => panel.type === 'sys' && dr.value && dr.value.id ? { id: dr.value.id, tab: panel.tab } : null;
+    const blank = { res: () => ({ system_id: '', kind: 'domain', name: '', where: '', params: '', expires: '', cost_year: '', auto_renew: 'unk', notes: '', history: [] }),
+      acc: () => ({ service: '', systems: '', email_type: 'corp', email_note: '', payment: 'company', access: '', twofa: 'unk', recovery_where: '', personal_jobs: '', renew_date: '', cost_year: '', notes: '', history: [] }),
+      int: () => ({ from: '', to: '', method: 'api', what: '', freq: '', notes: '', history: [] }),
+      risk: () => ({ title: '', system_id: '', level: 2, status: 'open', owner: '', due: '', note: '', history: [] }) };
+    const openItem = (type, obj, preset) => { const b = backTo(); guard(() => { const o = obj || Object.assign(blank[type](), preset || {}); setDraft(type, o, { back: b }); }); };
+    const openRes = (r) => openItem('res', r, { system_id: dr.value && panel.type === 'sys' ? dr.value.id : '' });
+    const openAcc = (a, sysN) => openItem('acc', a, { systems: sysN || '' });
+    const openInt = (x, sysN) => openItem('int', x, { from: sysN || '' });
+    const openRisk = (r, sysId) => openItem('risk', r, { system_id: sysId || '' });
+    const openMember = () => guard(() => { dr.value = null; panel.type = 'member'; panel.back = null; accQ.value = ''; });
+    const goBack = () => { const b = panel.back; guard(() => { const s = db.systems.find((x) => x.id === b.id); if (s) openSys(s, b.tab); }); };
+    const closePanel = () => guard(() => { panel.type = null; dr.value = null; });
+    const revert = () => { dr.value = JSON.parse(orig.value); };
+    const resolvePending = async (how) => { const fn = pending.value; pending.value = null;
+      if (how === 'save') { const ok = panel.type === 'sys' ? await saveSys(true) : await saveItem(true); if (!ok) return; }
+      else if (how === 'drop') revert();
+      fn(); };
+    const panelTitle = computed(() => { const d = dr.value; if (panel.type === 'member') return L('Надати доступ');
+      if (!d) return ''; const T = { sys: ['Нова система', d.name], res: ['Новий ресурс', d.name], acc: ['Новий акаунт', d.service], int: ['Новий зв’язок', d.what || (d.from + ' → ' + d.to)], risk: ['Новий ризик', d.title] }[panel.type];
+      return d.id ? T[1] : L(T[0]); });
+    const widen = () => { ui.panelW = ui.panelW > 700 ? 540 : Math.min(1000, window.innerWidth - 140); };
+    const startResize = (e) => { e.preventDefault(); resizing.value = true;
+      const mv = (ev) => { ui.panelW = Math.max(400, Math.min(1000, window.innerWidth - ev.clientX)); };
+      const up = () => { resizing.value = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); };
+
+    const fact = (k) => dr.value.facts[k];
+    // ---------- історія й журнал: сервер зберігає {поле: [було, стало]}, тут — людський текст ----------
+    const FIELDS = { systems: SYS_F, resources: FORMS.res, accounts: FORMS.acc, integrations: FORMS.int, risks: FORMS.risk,
+      people: [{ k: 'name', l: 'ПІБ' }, { k: 'kind', l: 'Хто', o: PKIND }, { k: 'pos', l: 'Посада / роль' }] };
+    const KIND_OF = { sys: 'systems', res: 'resources', acc: 'accounts', int: 'integrations', risk: 'risks' };
+    const ENT = { systems: 'система', resources: 'ресурс', accounts: 'акаунт', integrations: 'зв’язок', risks: 'ризик', people: 'людина', members: 'доступ', rules: 'правила', excel: 'Excel' };
+    const showVal = (f, v) => { if (v === null || v === undefined || v === '') return '—'; if (f && f.o) return L(f.o[v] || v); if (f && f.t === 'sys') return sysName(+v) || '—';
+      if (f && f.t === 'date') return dmy(v); if (f && (f.k === 'cost_month' || f.k === 'cost_year')) return money(v); return String(v); };
+    const histText = (h, kind) => {
+      if (h.text) return h.text;
+      if (h.op === 'create') return L('Створено');
+      if (h.op === 'import' && Object.values(h.ch || {}).every((v) => !Array.isArray(v) || v[0] == null || v[0] === '')) return L('Створено імпортом з Excel');
+      const fs = FIELDS[kind] || FORMS.risk, ch = h.ch || {}, out = [];
+      Object.keys(ch).forEach((k) => {
+        if (k === 'facts') { Object.keys(ch.facts || {}).forEach((fk) => { const f = fs.find((x) => x.k === fk); out.push(`${L('Статус факту')} «${L(f ? f.l : fk)}»: ${L(FACT[ch.facts[fk][0]] || '—')} → ${L(FACT[ch.facts[fk][1]] || '—')}`); }); return; }
+        const f = fs.find((x) => x.k === k) || (k === 'status' ? { k, l: 'Статус', o: RSTAT } : { k, l: LABELS[k] || k });
+        out.push(f.secret ? `${L(f.l)}: ${L('змінено')}` : `${L(f.l)}: ${showVal(f, ch[k][0])} → ${showVal(f, ch[k][1])}`);
+      });
+      return (h.op === 'import' ? L('Імпорт з Excel') + (out.length ? ': ' : '') : '') + out.join('; ');
+    };
+    const logText = (l) => {
+      const nm = l.name ? `«${l.name}»` : '';
+      if (l.op === 'create') return `${L('Додано')} ${L(ENT[l.entity] || l.entity)} ${nm}`;
+      if (l.op === 'delete') return `${L('Видалено')} ${L(ENT[l.entity] || l.entity)} ${nm}`;
+      if (l.op === 'update' || l.op === 'import') { const fs = FIELDS[l.entity] || [];
+        if (l.entity === 'excel') return `${L('Імпорт з Excel')} ${nm}: ${(l.fields || [])[0] || 0} ${L('записів')}`;
+        return `${l.op === 'import' ? L('Імпорт') + ' · ' : ''}${L(ENT[l.entity] || l.entity)} ${nm}${(l.fields || []).length ? ': ' + l.fields.map((k) => k === 'facts' ? L('статус факту') : L((fs.find((f) => f.k === k) || { l: LABELS[k] || k }).l)).join(', ') : ''}`; }
+      if (l.op === 'access') { const f = (l.fields || [])[0]; return f === 'removed' ? `${L('Забрано доступ')}: ${l.name}` : f === 'dismissed' ? `${L('Звільнений — доступ знято')}: ${l.name}` : `${L('Доступ')}: ${l.name} — ${L(ROLE[f] || f)}`; }
+      if (l.op === 'auto') return `${L('Ризик від правила')} ${nm}`;
+      if (l.op === 'rules') return L('Змінено правила автоматичних ризиків');
+      if (l.op === 'export') return L('Вивантаження в Excel / PDF');
+      return `${l.op} ${nm}`;
+    };
+
+    // ---------- збереження ----------
+    const payload = (d, kind) => { const o = { id: d.id || null, updated_at: d.updated_at || null };
+      FIELDS[kind].forEach((f) => { if (f.secret && !can.value.secrets) return; o[f.k] = d[f.k]; });
+      if (kind === 'systems') {   // статуси факту: зберігаємо лише ті, що вже були або змінені (автопідставлені «зі слів / немає даних» — ні)
+        const saved = (db.systems.find((s) => s.id === d.id) || {}).facts || {}, auto = fillFacts({ ...d, facts: {} }).facts; o.facts = {};
+        Object.keys(d.facts || {}).forEach((k) => { if (saved[k] || JSON.stringify(d.facts[k]) !== JSON.stringify(auto[k])) o.facts[k] = d.facts[k]; }); }
+      return o; };
+    const putLocal = (kind, item) => { const arr = db[kind], i = arr.findIndex((x) => x.id === item.id);
+      ['cost_month', 'cost_year'].forEach((k) => { if (item[k] != null && item[k] !== '') item[k] = +item[k]; });
+      if (i > -1) arr.splice(i, 1, item); else arr.push(item); };
+    const saveSys = async (silent) => {
+      const d = dr.value; d.err = '';
+      if (!d.name || !d.name.trim()) { d.err = L('Вкажіть назву системи'); panel.tab = 'card'; return false; }
+      if (busy.value) return false; busy.value = true;
+      try {
+        const old = d.id ? db.systems.find((s) => s.id === d.id) : null;
+        const r = await call('reg_save', { kind: 'systems', item: payload(d, 'systems') });
+        const it = fillFacts({ ...r.item, facts: r.item.facts || {} }); putLocal('systems', JSON.parse(JSON.stringify(it))); logPush(r.log);
+        if (old && old.name !== it.name) boot(true);           // назва змінилась — сервер оновив посилання в акаунтах і зв'язках
+        if (panel.type === 'sys' && dr.value === d) { dr.value = it; orig.value = clean(it); panel.id = it.id; }
+        if (!silent) flash(L('Збережено')); return true;
+      } catch (e) { fail(e, d); return false; } finally { busy.value = false; }
+    };
+    const saveItem = async (silent) => {
+      const d = dr.value, t = panel.type; d.err = '';
+      const need = { res: ['name', 'Вкажіть назву ресурсу'], acc: ['service', 'Вкажіть сервіс'], int: ['what', 'Вкажіть, що передається'], risk: ['title', 'Опишіть ризик'] }[t];
+      if (!d.auto && !String(d[need[0]] || '').trim()) { d.err = L(need[1]); return false; }
+      if (t === 'res' && !d.system_id) { d.err = L('Оберіть систему'); return false; }
+      if (busy.value) return false; busy.value = true;
+      try {
+        if (d.auto) {
+          const r = await call('reg_auto', { key: d.key, title: d.title, status: d.status, owner: d.owner, due: d.due || null, note: d.note });
+          db.autoState[d.key] = r.state; logPush(r.log);
+          const it = { ...d, history: r.state.history || [] }; delete it.err; if (dr.value === d) { dr.value = it; orig.value = clean(it); }
+        } else {
+          const kind = KIND_OF[t], r = await call('reg_save', { kind, item: payload(d, kind) });
+          const it = r.item; putLocal(kind, JSON.parse(JSON.stringify(it))); logPush(r.log);
+          if (dr.value === d) { dr.value = it; orig.value = clean(it); panel.id = it.id; }
+        }
+        if (!silent) flash(L('Збережено')); return true;
+      } catch (e) { fail(e, d); return false; } finally { busy.value = false; }
+    };
+    const del = async (kind, d) => {
+      if (busy.value) return; busy.value = true;
+      try { const r = await call('reg_delete', { kind, id: d.id }); logPush(r.log); return true; }
+      catch (e) { fail(e, d); return false; } finally { busy.value = false; }
+    };
+    const delSys = async () => { const d = dr.value; if (!(await del('systems', d))) return;
+      db.systems = db.systems.filter((s) => s.id !== d.id); db.resources = db.resources.filter((r) => r.system_id !== d.id); db.risks = db.risks.filter((r) => r.system_id !== d.id);
+      dr.value = null; panel.type = null; flash(L('Систему видалено')); };
+    const delItem = async () => { const d = dr.value, kind = KIND_OF[panel.type]; if (!(await del(kind, d))) return;
+      db[kind] = db[kind].filter((x) => x.id !== d.id); const b = panel.back; dr.value = null; panel.type = null; flash(L('Видалено'));
+      if (b) { const s = db.systems.find((x) => x.id === b.id); if (s) openSys(s, b.tab); } };
+    const tabCnt = (k) => { const d = dr.value; if (!d || !d.id) return 0; return k === 'res' ? resOf(d.id).length : k === 'acc' ? accOf(d).length : k === 'int' ? intOf(d).length : k === 'risk' ? risksOf(d).length : 0; };
+    const saveRules = async () => { try { const r = await call('reg_rules', { rules: db.rules }); logPush(r.log); flash(L('Правила збережено')); } catch (e) { fail(e); } };
+
+    // ---------- доступ до реєстру ----------
+    const memberCandidates = computed(() => { const q = accQ.value.trim().toLowerCase(); if (q.length < 2) return [];
+      return db.emps.filter((e) => !db.members.some((m) => m.emp_id === e.id) && (e.name + ' ' + e.pos).toLowerCase().includes(q)).slice(0, 30); });
+    const memberCall = async (act, body, msg) => { try { const r = await call(act, body); if (r.members) db.members = r.members; logPush(r.log); if (act === 'reg_member_del') db.members = db.members.filter((m) => m.emp_id !== body.emp_id);
+      if (me.value.implicit) meRaw.value = { ...me.value, implicit: false }; flash(L(msg)); } catch (e) { fail(e); } };
+    const addMember = (e) => memberCall('reg_member_set', { emp_id: e.id, role: accRole.value }, 'Доступ надано');
+    const setRole = (m, r) => { if (m.role !== r) memberCall('reg_member_set', { emp_id: m.emp_id, role: r }, 'Роль змінено'); };
+    const removeMember = (m) => { if (confirm(L('Забрати доступ до реєстру') + ': ' + m.name + '?')) memberCall('reg_member_del', { emp_id: m.emp_id }, 'Доступ забрано'); };
+    const addPerson = async () => { const n = prompt(L('ПІБ або назва підрядника')); if (!n || !n.trim()) return;
+      try { const r = await call('reg_save', { kind: 'people', item: { name: n.trim(), kind: 'contractor' } }); db.regPeople.push(r.item); db.people.unshift(r.item); logPush(r.log); flash(L('Додано')); } catch (e) { fail(e); } };
+    const refPeople = computed(() => { const used = new Set(); db.systems.forEach((s) => [s.owner_business, s.owner_tech, s.contractor].forEach((x) => x && used.add(x)));
+      db.accounts.forEach((a) => accPeople(a).forEach((x) => used.add(x))); db.risks.forEach((r) => r.owner && used.add(r.owner));
+      return db.people.filter((p) => p.kind !== 'emp' || used.has(p.name)); });
+
+    // ---------- Excel ----------
+    const toRow = (k, o) => SHEETS[k].f.map((f) => f === 'system' ? (sysName(o.system_id) || '') : o[f] ?? '');
+    const exportXlsx = (empty) => {
+      const coll = { systems: db.systems, resources: db.resources, accounts: db.accounts, integrations: db.integrations, risks: db.risks, people: db.regPeople };
+      const sheets = Object.keys(SHEETS).map((k) => ({ name: k, head: 2, widths: SHEETS[k].f.map((f) => f === 'id' ? 8 : ['purpose', 'recovery', 'notes', 'note', 'title'].includes(f) ? 40 : 20),
+        rows: [SHEETS[k].f, SHEETS[k].f.map((f) => LABELS[f] || f), ...(empty ? [] : coll[k].map((o) => toRow(k, o)))] }));
+      const lists = [['field', 'code', 'Значення'], ...Object.entries(CODES).flatMap(([f, o]) => Object.entries(o).map(([c, v]) => [f, c, v]))];
+      sheets.push({ name: 'довідка', head: 1, widths: [18, 14, 40], rows: lists });
+      if (!empty) sheets.unshift({ name: 'зведення', head: 1, widths: [34, 14], rows: [['Показник', 'Значення'], ...kpis.value.map((k) => [k.l, k.n]), ['Витрати на всі системи, ₴/міс', db.systems.reduce((a, s) => a + (+s.cost_month || 0), 0)], ['Відкритих ризиків', riskRows('open').length], ['Вивантажено', dmy(iso(Date.now())) + ' · ' + session.value.name]] });
+      XL.save(empty ? 'Reestr_shablon.xlsx' : `Reestr_infrastruktury_${iso(Date.now())}.xlsx`, XL.build(sheets));
+      if (!empty) call('reg_export', { what: 'excel' }).then((r) => logPush(r)).catch(() => {}); flash(empty ? L('Шаблон завантажено') : L('Файл завантажено'));
+    };
+    const readFile = async (file) => {
+      if (!file || !can.value.edit) return;
+      try {
+        const book = await XL.read(file), sheets = [], plan = [];
+        Object.keys(SHEETS).forEach((k) => {
+          const rows = book[k]; if (!rows || !rows[0]) return;
+          const codes = rows[0].map((c) => String(c || '').trim()), st = { k, add: 0, upd: 0, same: 0, err: [] };
+          const key = SHEETS[k].key, coll = { systems: 'systems', resources: 'resources', accounts: 'accounts', integrations: 'integrations', risks: 'risks', people: 'regPeople' }[k];
+          rows.slice(2).forEach((r, i) => { if (!r || !r.some((v) => String(v ?? '').trim())) return;
+            const o = {}; codes.forEach((c, j) => { if (c && SHEETS[k].f.includes(c)) o[c] = String(r[j] ?? '').trim(); });
+            const line = i + 3;
+            if (!o[key]) { st.err.push(`${L('рядок')} ${line}: ${L('порожнє поле')} ${key}`); return; }
+            const bad = Object.keys(CODES).filter((f) => o[f] !== undefined && o[f] !== '' && !(o[f] in CODES[f]) && !(k === 'risks' && f === 'status' && o[f] in CODES.status));
+            if (bad.length) { st.err.push(`${L('рядок')} ${line}: ${bad.map((f) => f + '=' + o[f]).join(', ')}`); return; }
+            ['criticality', 'level'].forEach((f) => { if (o[f] !== undefined) o[f] = +o[f] || (f === 'level' ? 2 : 3); });
+            ['cost_month', 'cost_year'].forEach((f) => { if (o[f] !== undefined && o[f] !== '') o[f] = +String(o[f]).replace(/\s/g, '').replace(',', '.') || 0; });
+            ['checked_at', 'expires', 'renew_date', 'due'].forEach((f) => { if (o[f] && /^\d{5}$/.test(o[f])) o[f] = iso(Date.UTC(1899, 11, 30) + o[f] * DAY); if (o[f] && /^\d\d\.\d\d\.\d{4}$/.test(o[f])) o[f] = o[f].split('.').reverse().join('-'); });
+            if (k === 'people' && o.kind === 'emp') { st.same++; return; }   // співробітники беруться з «обліку», не імпортуються
+            if (o.system !== undefined) { const sn = book.systems && book.systems[0] ? book.systems[0].map((c) => String(c || '').trim()).indexOf('name') : -1;
+              const s = db.systems.find((x) => x.name === o.system) || (sn > -1 && (book.systems || []).slice(2).some((rr) => rr && String(rr[sn] || '').trim() === o.system));
+              if (!s && o.system) { st.err.push(`${L('рядок')} ${line}: ${L('немає системи')} «${o.system}»`); return; } }
+            const ex = db[coll].find((x) => (o.id && String(x.id) === o.id) || x[key] === o[key]);
+            if (!ex) st.add++; else if (Object.keys(o).every((f) => f === 'id' ? true : String(ex[f] ?? '') === String(o[f]) || (f === 'system' ? sysName(ex.system_id) === o[f] : false))) { st.same++; return; } else st.upd++;
+            plan.push({ kind: k, ex, o }); });
+          sheets.push(st); });
+        if (!sheets.length) throw new Error(L('У файлі немає аркушів реєстру (systems, resources, accounts…)'));
+        imp.value = { sheets, plan, file: file.name };
+      } catch (e) { flash(L('Не вдалося прочитати файл') + ': ' + e.message); }
+    };
+    const applyImport = async () => {
+      if (busy.value) return; busy.value = true;
+      const order = ['systems', 'people', 'resources', 'accounts', 'integrations', 'risks'];
+      const items = order.flatMap((k) => imp.value.plan.filter((p) => p.kind === k).map(({ ex, o }) => {
+        const item = { ...o }; if (ex) item.id = ex.id; else delete item.id; return { kind: k, item }; }));
+      try { const d = await call('reg_import', { file: imp.value.file, items }); apply(d); flash(L('Імпортовано записів') + ': ' + items.length); imp.value = null; }
+      catch (e) { if (e.status === 401) gate.value = 'login'; else flash(e.message); } finally { busy.value = false; }
+    };
+    const backup = () => { if (!can.value.export) return; XL.save(`Reestr_kopiya_${iso(Date.now())}.json`, new Blob([JSON.stringify({ v: 2, at: new Date().toISOString(), systems: db.systems, resources: db.resources, accounts: db.accounts, integrations: db.integrations, risks: db.risks, people: db.regPeople, members: db.members, rules: db.rules, auto_state: db.autoState }, null, 1)], { type: 'application/json' }));
+      call('reg_export', { what: 'json' }).then((r) => logPush(r)).catch(() => {}); };
+    const printView = () => { pop.value = null; call('reg_export', { what: 'pdf' }).then((r) => logPush(r)).catch(() => {}); setTimeout(() => window.print(), 50); };
+
+    // ---------- Ctrl+K ----------
+    const palItems = computed(() => { const q = pal.q.trim().toLowerCase(), out = [], m = (s) => !q || String(s).toLowerCase().includes(q);
+      const g = (grp, arr) => arr.slice(0, 6).forEach((x, i) => out.push({ ...x, grp: i === 0 ? grp : '' }));
+      g('Системи', db.systems.filter((s) => m(s.name + ' ' + s.purpose + ' ' + s.url)).map((s) => ({ key: 's' + s.id, t: s.name, s: s.hosting, icon: 'server', go: () => { palJump = true; location.hash = 'systems'; openSys(s); } })));
+      g('Акаунти', db.accounts.filter((a) => m(a.service + ' ' + a.systems)).map((a) => ({ key: 'a' + a.id, t: a.service, s: a.systems, icon: 'key', go: () => openAcc(a) })));
+      g('Ресурси', db.resources.filter((r) => m(r.name + ' ' + r.where)).map((r) => ({ key: 'r' + r.id, t: r.name, s: sysName(r.system_id), icon: 'cal', go: () => openRes(r) })));
+      g('Люди', db.people.filter((p) => q && m(p.name)).map((p) => ({ key: 'p' + p.name, t: p.name, s: L('показати системи'), icon: 'users', go: () => { location.hash = 'systems'; ui.q = p.name.split(' ')[0]; } })));
+      g('Розділи', [...NAV1, ...NAV2].filter((n) => m(L(n.l))).map((n) => ({ key: 'n' + n.k, t: L(n.l), s: '', icon: n.i, go: () => { location.hash = n.k; } })));
+      return out; });
+    const palGo = (it) => { if (!it) return; pal.on = false; it.go(); };
+    watch(() => pal.q, () => (pal.i = 0));
+
+    const onHash = () => { const h = location.hash.slice(1), r = [...NAV1, ...NAV2].some((n) => n.k === h) ? h : 'systems'; if (r !== route.value && panel.type && !palJump) guard(() => { panel.type = null; dr.value = null; }); palJump = false; route.value = r; };
+    let palJump = false;
+    onMounted(() => { onHash(); window.addEventListener('hashchange', onHash); boot();
+      // без постійного опитування: дані оновлюються, коли повертаєтесь на вкладку (не частіше ніж раз на 2 хв) і немає незбереженої чернетки
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gate.value === 'ok' && !dirty.value && !busy.value && Date.now() - bootAt > 120000) boot(true); });
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && session.value) { e.preventDefault(); pal.on = true; pal.q = ''; nextTick(() => palIn.value && palIn.value.focus()); }
+        else if (e.key === 'Escape' && !pal.on) { if (pop.value) pop.value = null; else if (panel.type) closePanel(); }
+        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dr.value && can.value.edit) { e.preventDefault(); if (panel.type === 'sys') saveSys(); else if (panel.type !== 'member') saveItem(); } });
+      window.addEventListener('beforeunload', (e) => { if (dirty.value) { e.preventDefault(); e.returnValue = ''; } }); });
+
+    return { db, ui, L, LANG, LOGO, ROLE, CRIT, STATUS, SSO, SSO_HINT, RECO, BACKUP, FACT, FACT_HINT, RKIND, EMAIL, PAY, FA, METHOD, LEVEL, RSTAT, PKIND, GROUPS, QUICK, RENEW_F, ACC_F, RISK_F, SYS_TABS, TVIEWS, NAV1, NAV2, COLS, SYS_F, FORMS, RULES, ROLE_TABLE,
+      session, me, can, initials, route, pop, toast, imp, panel, dr, pending, resizing, pal, palIn, palItems, palGo, accQ, accRole, window,
+      money, dmy, daysTo, fmtTs: (t) => new Date(t).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      sysName, hostings, accPeople, leaveRisk, resOf, accOf, intOf, autoRisks, risksOf, riskRows, overdue, ruleName, sysFact, effCols, costIdx, quickCnt, tableMin, sysRows, sysGroups, kpis, sortBy, tgl, fltCount, fltChips, clearFilters,
+      renewCols, renewSoon, accRows, navCnt, dirty, openSys, openRes, openAcc, openInt, openRisk, openMember, goBack, closePanel, revert, resolvePending, panelTitle, widen, startResize, fact, saveSys, saveItem, delSys, delItem, tabCnt,
+      memberCandidates, addMember, setRole, removeMember, addPerson, exportXlsx, readFile, applyImport, backup, printView, saveRules, refPeople,
+      gate, gateMsg, boot, busy, cabinetUrl, histText, logText, KIND_OF };
+  }
+});
+app.component('ic', {
+  props: { n: String, s: { type: Number, default: 18 } },
+  setup() { return { I: ICONS }; },
+  template: '<svg :width="s" :height="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="I[n]"></svg>'
+});
+app.mount('#app');
+
+</script>
+</body>
+</html>
