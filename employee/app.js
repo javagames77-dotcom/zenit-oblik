@@ -185,7 +185,7 @@
     if (tab === 'drv' && !(window.ZACRM && ZACRM.driverView && !S.pending && ZACRM.isDriverTab())) tab = 'code';
     ({ code: viewCode, hist: viewHist, prof: viewProf, tasks: v => ZACRM.tasksView(v, S), chats: v => ZACRM.chatsView(v, S), team: v => ZACRM.teamView(v, S), drv: v => ZACRM.driverView(v, S) })[tab](document.getElementById('scr'));
     if (window.ZACRM && ZACRM.teamMe && !S.pending && !headChecked) { headChecked = true; ZACRM.teamMe(S).then(u => { if (!u) return; const h = ZACRM.isHead(u) ? '1' : '0'; if (h !== (headFlag() ? '1' : '0')) { try { localStorage.setItem('zacrm-head', h); } catch (e) {} renderMain(); } }); }
-    if (window.ZACRM && ZACRM.driverCheck && !S.pending && !drvChecked) { drvChecked = true; ZACRM.driverCheck(S).then(ch => { if (ch) { if (ZACRM.isDriverTab() && tab === 'code' && !location.hash) tab = 'drv'; renderMain(); } }); }
+    if (window.ZACRM && ZACRM.driverCheck && !S.pending && !drvChecked) { drvChecked = true; ZACRM.driverCheck(S).then(ch => { if (ch) { if (ZACRM.isDriverTab() && tab === 'code' && (!location.hash || /^#drv/.test(location.hash))) tab = 'drv'; renderMain(); } }); }
     if (window.ZACRM && ZACRM.tasksBadge && tab !== 'tasks') ZACRM.tasksBadge(S);
     if (window.ZACRM && ZACRM.chatsBadge && tab !== 'chats' && !S.pending) ZACRM.chatsBadge(S);
     if (window.ZACRM && ZACRM.mgrCheck && !S.pending) setTimeout(() => ZACRM.mgrCheck(S), 1500);

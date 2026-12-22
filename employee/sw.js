@@ -1,5 +1,5 @@
 // Service worker PWA сотрудника: экран с кодом открывается без интернета
-const CACHE = 'za-emp-v26';
+const CACHE = 'za-emp-v28';
 const FILES = ['./', './index.html', './app.js', './crm.js', './crm-tasks.js', './crm-team.js', './crm-chats.js', './crm-mgr.js', './crm-driver.js', './manifest.webmanifest',
   '../shared/config.js', '../shared/i18n.js', '../shared/ui.js', '../shared/ui.css', '../shared/api.js',
   '../shared/zacrm-media.js', '../shared/zachat.js', '../shared/vendor/qrcode.js', '../shared/vendor/jsQR.js', '../shared/logo.svg', '../shared/icon-192.png'];
@@ -30,7 +30,7 @@ self.addEventListener('push', e => {
     if (n.chat_id) return self.registration.showNotification('Зеніт-Авто', Object.assign({ body: n.text, tag: 'zachat-' + n.chat_id, renotify: true,
       data: { url: './#chat-' + n.chat_id } }, opt));
     return self.registration.showNotification('Зеніт-Авто', Object.assign({ body: n.text + (unread > 1 ? ' (+' + (unread - 1) + ')' : ''), tag: 'zacrm', renotify: true,
-      data: { url: n.task_id ? './#tasks-' + n.task_id : (/^(Новий рейс|Новый рейс)/.test(n.text || '') ? './#drv' : './#tasks') } }, opt));
+      data: { url: n.task_id ? './#tasks-' + n.task_id : (/^(Новий рейс|Адреси й суми)/.test(n.text || '') ? './#drv' : './#tasks') } }, opt));
   })());
 });
 self.addEventListener('notificationclick', e => {

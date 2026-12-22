@@ -1,14 +1,14 @@
-// Зеніт-Авто · CRM · кабінет · Водії і склад · v1.0
+// Зеніт-Авто · CRM · кабінет · Водії і склад · v1.1
 // Хто водій (вкладка «Рейси» в застосунку) і хто комірник (вкладка «Талони»). Видає керівництво, кадри або адміністратор.
 (function () {
   'use strict';
   const TX = {
-    uk: { title: 'Водії і склад', lead: 'Роль водія відкриває в застосунку працівника вкладку «Рейси», роль комірника — «Талони» (фото талону на завантаження). Працівник має бути з активованим застосунком.',
-          add: 'Додати працівника', name: 'Працівник', driver: 'Водій', storekeeper: 'Комірник', app: 'Застосунок', app_on: 'активовано', app_off: 'не активовано',
+    uk: { title: 'Водії і склад', lead: 'Роль водія відкриває в застосунку працівника вкладку «Рейси», роль комірника — «Талони» (фото талону на завантаження). Логіст отримує сповіщення, коли для талону немає маршрутного листа. Працівник має бути з активованим застосунком.',
+          add: 'Додати працівника', name: 'Працівник', driver: 'Водій', storekeeper: 'Комірник', logist: 'Логіст', app: 'Застосунок', app_on: 'активовано', app_off: 'не активовано',
           empty: 'Ще нікого не додано', search: 'Прізвище або табельний номер', hint: 'Введіть щонайменше 2 літери', saved: 'Збережено', loading: 'Завантаження…', close: 'Закрити',
           pick_role: 'Яку роль видати?' },
-    ru: { title: 'Водители и склад', lead: 'Роль водителя открывает в приложении сотрудника вкладку «Рейсы», роль кладовщика — «Талоны» (фото талона на загрузку). Приложение у сотрудника должно быть активировано.',
-          add: 'Добавить сотрудника', name: 'Сотрудник', driver: 'Водитель', storekeeper: 'Кладовщик', app: 'Приложение', app_on: 'активировано', app_off: 'не активировано',
+    ru: { title: 'Водители и склад', lead: 'Роль водителя открывает в приложении сотрудника вкладку «Рейсы», роль кладовщика — «Талоны» (фото талона на загрузку). Логист получает уведомление, когда для талона нет маршрутного листа. Приложение у сотрудника должно быть активировано.',
+          add: 'Добавить сотрудника', name: 'Сотрудник', driver: 'Водитель', storekeeper: 'Кладовщик', logist: 'Логист', app: 'Приложение', app_on: 'активировано', app_off: 'не активировано',
           empty: 'Пока никого не добавлено', search: 'Фамилия или табельный номер', hint: 'Введите хотя бы 2 буквы', saved: 'Сохранено', loading: 'Загрузка…', close: 'Закрыть',
           pick_role: 'Какую роль выдать?' }
   };
@@ -27,9 +27,9 @@
     const sw = (x, role) => `<label class="dr-sw"><input type="checkbox" data-emp="${x.emp_id}" data-role="${role}" ${(x.roles || []).includes(role) ? 'checked' : ''}><span></span></label>`;
     const paint = () => {
       m.innerHTML = `<div class="mh"><div><h1>${t('title')}</h1><p class="lead" style="margin:4px 0 0;max-width:900px">${t('lead')}</p></div><button class="btn pri" id="dradd">${ic('plus')} ${t('add')}</button></div>
-        <section class="card" style="overflow:auto;padding:0">${items.length ? `<table class="dr-t"><thead><tr><th>${t('name')}</th><th>${t('driver')}</th><th>${t('storekeeper')}</th><th>${t('app')}</th></tr></thead><tbody>
+        <section class="card" style="overflow:auto;padding:0">${items.length ? `<table class="dr-t"><thead><tr><th>${t('name')}</th><th>${t('driver')}</th><th>${t('storekeeper')}</th><th>${t('logist')}</th><th>${t('app')}</th></tr></thead><tbody>
           ${items.map(x => `<tr><td><b>${esc(lang() === 'ru' ? x.name_ru || x.name : x.name)}</b><small>${esc(x.tab_no || '')} · ${esc(x.pos || '')}</small></td>
-            <td>${sw(x, 'driver')}</td><td>${sw(x, 'storekeeper')}</td><td>${x.app ? `<span class="pill p-ok">${t('app_on')}</span>` : `<span class="pill p-mu">${t('app_off')}</span>`}</td></tr>`).join('')}</tbody></table>`
+            <td>${sw(x, 'driver')}</td><td>${sw(x, 'storekeeper')}</td><td>${sw(x, 'logist')}</td><td>${x.app ? `<span class="pill p-ok">${t('app_on')}</span>` : `<span class="pill p-mu">${t('app_off')}</span>`}</td></tr>`).join('')}</tbody></table>`
           : `<p style="padding:18px;margin:0">${t('empty')}</p>`}</section>`;
       m.querySelector('#dradd').onclick = add;
       m.querySelectorAll('[data-emp]').forEach(el => el.onchange = () => set(+el.dataset.emp, el.dataset.role, el.checked));
@@ -43,7 +43,7 @@
         try {
           const list = (await web('emp_search', { q: q.value.trim() })).items || [];
           pl.innerHTML = list.map(x => `<button data-p="${x.id}">${esc(x.name_uk)}<span>${esc(x.tab || '')} · ${esc(x.pos_uk || '')} · ${esc(x.branch_uk || '')}</span>
-              <span style="display:flex;gap:6px;margin-top:6px"><span class="btn sm" data-r="driver">${t('driver')}</span><span class="btn sm" data-r="storekeeper">${t('storekeeper')}</span></span></button>`).join('') || '<p style="margin:0;color:var(--mu)">—</p>';
+              <span style="display:flex;gap:6px;margin-top:6px"><span class="btn sm" data-r="driver">${t('driver')}</span><span class="btn sm" data-r="storekeeper">${t('storekeeper')}</span><span class="btn sm" data-r="logist">${t('logist')}</span></span></button>`).join('') || '<p style="margin:0;color:var(--mu)">—</p>';
           pl.querySelectorAll('[data-p]').forEach(b => b.onclick = async e => {
             const r = e.target.closest('[data-r]'); if (!r) return;
             await set(+b.dataset.p, r.dataset.r, true); close();

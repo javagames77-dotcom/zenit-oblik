@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.1
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.3
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -29,6 +29,7 @@
       not_all: 'Ще не всі точки відмічено', pending_ev: 'не відправлено', sent: 'відправлено', net: 'Немає зв’язку. Спробуйте ще раз',
       wait_upl: 'Зачекайте, фото ще завантажується', back: 'Назад', status_closed: 'завершено', status_open: 'в дорозі',
       found_dbl: 'номер прочитано двічі однаково', found_human: 'перевірено людиною', not_in_sheets: 'немає в листах',
+      map: 'Карта', map_hide: 'Сховати карту', map_big: 'Розгорнути', map_small: 'Згорнути', map_fail: 'Карта не завантажилась — перевірте зв’язок', map_none: 'У точок ще немає координат',
       cam_p: 'Покладіть талон цілком у кадр, без відблисків', keep_all: 'Усі номери вірні, як на фото',
       docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано'
     },
@@ -52,6 +53,7 @@
       not_all: 'Ещё не все точки отмечены', pending_ev: 'не отправлено', sent: 'отправлено', net: 'Нет связи. Попробуйте ещё раз',
       wait_upl: 'Подождите, фото ещё загружается', back: 'Назад', status_closed: 'завершён', status_open: 'в пути',
       found_dbl: 'номер прочитан дважды одинаково', found_human: 'проверено человеком', not_in_sheets: 'нет в листах',
+      map: 'Карта', map_hide: 'Скрыть карту', map_big: 'Развернуть', map_small: 'Свернуть', map_fail: 'Карта не загрузилась — проверьте связь', map_none: 'У точек ещё нет координат',
       cam_p: 'Положите талон целиком в кадр, без бликов', keep_all: 'Все номера верны, как на фото',
       docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран'
     }
@@ -85,13 +87,16 @@
 .zdr-ph{display:flex;gap:8px;overflow-x:auto}.zdr-ph img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--bd);cursor:pointer;flex:none}
 .zdr-iss{background:var(--card);border:1px solid #F3C6A2;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .zdr-iss .mono b{color:var(--er)}.zdr-spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--or-soft);border-top-color:var(--or);animation:zdrs 1s linear infinite;margin:20px auto 6px}
-@keyframes zdrs{to{transform:rotate(360deg)}}.zdr-q{font-size:12px;color:var(--wa)}`;
+@keyframes zdrs{to{transform:rotate(360deg)}}.zdr-q{font-size:12px;color:var(--wa)}
+.zdr-mt{display:flex;gap:8px}.zdr-mt .btn{flex:1;height:40px}.zdr-map{position:relative;z-index:0;border-radius:14px;border:1px solid var(--bd);overflow:hidden;background:var(--card)}
+.zdr-mk{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:800 12px "Golos Text",sans-serif;color:#1B1B1B;box-shadow:0 1px 4px rgba(0,0,0,.35)}`;
   document.head.appendChild(css);
 
   const CAM = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   let S = null, ROOT = null, data = null, stopped = false;
   const roles = () => ls.get('zdr-roles', []);
   const isDriver = () => roles().includes('driver');
+  const hasTab = () => roles().some(r => r === 'driver' || r === 'storekeeper');
   const label = () => (isDriver() ? t('trips') : t('talons'));
   const c = (a, b) => call(S.token, a, b);
   function onErr(e) {
@@ -237,6 +242,47 @@
     }
   }
 
+  // ─────────── карта (Leaflet підвантажується, коли вперше потрібна) ───────────
+  // Leaflet бере собі глобальне ім’я L — після завантаження повертаємо його назад (noConflict) і тримаємо карту в LF
+  let Lp = null, LF = null, mapObj = null;
+  function loadL() {
+    if (LF) return Promise.resolve(LF);
+    if (Lp) return Lp;
+    Lp = new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      js.onload = () => { LF = window.L && window.L.map ? window.L.noConflict() : null; LF ? res(LF) : rej(new Error('leaflet')); };
+      js.onerror = () => { Lp = null; rej(new Error('leaflet')); };
+      document.head.appendChild(js);
+    });
+    return Lp;
+  }
+  const mapSt = () => ls.get('zdr-map', { on: true, big: false });
+  async function drawMap(box) {
+    const el = box.querySelector('[data-mapbox]'); if (!el) return;
+    if (mapObj) { mapObj.remove(); mapObj = null; }
+    try { await loadL(); } catch (e) { el.innerHTML = `<p class="zc-mu" style="padding:14px">${esc(t('map_fail'))}</p>`; return; }
+    if (!document.body.contains(el)) return;
+    const pts = trip.points.filter(p => p.geo && p.geo.lat), nx = trip.points.find(p => !p.done);
+    mapObj = LF.map(el, { zoomControl: false, attributionControl: true });
+    LF.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles © Esri' }).addTo(mapObj);
+    if (!pts.length) { mapObj.setView([49.99, 36.23], 11); LF.marker([49.99, 36.23], { opacity: 0 }).addTo(mapObj).bindTooltip(t('map_none'), { permanent: true, direction: 'center' }); return; }
+    const ll = pts.map(p => [p.geo.lat, p.geo.lng]);
+    pts.forEach(p => {
+      const bg = p.done ? (p.undelivered ? 'var(--er)' : 'var(--ok)') : p === nx ? 'var(--or)' : '#fff';
+      LF.marker([p.geo.lat, p.geo.lng], { zIndexOffset: p === nx ? 1000 : 0, icon: LF.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13],
+        html: `<div class="zdr-mk" style="background:${bg};color:${p.done ? '#fff' : '#1B1B1B'}">${p.ord}</div>` }) }).addTo(mapObj).on('click', () => openPoint(p.pid));
+    });
+    mapObj.fitBounds(ll, { padding: [28, 28], maxZoom: 15 });
+    const rest = pts.filter(p => !p.done).map(p => [p.geo.lat, p.geo.lng]);
+    if (rest.length > 1) {                          // решта маршруту дорогами; без зв’язку — пунктир
+      const line = LF.polyline(rest, { color: '#EE7023', weight: 3, opacity: .55, dashArray: '6 6' }).addTo(mapObj);
+      fetch('https://router.project-osrm.org/route/v1/driving/' + rest.map(x => x[1] + ',' + x[0]).join(';') + '?overview=full&geometries=geojson')
+        .then(r => r.json()).then(j => { if (!mapObj || !j.routes || !j.routes[0]) return; line.remove(); LF.geoJSON(j.routes[0].geometry, { style: { color: '#EE7023', weight: 4, opacity: .85 } }).addTo(mapObj); })
+        .catch(() => {});
+    }
+  }
+
   // ─────────── рейс ───────────
   const evKey = id => 'zdr-ev-' + id;
   let trip = null, tripPg = null;
@@ -285,6 +331,8 @@
         <span class="zdr-tag ${closed ? 'ok' : 'or'}">${esc(closed ? t('status_closed') : t('status_open'))}</span></div>
       <div class="zdr-bar"><i style="width:${pts.length ? Math.round(done / pts.length * 100) : 0}%"></i></div>
       ${trip._pending ? `<div class="zdr-q">${trip._pending} ${esc(t('pending_ev'))}</div>` : ''}
+      <div class="zdr-mt"><button class="btn" type="button" data-mapon>${esc(mapSt().on ? t('map_hide') : t('map'))}</button>${mapSt().on ? `<button class="btn" type="button" data-mapbig>${esc(mapSt().big ? t('map_small') : t('map_big'))}</button>` : ''}</div>
+      ${mapSt().on ? `<div class="zdr-map" data-mapbox style="height:${mapSt().big ? '62vh' : '230px'}"></div>` : ''}
       ${pts.map(p => `<button class="zdr-pt ${p.done ? (p.undelivered ? 'done und' : 'done') : p === nx ? 'next' : ''}" type="button" data-p="${p.pid}">
           <span class="no">${p.done ? (p.undelivered ? '×' : '✓') : p.ord}</span><span style="flex:1"><b>${esc(p.client || '')}</b>
           <div class="ad">${esc(p.addr || '')}${p.invoices ? ' · ' + p.invoices.length + ' ' + (L() === 'ru' ? 'накл.' : 'накл.') : ''}</div>
@@ -293,6 +341,9 @@
         ${!closed ? `<button class="btn ${nx ? '' : 'pri huge'}" type="button" data-fin>${esc(t('finish'))}</button>` : `<div class="zc-mu" style="text-align:center">${esc(t('closed'))}</div>`}</div>`;
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPoint(+b.dataset.p));
     const f = box.querySelector('[data-fin]'); if (f) f.onclick = finish;
+    box.querySelector('[data-mapon]').onclick = () => { const m = mapSt(); m.on = !m.on; ls.set('zdr-map', m); drawTrip(); };
+    const mb = box.querySelector('[data-mapbig]'); if (mb) mb.onclick = () => { const m = mapSt(); m.big = !m.big; ls.set('zdr-map', m); drawTrip(); };
+    if (mapSt().on) drawMap(box); else if (mapObj) { mapObj.remove(); mapObj = null; }
   }
   const navUrl = p => p.geo ? `https://www.google.com/maps/dir/?api=1&destination=${p.geo.lat},${p.geo.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr || p.client || '')}`;
   function openPoint(pid) {
@@ -370,9 +421,9 @@
   // хто я: ролі водія/комірника (один запит після входу). Повертає true, якщо набір вкладок змінився
   async function check(s) {
     S = s;
-    try { const r = await c('drv_me'); const was = JSON.stringify(roles()); ls.set('zdr-roles', r.roles || []); return was !== JSON.stringify(r.roles || []); }
+    try { const r = await c('drv_me'); const was = hasTab(); ls.set('zdr-roles', r.roles || []); return was !== hasTab(); }
     catch (e) { if (e && e.status === 401) stopped = true; return false; }
   }
   window.addEventListener('online', () => { if (!S || stopped) return; flushTalons().then(refresh); for (const k of Object.keys(localStorage)) if (k.startsWith('zdr-ev-')) sendEvents(+k.slice(7)); });
-  Object.assign(window.ZACRM, { driverView: view, driverLabel: label, driverCheck: check, isDriverTab: () => roles().length > 0 });
+  Object.assign(window.ZACRM, { driverView: view, driverLabel: label, driverCheck: check, isDriverTab: hasTab });
 })();
