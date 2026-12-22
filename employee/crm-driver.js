@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.7
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.8
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -302,7 +302,7 @@
 
   // ─────────── місця: прив’язка фото наклейок і сканування ───────────
   const fmtT = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
-  const code = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+  const code = v => /^n\d+-\d+$/.test(String(v)) ? String(v) : String(v || '').replace(/\D/g, '').replace(/^0+/, '');
   // сканер: ZXing-C++ (wasm) з ../shared/vendor/zxing — той самий, що в «Зеніт-Авто.фото»; файли свої, без CDN, після першого разу працює без мережі
   const ZX = '../shared/vendor/zxing/';
   let Zp = null;
@@ -314,14 +314,29 @@
       .then(() => Scanner.init(ZX + 'zxing_reader.wasm')).catch(e => { Zp = null; throw e; });
     return Zp;
   }
-  // фото коду рідною камерою: без зменшення до 2400 — тонкі смуги довгого коду інакше зливаються
-  async function readPhoto(file) {
+  // штрих-коди з фото: повне розширення (тонкі смуги), спершу в кольорі, потім у сірому з контрастом — кольоровий пакет за наклейкою заважає
+  async function photoBitmap(file) { return createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  function drawImg(bmp, max, deg, filter) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    if (deg) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); }
+    if (filter) cx.filter = filter;
+    cx.translate(cv.width / 2, cv.height / 2); if (deg) cx.rotate(deg * Math.PI / 180);
+    cx.drawImage(bmp, -cv.width / 2, -cv.height / 2, cv.width, cv.height);
+    return cv;
+  }
+  async function readCodes(bmp) {
     await loadZ();
-    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const k = Math.min(1, 4032 / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
-    return Scanner.readImageData(cx.getImageData(0, 0, cv.width, cv.height));
+    const got = new Set();
+    for (const f of ['', 'grayscale(1) contrast(1.6)']) {
+      const cv = drawImg(bmp, 4032, 0, f);
+      const rs = await ZXingWASM.readBarcodes(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height),
+        { formats: ['Code128', 'Code39', 'ITF', 'EAN13', 'Codabar'], tryHarder: true, maxNumberOfSymbols: 6 });
+      for (const x of rs) if (x.isValid && code(x.text)) got.add(code(x.text));
+      if (got.size) break;
+    }
+    return [...got];
   }
   const scKey = id => 'zdr-sc-' + id;
   async function sendScans(id) {
@@ -372,47 +387,57 @@
     for (const p of trip.points) for (const i of p.invoices || []) {
       if (i.kind === 'return_req') continue;
       const s = digits(i.inv); let best = 0;
-      for (let L = Math.min(15, s.length); L >= 7; L--) if (d.includes(s.slice(-L))) { best = L; break; }
+      for (let L = Math.min(15, s.length); L >= 9; L--) if (d.includes(s.slice(-L))) { best = L; break; }
       if (best) out.push({ n: i.n, p, len: best });
     }
     return out;
   }
-  async function readText(file) {
+  // номер накладної з наклейки: читаємо текст; якщо не знайдено — повертаємо фото (наклейка на пакеті часто під кутом)
+  async function readInv(bmp, onState) {
     const w = await ocrWorker();
-    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-    return (await w.recognize(cv)).data.text || '';
+    const ang = [0, -8, 8, -14, 14];
+    for (let a = 0; a < ang.length; a++) {
+      onState(t('reading_ph') + (a ? ` (${a + 1}/${ang.length})` : ''));
+      const cv = drawImg(bmp, 2200, ang[a], 'grayscale(1) contrast(1.8)');
+      const tx = (await w.recognize(cv)).data.text || '';
+      const f = invInText(tx.replace(/[OoОо]/g, '0'));
+      if (f.length) return f;
+    }
+    return [];
   }
   function markScan(p, k, n) {
     const q = ls.get(scKey(trip.trip.id), []); q.push({ code: k, pid: p.pid, n: n || null, at: new Date().toISOString() }); ls.set(scKey(trip.trip.id), q);
     applyScans(); sendScans(trip.trip.id);
   }
+  const inv = n => { for (const p of trip.points) for (const i of p.invoices || []) if (i.n === n) return i; return null; };
   // фото → результат для точки p: [{ cls, h, sub, k }]
   async function photoPlace(p, file, onState) {
-    const codes = [...new Set((await readPhoto(file)).map(x => code(x.text)).filter(Boolean))];
-    if (!codes.length) return [{ cls: 'wa', h: t('no_code'), k: '' }];
+    const bmp = await photoBitmap(file);
+    onState(t('reading_ph'));
+    const codes = await readCodes(bmp);
     const unknown = codes.filter(k => { const x = (trip.places || []).find(z => z.code === k); return !x || x.n == null; });
-    let found = null;
-    if (unknown.length) {                                        // місце ще не прив’язане — читаємо номер накладної з наклейки
-      onState(t('reading_ph'));
-      try { found = invInText(await readText(file)); } catch (e) { found = []; }
+    if (!codes.length || unknown.length) {                       // місце не відоме або штрих-код не прочитано — номер накладної з тексту
+      let found = []; try { found = await readInv(bmp, onState); } catch (e) {}
       const mine = found.filter(f => f.p === p), other = found.filter(f => f.p !== p);
       if (other.length) {                                        // у кадрі накладна іншої точки — нічого не відмічаємо
         const o = other.sort((a, b) => b.len - a.len)[0].p;
-        return [{ cls: 'er', h: t('scan_foreign'), sub: `${o.client || ''} · ${t('scan_pt')} ${o.ord}`, k: unknown[0] }].concat(mine.length ? [{ cls: 'wa', h: t('mixed'), k: '' }] : []);
+        return [{ cls: 'er', h: t('scan_foreign'), sub: `${o.client || ''} · ${t('scan_pt')} ${o.ord}`, k: unknown[0] || '' }].concat(mine.length ? [{ cls: 'wa', h: t('mixed'), k: '' }] : []);
       }
-      if (!mine.length) return [{ cls: 'wa', h: t('no_inv'), k: unknown[0] }];
+      if (!mine.length) return [{ cls: 'wa', h: codes.length ? t('no_inv') : t('no_code'), k: unknown[0] || '' }];
       const n = mine.sort((a, b) => b.len - a.len)[0].n;
-      for (const k of unknown) {
-        let x = (trip.places || []).find(z => z.code === k); if (!x) { x = { code: k }; (trip.places = trip.places || []).push(x); }
-        x.n = n;
+      if (!codes.length) {                                       // штрих-код пошкоджено: зараховуємо місце за номером накладної (не більше, ніж місць у накладній)
+        const iv = inv(n), have = (trip.places || []).filter(x => x.n === n && x.scanned_pid === p.pid).length;
+        if (have >= (+iv.places || 1)) return [{ cls: 'ok', h: t('scan_dup'), sub: `${ptPlaces(p).scanned} ${t('of')} ${ptPlaces(p).total}`, k: '' }];
+        const k = 'n' + n + '-' + (have + 1);
+        (trip.places = trip.places || []).push({ code: k, n });
+        codes.push(k);
       }
+      for (const k of unknown) { let x = (trip.places || []).find(z => z.code === k); if (!x) { x = { code: k }; (trip.places = trip.places || []).push(x); } x.n = n; }
     }
     const out = [];
     for (const k of codes) {
       const r = judge(p, k); if (!r) continue;
+      if (/^n\d/.test(k)) r.k = '';
       if (r.good) markScan(p, k, ((trip.places || []).find(z => z.code === k) || {}).n);
       out.push(r);
     }
