@@ -2,7 +2,7 @@
 // Адреса сервера береться з shared/config.js (API_BASE «обліку»): …/webhook/zenit-oblik → …/webhook/zenit-crm
 (function () {
   'use strict';
-  const VER = '1.20';
+  const VER = '1.21';
   const CFG = window.ZA_CONFIG || {};
   const API = String(CFG.API_BASE || '').replace(/\/zenit-oblik\/?$/, '/zenit-crm');
   const esc = UI.esc;
@@ -22,7 +22,7 @@
       login: 'Логін', login_ph: 'табельний або логін гостя', password: 'Пароль', enter: 'Увійти',
       alarms: 'Тривоги', g_sec: 'Безпека', chats: 'Чати', g_tasks: 'Завдання', g_people: 'Люди', g_rep: 'Звіти', summary: 'Зведення', g_admin: 'Адміністрування', g_mod: 'Модулі',
       home: 'Головна', my: 'Мої завдання', board: 'Дошка', new_t: 'Нове завдання', team: 'Моя команда', abs: 'Відсутності', ts: 'Табель',
-      queues: 'Черги розробників', rules: 'Нагадування', users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
+      queues: 'Черги розробників', drv: 'Водії і склад', rules: 'Нагадування', users: 'Користувачі', dirs: 'Напрями і виконавці', soon: 'скоро',
       m_users: 'Користувачі (облік)', m_reg: 'Реєстр інфраструктури', m_log: 'Логістика', m_gps: 'GPS', m_photo: 'Фотографія',
       hello: 'Вітаємо', home_lead: 'Кабінет Зеніт-Авто: завдання, команда, відсутності й табель. Розділи з’являються поступово.',
       your_roles: 'Ваші ролі', next: 'Що з’явиться далі',
@@ -52,7 +52,7 @@
       login: 'Логин', login_ph: 'табельный или логин гостя', password: 'Пароль', enter: 'Войти',
       alarms: 'Тревоги', g_sec: 'Безопасность', chats: 'Чаты', g_tasks: 'Задачи', g_people: 'Люди', g_rep: 'Отчёты', summary: 'Сводка', g_admin: 'Администрирование', g_mod: 'Модули',
       home: 'Главная', my: 'Мои задачи', board: 'Доска', new_t: 'Новая задача', team: 'Моя команда', abs: 'Отсутствия', ts: 'Табель',
-      queues: 'Очереди разработчиков', rules: 'Напоминания', users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
+      queues: 'Очереди разработчиков', drv: 'Водители и склад', rules: 'Напоминания', users: 'Пользователи', dirs: 'Направления и исполнители', soon: 'скоро',
       m_users: 'Пользователи (облік)', m_reg: 'Реестр инфраструктуры', m_log: 'Логистика', m_gps: 'GPS', m_photo: 'Фотография',
       hello: 'Здравствуйте', home_lead: 'Кабинет Зеніт-Авто: задачи, команда, отсутствия и табель. Разделы появляются постепенно.',
       your_roles: 'Ваши роли', next: 'Что появится дальше',
@@ -247,7 +247,7 @@
     return `<nav class="side">
       ${it('home', 'home', 'home', true)}
       <div class="sg">${t('g_tasks')}</div>${it('my', 'list', 'my', true, 'my')}${it('board', 'board', 'board', true)}${window.ZAChats && !has('guest') ? it('chats', 'msg', 'chats', true, 'chats') : ''}${it('new', 'plus', 'new_t', true)}
-      ${has('head') || has('lead') || has('admin') || has('hr') || has('pm') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}` : ''}
+      ${has('head') || has('lead') || has('admin') || has('hr') || has('pm') ? `<div class="sg">${t('g_people')}</div>${it('team', 'team', 'team', true, 'abs')}${window.ZADrivers && ZADrivers.can(has) ? it('drv', 'truck', 'drv', true) : ''}` : ''}
       ${has('head') || has('lead') || has('admin') ? `<div class="sg">${t('g_rep')}</div>${it('summary', 'chart', 'summary', true)}` : ''}
       ${window.ZAAlarms && ZAAlarms.can(has) ? `<div class="sg">${t('g_sec')}</div>${it('alarms', 'shield', 'alarms', true, 'alarms')}` : ''}
       ${has('admin') ? `<div class="sg">${t('g_admin')}</div>${it('users', 'users', 'users', true)}${it('dirs', 'tag', 'dirs', true)}${it('rules', 'bell', 'rules', true)}` : ''}
@@ -272,7 +272,7 @@
     }
     S.route = (location.hash || '#home').slice(1) || 'home';
     if (S.route === 'queues') S.route = 'team-queues'; if (S.route === 'abs') S.route = 'team-abs'; if (S.route === 'ts') S.route = 'team-ts';
-    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^chat-(e-)?\d+$/.test(S.route) && !/^team-(queues|ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'chats', 'queues', 'new', 'team', 'abs', 'ts', 'summary'].concat(has('admin') ? ['users', 'dirs', 'rules'] : []).concat(window.ZAAlarms && ZAAlarms.can(has) ? ['alarms'] : []).includes(S.route)) S.route = 'home';
+    if (!/^(task|person|new)-\d+$/.test(S.route) && !/^chat-(e-)?\d+$/.test(S.route) && !/^team-(queues|ts|abs|tasks)$/.test(S.route) && !['home', 'profile', 'my', 'board', 'chats', 'queues', 'new', 'team', 'abs', 'ts', 'summary'].concat(has('admin') ? ['users', 'dirs', 'rules'] : []).concat(window.ZAAlarms && ZAAlarms.can(has) ? ['alarms'] : []).concat(window.ZADrivers && ZADrivers.can(has) ? ['drv'] : []).includes(S.route)) S.route = 'home';
     const u = S.user;
     document.title = 'Зеніт-Авто — ' + t('cab');
     app().innerHTML = `<header class="hdr">${brand()}<div class="sp"></div>
@@ -301,6 +301,7 @@
     if (S.route === 'alarms' && window.ZAAlarms) return ZAAlarms.mount(m, { web, esc, ic, lang: () => lang, setCount: alarmBadge });
     if (S.route === 'summary' && window.ZASummary) return ZASummary.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'rules' && window.ZARules) return ZARules.mount(m, { web, esc, ic, lang: () => lang });
+    if (S.route === 'drv' && window.ZADrivers) return ZADrivers.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'dirs' && window.ZADirs) return ZADirs.mount(m, { web, esc, ic, lang: () => lang });
     if (S.route === 'ts' && window.ZATabel) return ZATabel.mount(m, { web, esc, ic, lang: () => lang });
     if (TM && S.route.startsWith('person-')) return TM.person(m, +S.route.slice(7));
