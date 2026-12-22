@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.8
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.9
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -32,7 +32,7 @@
       map: 'Карта', map_hide: 'Сховати карту', map_big: 'Розгорнути', map_small: 'Згорнути', map_fail: 'Карта не завантажилась — перевірте зв’язок', map_none: 'У точок ще немає координат',
       cam_p: 'Покладіть талон цілком у кадр, без відблисків', keep_all: 'Усі номери вірні, як на фото',
       docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано',
-      shot: 'Сфотографувати місце', shot_p: 'Наклейка цілком у кадрі. Можна 2–3 місця одним фото.', no_code: 'Штрих-код не знайдено — зніміть наклейку ближче й рівніше', no_inv: 'Не прочитано номер накладної — зніміть наклейку ближче', handed: 'здано', reading_ph: 'Читаю наклейку…', mixed: 'У кадрі є чуже місце — зніміть свої місця окремо', places_h: 'Місця', bind: 'Прив’язати місця', bind_p: 'Сфотографуйте наклейки на місцях — по 3–5 на одному фото, щоб цифри під штрих-кодом було видно. Так програма дізнається, яке місце до якої накладної.',
+      load_h: 'Погрузка', load_btn: 'Перевірити погрузку', loaded: 'Завантажено', load_left: 'Спершу — чого ще немає в машині', ld_dup: 'Уже завантажено', shot: 'Сфотографувати місце', shot_p: 'Наклейка цілком у кадрі. Можна 2–3 місця одним фото.', no_code: 'Штрих-код не знайдено — зніміть наклейку ближче й рівніше', no_inv: 'Не прочитано номер накладної — зніміть наклейку ближче', handed: 'здано', reading_ph: 'Читаю наклейку…', mixed: 'У кадрі є чуже місце — зніміть свої місця окремо', places_h: 'Місця', bind: 'Прив’язати місця', bind_p: 'Сфотографуйте наклейки на місцях — по 3–5 на одному фото, щоб цифри під штрих-кодом було видно. Так програма дізнається, яке місце до якої накладної.',
       shoot_lbl: 'Сфотографувати наклейки', bound: 'прив’язано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ з цього рейсу — не вантажте!', lbl_code: 'цифри не прочитано — зніміть ближче',
       lbl_last: 'Останнє фото', scan: 'Сканувати місця', scanned: 'відскановано', scan_ok: 'Місце {i} з {n}', scan_foreign: 'ЧУЖЕ! Це місце клієнта', scan_pt: 'точка', scan_not_trip: 'ЧУЖЕ! Місце не з цього рейсу',
       scan_unknown: 'Невідоме місце. Сфотографуйте наклейку', scan_dup: 'Уже здано', scan_all: 'Усі місця здано', type_code: 'Ввести цифри', type_q: 'Цифри під штрих-кодом',
@@ -62,7 +62,7 @@
       map: 'Карта', map_hide: 'Скрыть карту', map_big: 'Развернуть', map_small: 'Свернуть', map_fail: 'Карта не загрузилась — проверьте связь', map_none: 'У точек ещё нет координат',
       cam_p: 'Положите талон целиком в кадр, без бликов', keep_all: 'Все номера верны, как на фото',
       docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран',
-      shot: 'Сфотографировать место', shot_p: 'Наклейка целиком в кадре. Можно 2–3 места одним фото.', no_code: 'Штрих-код не найден — снимите наклейку ближе и ровнее', no_inv: 'Не прочитан номер накладной — снимите наклейку ближе', handed: 'сдано', reading_ph: 'Читаю наклейку…', mixed: 'В кадре есть чужое место — снимите свои места отдельно', places_h: 'Места', bind: 'Привязать места', bind_p: 'Сфотографируйте наклейки на местах — по 3–5 на одном фото, чтобы цифры под штрих-кодом было видно. Так программа узнает, какое место к какой накладной.',
+      load_h: 'Погрузка', load_btn: 'Проверить погрузку', loaded: 'Загружено', load_left: 'Сначала — чего ещё нет в машине', ld_dup: 'Уже загружено', shot: 'Сфотографировать место', shot_p: 'Наклейка целиком в кадре. Можно 2–3 места одним фото.', no_code: 'Штрих-код не найден — снимите наклейку ближе и ровнее', no_inv: 'Не прочитан номер накладной — снимите наклейку ближе', handed: 'сдано', reading_ph: 'Читаю наклейку…', mixed: 'В кадре есть чужое место — снимите свои места отдельно', places_h: 'Места', bind: 'Привязать места', bind_p: 'Сфотографируйте наклейки на местах — по 3–5 на одном фото, чтобы цифры под штрих-кодом было видно. Так программа узнает, какое место к какой накладной.',
       shoot_lbl: 'Сфотографировать наклейки', bound: 'привязано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ из этого рейса — не грузите!', lbl_code: 'цифры не прочитаны — снимите ближе',
       lbl_last: 'Последнее фото', scan: 'Сканировать места', scanned: 'отсканировано', scan_ok: 'Место {i} из {n}', scan_foreign: 'ЧУЖОЕ! Это место клиента', scan_pt: 'точка', scan_not_trip: 'ЧУЖОЕ! Место не из этого рейса',
       scan_unknown: 'Неизвестное место. Сфотографируйте наклейку', scan_dup: 'Уже сдано', scan_all: 'Все места сданы', type_code: 'Ввести цифры', type_q: 'Цифры под штрих-кодом',
@@ -105,7 +105,7 @@
 .zdr-vf{position:absolute;inset:32% 6%;border:3px solid var(--or);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.3);pointer-events:none}
 .zdr-res{border-radius:16px;padding:16px;font-size:20px;font-weight:800;text-align:center;line-height:1.25}.zdr-res small{display:block;font-size:14px;font-weight:600;margin-top:4px}
 .zdr-res.ok{background:var(--ok-bg);color:var(--ok)}.zdr-res.er{background:#D92D20;color:#fff}.zdr-res.wa{background:var(--wa-bg);color:var(--wa)}.zdr-res.mu{background:var(--bg);color:var(--mu);font-size:16px}
-.zdr-li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px}.zdr-li:last-child{border:0}.zdr-li b.ok{color:var(--ok)}.zdr-li b.er{color:var(--er)}
+.zdr-li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px}.zdr-li:last-child{border:0}.zdr-li b{white-space:nowrap}.zdr-li b.ok{color:var(--ok)}.zdr-li b.er{color:var(--er)}
 .zdr-mk{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:800 12px "Golos Text",sans-serif;color:#1B1B1B;box-shadow:0 1px 4px rgba(0,0,0,.35)}`;
   document.head.appendChild(css);
 
@@ -233,7 +233,8 @@
     if (tal.status === 'done') {
       body += `<div class="zdr-card"><b style="color:var(--ok)">✓ ${esc(t('trip_ready'))}</b>${tal.driver ? `<div class="zdr-mu">${esc(t('driver'))}: ${esc(tal.driver.name || '')}</div>` : ''}
         ${(ch.warn || []).map(w => `<div class="zdr-q">${esc(w.text)}</div>`).join('')}</div>
-        ${tal.trip_id && isDriver() && tal.driver && S.employee && tal.driver.id === S.employee.id ? `<div class="zdr-act"><button class="btn pri huge" type="button" data-trip>${esc(t('open_trip'))}</button></div>` : ''}`;
+        ${tal.trip_id && isDriver() && tal.driver && S.employee && tal.driver.id === S.employee.id ? `<div class="zdr-act"><button class="btn pri huge" type="button" data-trip>${esc(t('open_trip'))}</button></div>` : ''}
+        ${tal.trip_id && roles().includes('storekeeper') ? `<div class="zdr-act"><button class="btn pri huge" type="button" data-loadt>${esc(t('load_btn'))}</button></div>` : ''}`;
     }
     body += `<p class="zc-mu">${esc(t('by'))}: ${esc((tal.by && tal.by.name) || '')} · ${esc(fdt(tal.created_at))}</p>`;
     const pg = page((L() === 'ru' ? 'Талон' : 'Талон') + ' № ' + (h.no || tal.id), body);
@@ -242,6 +243,7 @@
     pg.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.fix].n, what: 'fix', value: b.dataset.v }));
     pg.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.keep].n, what: 'keep' }));
     pg.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => { const v = prompt(t('enter_q'), iss[+b.dataset.enter].doc || 'ПТ00-'); if (v) fix({ n: iss[+b.dataset.enter].n, what: 'fix', value: v }); });
+    const lt = pg.querySelector('[data-loadt]'); if (lt) lt.onclick = () => openLoad(tal.trip_id);
     const ka = pg.querySelector('[data-keepall]'); if (ka) ka.onclick = () => fix({ what: 'keep_all' });
     const acc = pg.querySelector('[data-accept]'); if (acc) acc.onclick = () => fix({ n: 0, what: 'accept' });
     pg.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { if (confirm(t('cancel_q'))) fix({ what: 'cancel' }); });
@@ -382,28 +384,41 @@
   }
   const digits = v => String(v || '').replace(/\D/g, '');
   // які накладні рейсу є в тексті фото: шукаємо хвіст номера (від 7 цифр), найдовший збіг
-  function invInText(txt) {
+  // накладні рейсу для пошуку: [{ n, inv, p? }]
+  const tripInvs = () => { const o = []; for (const p of trip.points) for (const i of p.invoices || []) if (i.kind !== 'return_req') o.push({ n: i.n, inv: i.inv, p }); return o; };
+  // які накладні зі списку є в тексті фото: шукаємо хвіст номера (від 9 цифр), найдовший збіг
+  function invInText(txt, list) {
     const d = txt.replace(/[^\d\n]/g, '').replace(/\n+/g, ' '), out = [];
-    for (const p of trip.points) for (const i of p.invoices || []) {
-      if (i.kind === 'return_req') continue;
+    for (const i of list) {
       const s = digits(i.inv); let best = 0;
       for (let L = Math.min(15, s.length); L >= 9; L--) if (d.includes(s.slice(-L))) { best = L; break; }
-      if (best) out.push({ n: i.n, p, len: best });
+      if (best) out.push(Object.assign({}, i, { len: best }));
     }
     return out;
   }
+  // номер накладної, якої немає в списку (відрізняється від усіх щонайменше двома цифрами з останніх 7) — це чуже місце
+  function foreignInText(txt, list) {
+    const d = txt.replace(/[^\d\n]/g, '').replace(/\n+/g, ' ');
+    const tails = list.map(i => digits(i.inv).slice(-7));
+    for (const m of d.matchAll(/10{5,}(\d{7})/g)) {
+      const x = m[1];
+      if (tails.every(tl => [...tl].filter((ch, k) => ch !== x[k]).length >= 2)) return x;
+    }
+    return null;
+  }
   // номер накладної з наклейки: читаємо текст; якщо не знайдено — повертаємо фото (наклейка на пакеті часто під кутом)
-  async function readInv(bmp, onState) {
+  async function readInv(bmp, onState, list) {
     const w = await ocrWorker();
-    const ang = [0, -8, 8, -14, 14];
+    const ang = [0, -8, 8, -14, 14]; let foreign = null;
     for (let a = 0; a < ang.length; a++) {
       onState(t('reading_ph') + (a ? ` (${a + 1}/${ang.length})` : ''));
       const cv = drawImg(bmp, 2200, ang[a], 'grayscale(1) contrast(1.8)');
-      const tx = (await w.recognize(cv)).data.text || '';
-      const f = invInText(tx.replace(/[OoОо]/g, '0'));
-      if (f.length) return f;
+      const tx = ((await w.recognize(cv)).data.text || '').replace(/[OoОо]/g, '0');
+      const f = invInText(tx, list);
+      if (f.length) return { found: f, foreign: null };
+      foreign = foreign || foreignInText(tx, list);
     }
-    return [];
+    return { found: [], foreign };
   }
   function markScan(p, k, n) {
     const q = ls.get(scKey(trip.trip.id), []); q.push({ code: k, pid: p.pid, n: n || null, at: new Date().toISOString() }); ls.set(scKey(trip.trip.id), q);
@@ -417,7 +432,8 @@
     const codes = await readCodes(bmp);
     const unknown = codes.filter(k => { const x = (trip.places || []).find(z => z.code === k); return !x || x.n == null; });
     if (!codes.length || unknown.length) {                       // місце не відоме або штрих-код не прочитано — номер накладної з тексту
-      let found = []; try { found = await readInv(bmp, onState); } catch (e) {}
+      let found = [], fr = null; try { const r = await readInv(bmp, onState, tripInvs()); found = r.found; fr = r.foreign; } catch (e) {}
+      if (!found.length && fr) return [{ cls: 'er', h: t('scan_not_trip'), sub: '…' + fr, k: unknown[0] || '' }];
       const mine = found.filter(f => f.p === p), other = found.filter(f => f.p !== p);
       if (other.length) {                                        // у кадрі накладна іншої точки — нічого не відмічаємо
         const o = other.sort((a, b) => b.len - a.len)[0].p;
@@ -443,6 +459,84 @@
     }
     const pp = ptPlaces(p); if (out.some(r => r.good) && pp.total && pp.scanned >= pp.total) out.push({ cls: 'ok', h: t('scan_all'), sub: `${pp.scanned} ${t('of')} ${pp.total}`, k: '' });
     return out;
+  }
+
+  // ─────────── погрузка: місця кладуть у машину — фото наклейки, перевірка, що місце з цього рейсу ───────────
+  const ldKey = id => 'zdr-ld-' + id;
+  async function openLoad(tripId) {
+    let st = null;
+    try { st = await c('drv_places', { trip_id: tripId }); } catch (e) { onErr(e); return; }
+    const list = () => (st.invoices || []).map(i => ({ n: i.n, inv: i.inv, client: i.client, ord: i.ord, places: i.places }));
+    const pend = () => ls.get(ldKey(tripId), []);
+    const merged = () => {                                     // місця з сервера + ще не відправлені
+      const pl = (st.places || []).map(x => Object.assign({}, x));
+      for (const e of pend()) { let x = pl.find(z => z.code === e.code); if (!x) { x = { code: e.code, n: e.n }; pl.push(x); } if (x.n == null) x.n = e.n; x.loaded_at = x.loaded_at || e.at; }
+      return pl;
+    };
+    async function flush() {
+      const q = pend(); if (!q.length || !navigator.onLine) return;
+      try { const r = await c('drv_load', { trip_id: tripId, items: q }); ls.set(ldKey(tripId), pend().slice(q.length)); st = Object.assign(st, r); } catch (e) { if (e && e.status === 401) stopped = true; }
+    }
+    const pg = page(t('load_h'), '<div data-b style="display:flex;flex-direction:column;gap:10px"></div>');
+    let last = null, busy = '';
+    const draw = () => {
+      const pl = merged(), byN = {};
+      for (const x of pl) if (x.n != null && x.loaded_at) byN[x.n] = (byN[x.n] || 0) + 1;
+      const total = list().reduce((a, i) => a + (+i.places || 0), 0), done = list().reduce((a, i) => a + Math.min(byN[i.n] || 0, +i.places || 0), 0);
+      const rows = list().slice().sort((a, b) => ((byN[a.n] || 0) >= a.places) - ((byN[b.n] || 0) >= b.places) || a.ord - b.ord);
+      pg.querySelector('[data-b]').innerHTML = `
+        <div class="zdr-row"><b style="font-size:18px">${esc(t('loaded'))}: ${done} ${t('of')} ${total}</b>${done >= total && total ? `<span class="zdr-tag ok">✓</span>` : ''}</div>
+        <div class="zdr-bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div>
+        <button class="zdr-big sm2" type="button" data-sh ${busy ? 'disabled' : ''}>${busy ? `<span class="zdr-spin" style="margin:0;width:30px;height:30px"></span><span>${esc(busy)}</span>` : CAM + `<span>${esc(t('shot'))}</span>`}</button>
+        <div class="zdr-mu" style="text-align:center">${esc(t('shot_p'))}</div>
+        ${last ? last.map(r => `<div class="zdr-res ${r.cls}">${esc(r.h)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}${r.k ? `<small class="mono">…${esc(r.k.slice(-7))}</small>` : ''}</div>`).join('') : ''}
+        ${pend().length ? `<div class="zdr-q">${pend().length} ${esc(t('pending_ev'))}</div>` : ''}
+        <div class="zdr-h"><b>${esc(t('load_left'))}</b><span>${esc(t('inv'))}</span></div>
+        <div class="zdr-kv">${rows.map(i => { const b = Math.min(byN[i.n] || 0, i.places); return `<div class="zdr-li"><span>${esc(i.ord)}. ${esc(i.client || '')} <span class="mono">…${esc(digits(i.inv).slice(-7))}</span></span>
+          <b class="${b >= i.places ? 'ok' : ''}">${b} ${t('of')} ${i.places}</b></div>`; }).join('')}</div>`;
+      const b = pg.querySelector('[data-sh]'); if (b) b.onclick = shot;
+    };
+    async function shot() {
+      const f = await pickPhoto(); if (!f) return;
+      busy = t('reading_ph'); last = null; draw();
+      try { last = await analyse(f, x => { busy = x; draw(); }); } catch (e) { last = [{ cls: 'wa', h: t('no_code'), k: '' }]; }
+      busy = '';
+      try { navigator.vibrate && navigator.vibrate(last.some(r => r.cls === 'er') ? [400, 120, 400, 120, 400] : last.some(r => r.cls === 'wa') ? [200, 100, 200] : 60); } catch (e) {}
+      draw(); await flush(); draw();
+    }
+    // фото → [{ cls, h, sub, k }]; позначки «покладено» — у черзі zdr-ld-<рейс>
+    async function analyse(file, onState) {
+      const bmp = await photoBitmap(file), L0 = list(), pl = merged();
+      const codes = await readCodes(bmp);
+      const known = k => pl.find(z => z.code === k && z.n != null);
+      const unknown = codes.filter(k => !known(k));
+      let n = null;
+      if (!codes.length || unknown.length) {
+        let r = { found: [], foreign: null }; try { r = await readInv(bmp, onState, L0); } catch (e) {}
+        if (!r.found.length) return [r.foreign ? { cls: 'er', h: t('lbl_foreign'), sub: '…' + r.foreign, k: unknown[0] || '' } : { cls: 'wa', h: codes.length ? t('no_inv') : t('no_code'), k: unknown[0] || '' }];
+        n = r.found.sort((a, b) => b.len - a.len)[0].n;
+        if (!codes.length) {                                     // штрих-код пошкоджено — місце за номером накладної, не більше ніж місць у накладній
+          const iv = L0.find(i => i.n === n), have = pl.filter(x => x.n === n && x.loaded_at).length;
+          if (have >= (+iv.places || 1)) return [{ cls: 'ok', h: t('ld_dup'), sub: `${iv.client || ''} · ${have} ${t('of')} ${iv.places}`, k: '' }];
+          codes.push('n' + n + '-' + (have + 1));
+        }
+      }
+      const out = [], q = pend(), at = new Date().toISOString(), news = [];
+      for (const k of codes) {
+        const kn = known(k), nn = kn ? kn.n : n, iv = L0.find(i => i.n === nn);
+        if (!iv) { out.push({ cls: 'er', h: t('lbl_foreign'), k }); continue; }
+        if ((kn && kn.loaded_at) || q.some(e => e.code === k)) { out.push({ cls: 'ok', h: t('ld_dup'), sub: iv.client || '', k: /^n\d/.test(k) ? '' : k }); continue; }
+        q.push({ code: k, n: nn, at }); news.push({ k, nn, iv });
+      }
+      ls.set(ldKey(tripId), q);
+      const pl2 = merged();
+      for (const x of news) {
+        const have = pl2.filter(z => z.n === x.nn && z.loaded_at).length;
+        out.push({ cls: 'ok', h: `✓ ${x.iv.client || ''}`, sub: `${t('scan_pt')} ${x.iv.ord} · ${Math.min(have, x.iv.places)} ${t('of')} ${x.iv.places}`, k: /^n\d/.test(x.k) ? '' : x.k });
+      }
+      return out;
+    }
+    draw(); flush().then(draw);
   }
 
   // ─────────── рейс ───────────
@@ -496,6 +590,7 @@
       <div class="zdr-bar"><i style="width:${pts.length ? Math.round(done / pts.length * 100) : 0}%"></i></div>
       ${trip._pending ? `<div class="zdr-q">${trip._pending} ${esc(t('pending_ev'))}</div>` : ''}
       <div class="zdr-mt"><button class="btn" type="button" data-mapon>${esc(mapSt().on ? t('map_hide') : t('map'))}</button>${mapSt().on ? `<button class="btn" type="button" data-mapbig>${esc(mapSt().big ? t('map_small') : t('map_big'))}</button>` : ''}</div>
+      ${!closed && !done ? `<button class="btn" type="button" data-load>${esc(t('load_btn'))}</button>` : ''}
       ${mapSt().on ? `<div class="zdr-map" data-mapbox style="height:${mapSt().big ? '62vh' : '230px'}"></div>` : ''}
       ${pts.map(p => `<button class="zdr-pt ${p.done ? (p.undelivered ? 'done und' : 'done') : p === nx ? 'next' : ''}" type="button" data-p="${p.pid}">
           <span class="no">${p.done ? (p.undelivered ? '×' : '✓') : p.ord}</span><span style="flex:1"><b>${esc(p.client || '')}</b>
@@ -505,6 +600,7 @@
         ${!closed ? `<button class="btn ${nx ? '' : 'pri huge'}" type="button" data-fin>${esc(t('finish'))}</button>` : `<div class="zc-mu" style="text-align:center">${esc(t('closed'))}</div>`}</div>`;
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPoint(+b.dataset.p));
     const f = box.querySelector('[data-fin]'); if (f) f.onclick = finish;
+    const ld = box.querySelector('[data-load]'); if (ld) ld.onclick = () => openLoad(trip.trip.id);
     box.querySelector('[data-mapon]').onclick = () => { const m = mapSt(); m.on = !m.on; ls.set('zdr-map', m); drawTrip(); };
     const mb = box.querySelector('[data-mapbig]'); if (mb) mb.onclick = () => { const m = mapSt(); m.big = !m.big; ls.set('zdr-map', m); drawTrip(); };
     if (mapSt().on) drawMap(box); else if (mapObj) { mapObj.remove(); mapObj = null; }
