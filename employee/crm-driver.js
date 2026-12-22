@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.5
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.6
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -37,7 +37,7 @@
       lbl_last: 'Останнє фото', scan: 'Сканувати місця', scanned: 'відскановано', scan_ok: 'Місце {i} з {n}', scan_foreign: 'ЧУЖЕ! Це місце клієнта', scan_pt: 'точка', scan_not_trip: 'ЧУЖЕ! Місце не з цього рейсу',
       scan_unknown: 'Невідоме місце. Сфотографуйте наклейку', scan_dup: 'Уже відскановано', scan_all: 'Усі місця відскановано', type_code: 'Ввести цифри', type_q: 'Цифри під штрих-кодом',
       cam_fail: 'Камера недоступна. Дозвольте доступ до камери або введіть цифри', not_scanned_q: 'Відскановано {a} з {b} місць. Все одно відмітити доставленим?',
-      no_bind: 'Місця рейсу ще не прив’язані: на складі натисніть «Прив’язати місця» в рейсі', done_btn: 'Готово', photo_lbl: 'Сфотографувати наклейку', cam_p2: 'Наведіть камеру на штрих-код місця'
+      no_bind: 'Місця рейсу ще не прив’язані: на складі натисніть «Прив’язати місця» в рейсі', done_btn: 'Готово', photo_lbl: 'Сфотографувати наклейку', cam_p2: 'Тримайте телефон на 30–40 см, штрих-код — у рамці'
     },
     ru: {
       trips: 'Рейсы', talons: 'Талоны', shoot: 'Сфотографировать талон', shoot_next: 'Сфотографировать следующую страницу', reshoot: 'Переснять',
@@ -67,7 +67,7 @@
       lbl_last: 'Последнее фото', scan: 'Сканировать места', scanned: 'отсканировано', scan_ok: 'Место {i} из {n}', scan_foreign: 'ЧУЖОЕ! Это место клиента', scan_pt: 'точка', scan_not_trip: 'ЧУЖОЕ! Место не из этого рейса',
       scan_unknown: 'Неизвестное место. Сфотографируйте наклейку', scan_dup: 'Уже отсканировано', scan_all: 'Все места отсканированы', type_code: 'Ввести цифры', type_q: 'Цифры под штрих-кодом',
       cam_fail: 'Камера недоступна. Разрешите доступ к камере или введите цифры', not_scanned_q: 'Отсканировано {a} из {b} мест. Всё равно отметить доставленным?',
-      no_bind: 'Места рейса ещё не привязаны: на складе нажмите «Привязать места» в рейсе', done_btn: 'Готово', photo_lbl: 'Сфотографировать наклейку', cam_p2: 'Наведите камеру на штрих-код места'
+      no_bind: 'Места рейса ещё не привязаны: на складе нажмите «Привязать места» в рейсе', done_btn: 'Готово', photo_lbl: 'Сфотографировать наклейку', cam_p2: 'Держите телефон на 30–40 см, штрих-код — в рамке'
     }
   };
   const t = k => (TX[L()] || TX.uk)[k] || TX.uk[k] || k;
@@ -404,7 +404,7 @@
       <div class="zdr-res mu" data-res>${esc(t('cam_p2'))}</div>
       <div class="zdr-two"><button class="btn" type="button" data-torch hidden>${esc(t('torch'))}</button><button class="btn" type="button" data-zoom hidden>×2</button></div>
       <div class="zdr-two"><button class="btn" type="button" data-shot>${esc(t('shot_code'))}</button><button class="btn" type="button" data-type>${esc(t('type_code'))}</button></div>
-      <div class="zdr-act"><button class="btn pri" type="button" data-done>${esc(t('done_btn'))}</button></div>`);
+      <div class="zdr-act"><button class="btn pri" type="button" data-done>${esc(t('done_btn'))}</button></div><div class="zdr-mu" style="text-align:center;font-size:11px" data-dbg></div>`);
     const res = pg.querySelector('[data-res]'), video = pg.querySelector('video');
     const show = (r) => {
       res.className = 'zdr-res ' + r.cls;
@@ -427,19 +427,50 @@
       try { navigator.vibrate && navigator.vibrate(r.cls === 'er' ? [400, 120, 400, 120, 400] : r.cls === 'wa' ? [200, 100, 200] : 60); } catch (e) {}
       show(r);
     }
-    function stop() { clearTimeout(rt); if (sc) { sc.stop(); sc = null; } }
+    // свій цикл камери: по черзі шукаємо код у рамці (повне розширення — для 30–40 см, де фокус різкий) і в усьому кадрі
+    // код, який є в рейсі, — з першого прочитання; незнайомий — лише після двох однакових підряд
+    const FMT = ['Code128', 'Code39', 'Code93', 'ITF', 'EAN13', 'EAN8', 'UPCA', 'Codabar'];
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    let stream = null, track = null, pend = '', pendN = 0, tick = 0, nF = 0, t0 = 0, pause = 0;
+    const dbg = pg.querySelector('[data-dbg]');
+    const known = k => (trip.places || []).some(x => x.code === k);
+    function stop() { clearTimeout(rt); sc = null; if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; } }
+    async function loop() {
+      if (!alive || !stream) return;
+      const w = video.videoWidth, h = video.videoHeight;
+      if (w && h && Date.now() > pause) {
+        let sx = 0, sy = 0, sw = w, sh = h, k = Math.min(1, 1280 / Math.max(w, h));
+        if (tick++ % 2 === 0) { sx = Math.round(w * 0.04); sw = w - 2 * sx; sy = Math.round(h * 0.28); sh = h - 2 * sy; k = 1; }   // рамка
+        cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+        cx.drawImage(video, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        try {
+          const rs = (await ZXingWASM.readBarcodes(cx.getImageData(0, 0, cv.width, cv.height), { formats: FMT, tryHarder: true, maxNumberOfSymbols: 4 }))
+            .filter(x => x.isValid && x.text);
+          for (const x of rs) {
+            const kk = code(x.text); if (!kk) continue;
+            if (known(kk)) { onCode(x.text); pause = Date.now() + 700; pend = ''; break; }
+            if (kk === pend) { if (++pendN >= 2) { onCode(x.text); pause = Date.now() + 700; pend = ''; } } else { pend = kk; pendN = 1; }
+          }
+        } catch (e) {}
+        nF++; const now = performance.now(); if (now - t0 > 1500) { dbg.textContent = `${w}×${h} · ${(nF * 1000 / (now - t0)).toFixed(1)} к/с`; t0 = now; nF = 0; }
+      }
+      rt = setTimeout(loop, 30);
+    }
     async function start() {
-      if (!alive || sc) return;
+      if (!alive || stream) return;
       try { await loadZ(); } catch (e) { res.className = 'zdr-res wa'; res.textContent = t('net'); return; }
-      if (!alive) return;
-      sc = Scanner.create({ video, confirmReads: 2,
-        onCode: text => { onCode(text); rt = setTimeout(() => { if (alive && sc) sc.resume(); }, 900); },
-        onStatus: () => {} });
-      const caps = await sc.startCamera();
-      if (!caps) { sc = null; res.className = 'zdr-res wa'; res.textContent = t('cam_fail'); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      } catch (e) { stream = null; res.className = 'zdr-res wa'; res.textContent = t('cam_fail'); return; }
+      if (!alive) { stop(); return; }
+      video.srcObject = stream; try { await video.play(); } catch (e) {}
+      track = stream.getVideoTracks()[0];
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      try { if (caps.focusMode && caps.focusMode.includes('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
       const tb = pg.querySelector('[data-torch]'), zb = pg.querySelector('[data-zoom]'); let on = false, z = false;
-      if (caps.torch) { tb.hidden = false; tb.onclick = () => { on = !on; sc && sc.torch(on); tb.classList.toggle('pri', on); }; }
-      if (caps.zoom) { zb.hidden = false; zb.onclick = () => { z = !z; sc && sc.zoom(z); zb.textContent = z ? '×1' : '×2'; }; }
+      if (caps.torch) { tb.hidden = false; tb.onclick = () => { on = !on; track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); tb.classList.toggle('pri', on); }; }
+      if (caps.zoom && caps.zoom.max >= 2) { zb.hidden = false; zb.onclick = () => { z = !z; track.applyConstraints({ advanced: [{ zoom: z ? 2 : 1 }] }).catch(() => {}); zb.textContent = z ? '×1' : '×2'; }; }
+      t0 = performance.now(); loop();
     }
     pg.querySelector('[data-type]').onclick = () => { const v = prompt(t('type_q'), ''); if (v) { last = ''; onCode(v); } };
     pg.querySelector('[data-shot]').onclick = async () => {
