@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.3
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.4
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -31,7 +31,13 @@
       found_dbl: 'номер прочитано двічі однаково', found_human: 'перевірено людиною', not_in_sheets: 'немає в листах',
       map: 'Карта', map_hide: 'Сховати карту', map_big: 'Розгорнути', map_small: 'Згорнути', map_fail: 'Карта не завантажилась — перевірте зв’язок', map_none: 'У точок ще немає координат',
       cam_p: 'Покладіть талон цілком у кадр, без відблисків', keep_all: 'Усі номери вірні, як на фото',
-      docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано'
+      docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано',
+      places_h: 'Місця', bind: 'Прив’язати місця', bind_p: 'Сфотографуйте наклейки на місцях — по 3–5 на одному фото, щоб цифри під штрих-кодом було видно. Так програма дізнається, яке місце до якої накладної.',
+      shoot_lbl: 'Сфотографувати наклейки', bound: 'прив’язано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ з цього рейсу — не вантажте!', lbl_code: 'цифри не прочитано — зніміть ближче',
+      lbl_last: 'Останнє фото', scan: 'Сканувати місця', scanned: 'відскановано', scan_ok: 'Місце {i} з {n}', scan_foreign: 'ЧУЖЕ! Це місце клієнта', scan_pt: 'точка', scan_not_trip: 'ЧУЖЕ! Місце не з цього рейсу',
+      scan_unknown: 'Невідоме місце. Сфотографуйте наклейку', scan_dup: 'Уже відскановано', scan_all: 'Усі місця відскановано', type_code: 'Ввести цифри', type_q: 'Цифри під штрих-кодом',
+      cam_fail: 'Камера недоступна. Дозвольте доступ до камери або введіть цифри', not_scanned_q: 'Відскановано {a} з {b} місць. Все одно відмітити доставленим?',
+      no_bind: 'Місця рейсу ще не прив’язані: на складі натисніть «Прив’язати місця» в рейсі', done_btn: 'Готово', photo_lbl: 'Сфотографувати наклейку', cam_p2: 'Наведіть камеру на штрих-код місця'
     },
     ru: {
       trips: 'Рейсы', talons: 'Талоны', shoot: 'Сфотографировать талон', shoot_next: 'Сфотографировать следующую страницу', reshoot: 'Переснять',
@@ -55,7 +61,13 @@
       found_dbl: 'номер прочитан дважды одинаково', found_human: 'проверено человеком', not_in_sheets: 'нет в листах',
       map: 'Карта', map_hide: 'Скрыть карту', map_big: 'Развернуть', map_small: 'Свернуть', map_fail: 'Карта не загрузилась — проверьте связь', map_none: 'У точек ещё нет координат',
       cam_p: 'Положите талон целиком в кадр, без бликов', keep_all: 'Все номера верны, как на фото',
-      docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран'
+      docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран',
+      places_h: 'Места', bind: 'Привязать места', bind_p: 'Сфотографируйте наклейки на местах — по 3–5 на одном фото, чтобы цифры под штрих-кодом было видно. Так программа узнает, какое место к какой накладной.',
+      shoot_lbl: 'Сфотографировать наклейки', bound: 'привязано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ из этого рейса — не грузите!', lbl_code: 'цифры не прочитаны — снимите ближе',
+      lbl_last: 'Последнее фото', scan: 'Сканировать места', scanned: 'отсканировано', scan_ok: 'Место {i} из {n}', scan_foreign: 'ЧУЖОЕ! Это место клиента', scan_pt: 'точка', scan_not_trip: 'ЧУЖОЕ! Место не из этого рейса',
+      scan_unknown: 'Неизвестное место. Сфотографируйте наклейку', scan_dup: 'Уже отсканировано', scan_all: 'Все места отсканированы', type_code: 'Ввести цифры', type_q: 'Цифры под штрих-кодом',
+      cam_fail: 'Камера недоступна. Разрешите доступ к камере или введите цифры', not_scanned_q: 'Отсканировано {a} из {b} мест. Всё равно отметить доставленным?',
+      no_bind: 'Места рейса ещё не привязаны: на складе нажмите «Привязать места» в рейсе', done_btn: 'Готово', photo_lbl: 'Сфотографировать наклейку', cam_p2: 'Наведите камеру на штрих-код места'
     }
   };
   const t = k => (TX[L()] || TX.uk)[k] || TX.uk[k] || k;
@@ -89,6 +101,10 @@
 .zdr-iss .mono b{color:var(--er)}.zdr-spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--or-soft);border-top-color:var(--or);animation:zdrs 1s linear infinite;margin:20px auto 6px}
 @keyframes zdrs{to{transform:rotate(360deg)}}.zdr-q{font-size:12px;color:var(--wa)}
 .zdr-mt{display:flex;gap:8px}.zdr-mt .btn{flex:1;height:40px}.zdr-map{position:relative;z-index:0;border-radius:14px;border:1px solid var(--bd);overflow:hidden;background:var(--card)}
+.zdr-scan{position:relative;border-radius:14px;overflow:hidden;background:#000;min-height:220px}.zdr-scan video{width:100%!important;display:block}
+.zdr-res{border-radius:16px;padding:16px;font-size:20px;font-weight:800;text-align:center;line-height:1.25}.zdr-res small{display:block;font-size:14px;font-weight:600;margin-top:4px}
+.zdr-res.ok{background:var(--ok-bg);color:var(--ok)}.zdr-res.er{background:#D92D20;color:#fff}.zdr-res.wa{background:var(--wa-bg);color:var(--wa)}.zdr-res.mu{background:var(--bg);color:var(--mu);font-size:16px}
+.zdr-li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px}.zdr-li:last-child{border:0}.zdr-li b.ok{color:var(--ok)}.zdr-li b.er{color:var(--er)}
 .zdr-mk{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:800 12px "Golos Text",sans-serif;color:#1B1B1B;box-shadow:0 1px 4px rgba(0,0,0,.35)}`;
   document.head.appendChild(css);
 
@@ -216,7 +232,8 @@
     if (tal.status === 'done') {
       body += `<div class="zdr-card"><b style="color:var(--ok)">✓ ${esc(t('trip_ready'))}</b>${tal.driver ? `<div class="zdr-mu">${esc(t('driver'))}: ${esc(tal.driver.name || '')}</div>` : ''}
         ${(ch.warn || []).map(w => `<div class="zdr-q">${esc(w.text)}</div>`).join('')}</div>
-        ${tal.trip_id && isDriver() && tal.driver && S.employee && tal.driver.id === S.employee.id ? `<div class="zdr-act"><button class="btn pri huge" type="button" data-trip>${esc(t('open_trip'))}</button></div>` : ''}`;
+        ${tal.trip_id && isDriver() && tal.driver && S.employee && tal.driver.id === S.employee.id ? `<div class="zdr-act"><button class="btn pri huge" type="button" data-trip>${esc(t('open_trip'))}</button></div>` : ''}
+        ${tal.trip_id && roles().includes('storekeeper') ? `<div class="zdr-act"><button class="btn" type="button" data-bindt>${esc(t('bind'))}</button></div>` : ''}`;
     }
     body += `<p class="zc-mu">${esc(t('by'))}: ${esc((tal.by && tal.by.name) || '')} · ${esc(fdt(tal.created_at))}</p>`;
     const pg = page((L() === 'ru' ? 'Талон' : 'Талон') + ' № ' + (h.no || tal.id), body);
@@ -225,6 +242,7 @@
     pg.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.fix].n, what: 'fix', value: b.dataset.v }));
     pg.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.keep].n, what: 'keep' }));
     pg.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => { const v = prompt(t('enter_q'), iss[+b.dataset.enter].doc || 'ПТ00-'); if (v) fix({ n: iss[+b.dataset.enter].n, what: 'fix', value: v }); });
+    const bt = pg.querySelector('[data-bindt]'); if (bt) bt.onclick = () => openBind(tal.trip_id);
     const ka = pg.querySelector('[data-keepall]'); if (ka) ka.onclick = () => fix({ what: 'keep_all' });
     const acc = pg.querySelector('[data-accept]'); if (acc) acc.onclick = () => fix({ n: 0, what: 'accept' });
     pg.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { if (confirm(t('cancel_q'))) fix({ what: 'cancel' }); });
@@ -283,6 +301,138 @@
     }
   }
 
+  // ─────────── місця: прив’язка фото наклейок і сканування ───────────
+  const fmtT = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+  const code = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+  async function recognizeLabel(id) {
+    let r;
+    try { r = await fetch(API + '/label', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify({ id }) }); }
+    catch (e) { throw new Error(t('net')); }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!j || !j.success) throw Object.assign(new Error((j && j.error) || t('net')), { status: r.status });
+    return (j.data && j.data.label) || null;
+  }
+  // одне фото наклейок → прив’язка. Повертає результат розпізнавання або null
+  async function shootLabels(tripId, onState) {
+    const f = await pickPhoto(); if (!f) return null;
+    if (!navigator.onLine) { UI.toast(t('net')); return null; }
+    onState(t('uploading'));
+    const id = await uploadOne(await shrink(f));
+    const r = await c('drv_label_new', { trip_id: tripId, client_id: uid(), media_ids: [id] });
+    onState(t('lbl_reading'));
+    return await recognizeLabel(r.id);
+  }
+  // сторінка «Прив’язати місця» (водій з рейсу, комірник з талону)
+  async function openBind(tripId) {
+    let st = null, last = null, busy = '';
+    try { st = await c('drv_places', { trip_id: tripId }); } catch (e) { onErr(e); return; }
+    const pg = page(t('bind'), '<div data-b style="display:flex;flex-direction:column;gap:10px"></div>');
+    const draw = () => {
+      const by = {}; for (const x of st.places || []) if (x.n != null) by[x.n] = (by[x.n] || 0) + 1;
+      pg.querySelector('[data-b]').innerHTML = `<p class="zc-mu" style="margin:0">${esc(t('bind_p'))}</p>
+        <button class="zdr-big sm2" type="button" data-sh ${busy ? 'disabled' : ''}>${busy ? `<span class="zdr-spin" style="margin:0;width:30px;height:30px"></span><span>${esc(busy)}</span>` : CAM + `<span>${esc(t('shoot_lbl'))}</span>`}</button>
+        ${last ? `<div class="zdr-kv"><b style="display:block;padding:8px 0 2px">${esc(t('lbl_last'))}</b>${last.error && !(last.items || []).length ? `<div><span>${esc(last.error)}</span></div>` : ''}
+          ${(last.items || []).map(i => `<div class="zdr-li"><span><span class="mono">${i.code ? '…' + esc(String(i.code).slice(-7)) : '—'}</span> ${esc(i.client || i.doc || '')}</span>
+            <b class="${i.ok ? 'ok' : 'er'}">${i.ok ? '✓' : esc(i.why === 'code' ? t('lbl_code') : t('lbl_foreign'))}</b></div>`).join('')}</div>` : ''}
+        <div class="zdr-h"><b>${esc(t('places_h'))}</b><span>${st.bound} ${t('of')} ${st.total} ${esc(t('bound'))}</span></div>
+        <div class="zdr-kv">${(st.invoices || []).map(i => { const b = by[i.n] || 0; return `<div class="zdr-li"><span>${esc(i.ord)}. ${esc(i.client || '')} <span class="mono">…${esc(String(i.inv || '').slice(-7))}</span></span>
+          <b class="${b >= i.places ? 'ok' : ''}">${b} ${t('of')} ${i.places}</b></div>`; }).join('')}</div>`;
+      const b = pg.querySelector('[data-sh]'); if (b) b.onclick = async () => {
+        try { const r = await shootLabels(tripId, x => { busy = x; draw(); }); if (r) { last = r; st = Object.assign(st, r); vibe((r.items || []).some(i => !i.ok) ? [300, 100, 300] : 40); } }
+        catch (e) { onErr(e); }
+        busy = ''; draw();
+        if (trip && trip.trip.id === tripId) { trip.places = st.places; trip.bound = st.bound; drawTrip(); }
+      };
+    };
+    draw();
+  }
+
+  let Qp = null;
+  function loadQ() {                              // бібліотека сканера (на iPhone немає вбудованого)
+    if (window.__Html5QrcodeLibrary__) return Promise.resolve(window.__Html5QrcodeLibrary__);
+    if (Qp) return Qp;
+    Qp = new Promise((res, rej) => {
+      const js = document.createElement('script'); js.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+      js.onload = () => window.__Html5QrcodeLibrary__ ? res(window.__Html5QrcodeLibrary__) : rej(new Error('scanner'));
+      js.onerror = () => { Qp = null; rej(new Error('scanner')); };
+      document.head.appendChild(js);
+    });
+    return Qp;
+  }
+  const scKey = id => 'zdr-sc-' + id;
+  async function sendScans(id) {
+    const q = ls.get(scKey(id), []); if (!q.length || !navigator.onLine) return;
+    try { const r = await c('drv_scan', { trip_id: id, scans: q }); ls.set(scKey(id), ls.get(scKey(id), []).slice(q.length));
+          if (trip && trip.trip.id === id) { trip.places = r.places; trip.bound = r.bound; applyScans(); } } catch (e) { onErr(e); }
+  }
+  function applyScans() {
+    trip.places = trip.places || [];
+    for (const e of ls.get(scKey(trip.trip.id), [])) {
+      let x = trip.places.find(z => z.code === e.code); if (!x) { x = { code: e.code, n: null }; trip.places.push(x); }
+      x.scanned_pid = e.pid; x.scanned_at = e.at;
+    }
+  }
+  const ptOfN = n => trip.points.find(p => (p.invoices || []).some(i => i.n === n));
+  function ptPlaces(p) {
+    const ns = new Set((p.invoices || []).filter(i => i.kind !== 'return_req').map(i => i.n));
+    const total = (p.invoices || []).filter(i => i.kind !== 'return_req').reduce((a, i) => a + (+i.places || 0), 0);
+    const mine = (trip.places || []).filter(x => ns.has(x.n));
+    return { total, ns, bound: mine.length, scanned: mine.filter(x => x.scanned_pid === p.pid).length };
+  }
+  // що це за місце для точки p
+  function judge(p, raw) {
+    const k = code(raw); const x = (trip.places || []).find(z => z.code === k), pp = ptPlaces(p);
+    if (!k) return null;
+    if (!x || (x.n == null && !x.doc)) return { k, cls: 'wa', h: t('scan_unknown'), unknown: true };
+    if (x.n == null) return { k, cls: 'er', h: t('scan_not_trip'), sub: x.client || x.doc || '' };
+    if (!pp.ns.has(x.n)) { const o = ptOfN(x.n); return { k, cls: 'er', h: t('scan_foreign'), sub: `${o ? o.client : x.client || ''}${o ? ' · ' + t('scan_pt') + ' ' + o.ord : ''}` }; }
+    if (x.scanned_pid === p.pid) return { k, cls: 'ok', h: t('scan_dup'), sub: `${pp.scanned} ${t('of')} ${pp.total}`, dup: true };
+    return { k, cls: 'ok', h: fmtT('scan_ok', { i: pp.scanned + 1, n: pp.total }), sub: p.client || '', good: true };
+  }
+  function scanPlaces(p) {
+    let qr = null, last = '', lastAt = 0, alive = true, busy = false;
+    const pg = page(t('scan'), `<div class="zdr-scan"><div id="zdr-qr"></div></div>
+      <div class="zdr-res mu" data-res>${esc(t('cam_p2'))}</div>
+      <div class="zdr-two"><button class="btn" type="button" data-type>${esc(t('type_code'))}</button><button class="btn pri" type="button" data-done>${esc(t('done_btn'))}</button></div>`);
+    const res = pg.querySelector('[data-res]');
+    const show = (r) => {
+      res.className = 'zdr-res ' + r.cls;
+      res.innerHTML = `${esc(r.h)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}<small class="mono">…${esc(r.k.slice(-7))}</small>${r.unknown ? `<button class="btn" style="margin-top:10px;width:100%" type="button" data-ph>${esc(t('photo_lbl'))}</button>` : ''}`;
+      const ph = res.querySelector('[data-ph]'); if (ph) ph.onclick = async () => {
+        busy = true; await stop();
+        try { const lb = await shootLabels(trip.trip.id, x => { res.className = 'zdr-res mu'; res.textContent = x; });
+              if (lb) { trip.places = lb.places; trip.bound = lb.bound; applyScans(); } } catch (e) { onErr(e); }
+        busy = false; last = ''; onCode(r.k); start();
+      };
+    };
+    const onCode = (raw) => {
+      const r = judge(p, raw); if (!r) return;
+      const now = Date.now(); if (r.k === last && now - lastAt < 2500) return; last = r.k; lastAt = now;
+      if (r.good) {
+        const q = ls.get(scKey(trip.trip.id), []); q.push({ code: r.k, pid: p.pid, at: new Date().toISOString() }); ls.set(scKey(trip.trip.id), q); applyScans();
+        sendScans(trip.trip.id);
+        const pp = ptPlaces(p); if (pp.scanned >= pp.total) { r.h = t('scan_all'); r.sub = `${pp.scanned} ${t('of')} ${pp.total} · ${p.client || ''}`; }
+      }
+      try { navigator.vibrate && navigator.vibrate(r.cls === 'er' ? [400, 120, 400, 120, 400] : r.cls === 'wa' ? [200, 100, 200] : 60); } catch (e) {}
+      show(r);
+    };
+    async function stop() { if (qr) { try { await qr.stop(); } catch (e) {} try { qr.clear(); } catch (e) {} qr = null; } }
+    async function start() {
+      if (!alive || qr) return;
+      try {
+        const Q = await loadQ(); const F = Q.Html5QrcodeSupportedFormats;
+        if (!alive || !document.body.contains(pg)) return;
+        qr = new Q.Html5Qrcode('zdr-qr', { verbose: false, useBarCodeDetectorIfSupported: true,
+          formatsToSupport: [F.CODE_128, F.CODE_39, F.CODE_93, F.ITF, F.EAN_13, F.EAN_8, F.CODABAR, F.UPC_A] });
+        await qr.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.floor(w * 0.92), height: Math.max(80, Math.floor(Math.min(h * 0.5, 170))) }) }, onCode, () => {});
+      } catch (e) { qr = null; res.className = 'zdr-res wa'; res.textContent = t('cam_fail'); }
+    }
+    pg.querySelector('[data-type]').onclick = () => { const v = prompt(t('type_q'), ''); if (v) { last = ''; onCode(v); } };
+    pg.querySelector('[data-done]').onclick = () => pg.remove();
+    const watch = setInterval(() => { if (!document.body.contains(pg)) { alive = false; clearInterval(watch); stop(); drawTrip(); refreshPoint(p.pid); } }, 400);
+    start();
+  }
+
   // ─────────── рейс ───────────
   const evKey = id => 'zdr-ev-' + id;
   let trip = null, tripPg = null;
@@ -293,7 +443,7 @@
       const left = ls.get(evKey(id), []).filter(e => !(e.uid in (r.results || {})));
       ls.set(evKey(id), left);
       const bad = Object.values(r.results || {}).find(x => x && x.ok === false); if (bad) UI.toast(bad.error);
-      if (trip && trip.trip.id === id) { trip = r; applyLocal(); }
+      if (trip && trip.trip.id === id) { const pl = trip.places, bd = trip.bound; trip = r; if (!trip.places) { trip.places = pl; trip.bound = bd; } applyLocal(); applyScans(); }
       return true;
     } catch (e) { onErr(e); return false; }
   }
@@ -318,7 +468,7 @@
   }
   async function openTrip(id) {
     try { trip = await c('drv_trip', { id }); } catch (e) { onErr(e); return; }
-    applyLocal(); await sendEvents(id);
+    applyLocal(); applyScans(); await sendEvents(id); sendScans(id);
     tripPg = page(trip.trip.code || t('trips'), '<div data-b style="display:flex;flex-direction:column;gap:10px"></div>');
     drawTrip();
   }
@@ -332,6 +482,7 @@
       <div class="zdr-bar"><i style="width:${pts.length ? Math.round(done / pts.length * 100) : 0}%"></i></div>
       ${trip._pending ? `<div class="zdr-q">${trip._pending} ${esc(t('pending_ev'))}</div>` : ''}
       <div class="zdr-mt"><button class="btn" type="button" data-mapon>${esc(mapSt().on ? t('map_hide') : t('map'))}</button>${mapSt().on ? `<button class="btn" type="button" data-mapbig>${esc(mapSt().big ? t('map_small') : t('map_big'))}</button>` : ''}</div>
+      ${!closed ? `<button class="btn" type="button" data-bind>${esc(t('bind'))} · ${trip.bound || 0} ${t('of')} ${(trip.points || []).reduce((a, p) => a + ptPlaces(p).total, 0)}</button>` : ''}
       ${mapSt().on ? `<div class="zdr-map" data-mapbox style="height:${mapSt().big ? '62vh' : '230px'}"></div>` : ''}
       ${pts.map(p => `<button class="zdr-pt ${p.done ? (p.undelivered ? 'done und' : 'done') : p === nx ? 'next' : ''}" type="button" data-p="${p.pid}">
           <span class="no">${p.done ? (p.undelivered ? '×' : '✓') : p.ord}</span><span style="flex:1"><b>${esc(p.client || '')}</b>
@@ -341,6 +492,7 @@
         ${!closed ? `<button class="btn ${nx ? '' : 'pri huge'}" type="button" data-fin>${esc(t('finish'))}</button>` : `<div class="zc-mu" style="text-align:center">${esc(t('closed'))}</div>`}</div>`;
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPoint(+b.dataset.p));
     const f = box.querySelector('[data-fin]'); if (f) f.onclick = finish;
+    const bb = box.querySelector('[data-bind]'); if (bb) bb.onclick = () => openBind(trip.trip.id);
     box.querySelector('[data-mapon]').onclick = () => { const m = mapSt(); m.on = !m.on; ls.set('zdr-map', m); drawTrip(); };
     const mb = box.querySelector('[data-mapbig]'); if (mb) mb.onclick = () => { const m = mapSt(); m.big = !m.big; ls.set('zdr-map', m); drawTrip(); };
     if (mapSt().on) drawMap(box); else if (mapObj) { mapObj.remove(); mapObj = null; }
@@ -350,13 +502,16 @@
     const p = trip.points.find(x => x.pid === pid); if (!p) return;
     const closed = trip.trip.status !== 'open', pk = p.kind === 'pickup';
     let form = (p.pay && p.pay.form) || 'cash';
-    const sale = (p.invoices || []).filter(i => i.kind !== 'return_req');
+    const sale = (p.invoices || []).filter(i => i.kind !== 'return_req'), pp = ptPlaces(p);
     const pg = page(p.client || '', `
       <div class="zdr-mu">${esc(p.addr || '')}${p.note ? '<br>' + esc(p.note) : ''}</div>
       ${p.addr_src === 'history' ? `<span class="zdr-tag wa">${esc(t('src_history'))}</span>` : ''}${p.addr_src === 'none' ? `<span class="zdr-tag er">${esc(t('src_none'))}</span>` : ''}
       <div class="zdr-kv"><b style="display:block;padding:8px 0 2px">${esc(t('inv'))}</b>${(p.invoices || []).map(i => `<div class="zdr-inv"><span><span class="mono">…${esc(String(i.inv || '').slice(-7))}</span>
           <div class="zdr-mu">${i.kind === 'return_req' ? esc(t('pickup')) : money(i.sum) + ' грн'} · ${i.places} ${L() === 'ru' ? 'мест' : 'місць'}${+i.ret_sum ? ` · <b style="color:var(--wa)">${esc(t('ret'))} ${money(i.ret_sum)}</b>` : ''}</div></span>
           ${!closed && !p.done && i.kind !== 'return_req' ? `<button class="btn sm" type="button" data-ret="${i.n}">${esc(t('ret'))}</button>` : ''}</div>`).join('')}</div>
+      ${pk || !pp.total ? '' : `<div class="zdr-kv"><div><span>${esc(t('places_h'))}</span><b class="${pp.scanned >= pp.total ? 'ok' : pp.scanned ? '' : 'er'}">${pp.scanned} ${t('of')} ${pp.total} ${esc(t('scanned'))}</b></div></div>
+        ${!trip.bound ? `<div class="zdr-q">${esc(t('no_bind'))}</div>` : ''}
+        ${!closed && !p.done ? `<button class="btn ${pp.scanned < pp.total ? 'pri huge' : ''}" type="button" data-scan>${esc(t('scan'))}</button>` : ''}`}
       ${pk ? '' : `<div class="zdr-kv"><div><span>${esc(t('due'))}</span><b data-due>${money(due(p))}</b></div></div>
       <div class="zdr-seg" data-seg>${['cash', 'bank', 'none'].map(f => `<button type="button" data-f="${f}" class="${form === f ? 'on' : ''}">${esc(t(f))}</button>`).join('')}</div>
       <input class="in zdr-amt" data-amt inputmode="decimal" placeholder="${esc(t('amount'))}" value="${p.pay && p.pay.amount != null ? esc(p.pay.amount) : due(p).toFixed(2)}" ${form !== 'cash' ? 'style="display:none"' : ''}>`}
@@ -369,13 +524,17 @@
       const note = prompt(t('ret_note'), i.ret_note || '') || '';
       push([{ type: 'ret', n: i.n, sum: String(v).replace(',', '.'), note }]); pg.remove(); openPoint(pid);
     });
+    const scb = pg.querySelector('[data-scan]'); if (scb) scb.onclick = () => scanPlaces(p);
+    pg.dataset.pt = pid;
     const ok = pg.querySelector('[data-ok]'); if (ok) ok.onclick = () => {
+      const q2 = ptPlaces(p); if (!pk && trip.bound && q2.scanned < q2.total && !confirm(fmtT('not_scanned_q', { a: q2.scanned, b: q2.total }))) return;
       const ev = pk ? [] : [{ type: 'pay', pid, form, amount: form === 'cash' ? String(amt.value || '0').replace(',', '.') : null }];
       push(ev.concat([{ type: 'done', pid }])); pg.remove();
     };
     const und = pg.querySelector('[data-und]'); if (und) und.onclick = () => { const why = prompt(t('und_q'), ''); if (why == null) return; push([{ type: 'undelivered', pid, on: true, comment: why }, { type: 'done', pid }]); pg.remove(); };
     const undo = pg.querySelector('[data-undo]'); if (undo) undo.onclick = () => { push((p.undelivered ? [{ type: 'undelivered', pid, on: false }] : []).concat([{ type: 'undo', pid }])); pg.remove(); };
   }
+  function refreshPoint(pid) { const o = document.querySelector('[data-pt="' + pid + '"]'); if (o) { o.remove(); openPoint(pid); } }
   function finish() {
     const pts = trip.points; if (pts.some(p => !p.done)) { UI.toast(t('not_all')); return; }
     let cash = 0, bank = 0, ret = 0, und = 0;
