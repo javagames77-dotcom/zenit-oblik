@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.4
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.5
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -32,7 +32,7 @@
       map: 'Карта', map_hide: 'Сховати карту', map_big: 'Розгорнути', map_small: 'Згорнути', map_fail: 'Карта не завантажилась — перевірте зв’язок', map_none: 'У точок ще немає координат',
       cam_p: 'Покладіть талон цілком у кадр, без відблисків', keep_all: 'Усі номери вірні, як на фото',
       docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано',
-      places_h: 'Місця', bind: 'Прив’язати місця', bind_p: 'Сфотографуйте наклейки на місцях — по 3–5 на одному фото, щоб цифри під штрих-кодом було видно. Так програма дізнається, яке місце до якої накладної.',
+      torch: 'Ліхтарик', shot_code: 'Сфотографувати код', no_code: 'Код не знайдено — зніміть ближче й рівніше', places_h: 'Місця', bind: 'Прив’язати місця', bind_p: 'Сфотографуйте наклейки на місцях — по 3–5 на одному фото, щоб цифри під штрих-кодом було видно. Так програма дізнається, яке місце до якої накладної.',
       shoot_lbl: 'Сфотографувати наклейки', bound: 'прив’язано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ з цього рейсу — не вантажте!', lbl_code: 'цифри не прочитано — зніміть ближче',
       lbl_last: 'Останнє фото', scan: 'Сканувати місця', scanned: 'відскановано', scan_ok: 'Місце {i} з {n}', scan_foreign: 'ЧУЖЕ! Це місце клієнта', scan_pt: 'точка', scan_not_trip: 'ЧУЖЕ! Місце не з цього рейсу',
       scan_unknown: 'Невідоме місце. Сфотографуйте наклейку', scan_dup: 'Уже відскановано', scan_all: 'Усі місця відскановано', type_code: 'Ввести цифри', type_q: 'Цифри під штрих-кодом',
@@ -62,7 +62,7 @@
       map: 'Карта', map_hide: 'Скрыть карту', map_big: 'Развернуть', map_small: 'Свернуть', map_fail: 'Карта не загрузилась — проверьте связь', map_none: 'У точек ещё нет координат',
       cam_p: 'Положите талон целиком в кадр, без бликов', keep_all: 'Все номера верны, как на фото',
       docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран',
-      places_h: 'Места', bind: 'Привязать места', bind_p: 'Сфотографируйте наклейки на местах — по 3–5 на одном фото, чтобы цифры под штрих-кодом было видно. Так программа узнает, какое место к какой накладной.',
+      torch: 'Фонарик', shot_code: 'Сфотографировать код', no_code: 'Код не найден — снимите ближе и ровнее', places_h: 'Места', bind: 'Привязать места', bind_p: 'Сфотографируйте наклейки на местах — по 3–5 на одном фото, чтобы цифры под штрих-кодом было видно. Так программа узнает, какое место к какой накладной.',
       shoot_lbl: 'Сфотографировать наклейки', bound: 'привязано', lbl_reading: 'Читаю наклейки…', lbl_foreign: 'НЕ из этого рейса — не грузите!', lbl_code: 'цифры не прочитаны — снимите ближе',
       lbl_last: 'Последнее фото', scan: 'Сканировать места', scanned: 'отсканировано', scan_ok: 'Место {i} из {n}', scan_foreign: 'ЧУЖОЕ! Это место клиента', scan_pt: 'точка', scan_not_trip: 'ЧУЖОЕ! Место не из этого рейса',
       scan_unknown: 'Неизвестное место. Сфотографируйте наклейку', scan_dup: 'Уже отсканировано', scan_all: 'Все места отсканированы', type_code: 'Ввести цифры', type_q: 'Цифры под штрих-кодом',
@@ -101,7 +101,8 @@
 .zdr-iss .mono b{color:var(--er)}.zdr-spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--or-soft);border-top-color:var(--or);animation:zdrs 1s linear infinite;margin:20px auto 6px}
 @keyframes zdrs{to{transform:rotate(360deg)}}.zdr-q{font-size:12px;color:var(--wa)}
 .zdr-mt{display:flex;gap:8px}.zdr-mt .btn{flex:1;height:40px}.zdr-map{position:relative;z-index:0;border-radius:14px;border:1px solid var(--bd);overflow:hidden;background:var(--card)}
-.zdr-scan{position:relative;border-radius:14px;overflow:hidden;background:#000;min-height:220px}.zdr-scan video{width:100%!important;display:block}
+.zdr-scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}.zdr-scan video{width:100%;height:100%;object-fit:cover;display:block}
+.zdr-vf{position:absolute;inset:32% 6%;border:3px solid var(--or);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.3);pointer-events:none}
 .zdr-res{border-radius:16px;padding:16px;font-size:20px;font-weight:800;text-align:center;line-height:1.25}.zdr-res small{display:block;font-size:14px;font-weight:600;margin-top:4px}
 .zdr-res.ok{background:var(--ok-bg);color:var(--ok)}.zdr-res.er{background:#D92D20;color:#fff}.zdr-res.wa{background:var(--wa-bg);color:var(--wa)}.zdr-res.mu{background:var(--bg);color:var(--mu);font-size:16px}
 .zdr-li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px}.zdr-li:last-child{border:0}.zdr-li b.ok{color:var(--ok)}.zdr-li b.er{color:var(--er)}
@@ -347,17 +348,25 @@
     draw();
   }
 
-  let Qp = null;
-  function loadQ() {                              // бібліотека сканера (на iPhone немає вбудованого)
-    if (window.__Html5QrcodeLibrary__) return Promise.resolve(window.__Html5QrcodeLibrary__);
-    if (Qp) return Qp;
-    Qp = new Promise((res, rej) => {
-      const js = document.createElement('script'); js.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
-      js.onload = () => window.__Html5QrcodeLibrary__ ? res(window.__Html5QrcodeLibrary__) : rej(new Error('scanner'));
-      js.onerror = () => { Qp = null; rej(new Error('scanner')); };
-      document.head.appendChild(js);
-    });
-    return Qp;
+  // сканер: ZXing-C++ (wasm) з ../shared/vendor/zxing — той самий, що в «Зеніт-Авто.фото»; файли свої, без CDN, після першого разу працює без мережі
+  const ZX = '../shared/vendor/zxing/';
+  let Zp = null;
+  function loadZ() {
+    if (window.Scanner && window.ZXingWASM && Zp) return Zp;
+    if (Zp) return Zp;
+    const add = src => new Promise((res, rej) => { const js = document.createElement('script'); js.src = src; js.onload = res; js.onerror = () => rej(new Error('scanner')); document.head.appendChild(js); });
+    Zp = (window.ZXingWASM ? Promise.resolve() : add(ZX + 'zxing-reader.js')).then(() => window.Scanner ? null : add(ZX + 'scanner.js'))
+      .then(() => Scanner.init(ZX + 'zxing_reader.wasm')).catch(e => { Zp = null; throw e; });
+    return Zp;
+  }
+  // фото коду рідною камерою: без зменшення до 2400 — тонкі смуги довгого коду інакше зливаються
+  async function readPhoto(file) {
+    await loadZ();
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, 4032 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    return Scanner.readImageData(cx.getImageData(0, 0, cv.width, cv.height));
   }
   const scKey = id => 'zdr-sc-' + id;
   async function sendScans(id) {
@@ -390,22 +399,24 @@
     return { k, cls: 'ok', h: fmtT('scan_ok', { i: pp.scanned + 1, n: pp.total }), sub: p.client || '', good: true };
   }
   function scanPlaces(p) {
-    let qr = null, last = '', lastAt = 0, alive = true, busy = false;
-    const pg = page(t('scan'), `<div class="zdr-scan"><div id="zdr-qr"></div></div>
+    let sc = null, unHw = null, last = '', lastAt = 0, alive = true, rt = null;
+    const pg = page(t('scan'), `<div class="zdr-scan"><video playsinline muted autoplay></video><div class="zdr-vf"></div></div>
       <div class="zdr-res mu" data-res>${esc(t('cam_p2'))}</div>
-      <div class="zdr-two"><button class="btn" type="button" data-type>${esc(t('type_code'))}</button><button class="btn pri" type="button" data-done>${esc(t('done_btn'))}</button></div>`);
-    const res = pg.querySelector('[data-res]');
+      <div class="zdr-two"><button class="btn" type="button" data-torch hidden>${esc(t('torch'))}</button><button class="btn" type="button" data-zoom hidden>×2</button></div>
+      <div class="zdr-two"><button class="btn" type="button" data-shot>${esc(t('shot_code'))}</button><button class="btn" type="button" data-type>${esc(t('type_code'))}</button></div>
+      <div class="zdr-act"><button class="btn pri" type="button" data-done>${esc(t('done_btn'))}</button></div>`);
+    const res = pg.querySelector('[data-res]'), video = pg.querySelector('video');
     const show = (r) => {
       res.className = 'zdr-res ' + r.cls;
       res.innerHTML = `${esc(r.h)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}<small class="mono">…${esc(r.k.slice(-7))}</small>${r.unknown ? `<button class="btn" style="margin-top:10px;width:100%" type="button" data-ph>${esc(t('photo_lbl'))}</button>` : ''}`;
       const ph = res.querySelector('[data-ph]'); if (ph) ph.onclick = async () => {
-        busy = true; await stop();
+        stop();
         try { const lb = await shootLabels(trip.trip.id, x => { res.className = 'zdr-res mu'; res.textContent = x; });
               if (lb) { trip.places = lb.places; trip.bound = lb.bound; applyScans(); } } catch (e) { onErr(e); }
-        busy = false; last = ''; onCode(r.k); start();
+        last = ''; onCode(r.k); start();
       };
     };
-    const onCode = (raw) => {
+    function onCode(raw) {
       const r = judge(p, raw); if (!r) return;
       const now = Date.now(); if (r.k === last && now - lastAt < 2500) return; last = r.k; lastAt = now;
       if (r.good) {
@@ -415,21 +426,32 @@
       }
       try { navigator.vibrate && navigator.vibrate(r.cls === 'er' ? [400, 120, 400, 120, 400] : r.cls === 'wa' ? [200, 100, 200] : 60); } catch (e) {}
       show(r);
-    };
-    async function stop() { if (qr) { try { await qr.stop(); } catch (e) {} try { qr.clear(); } catch (e) {} qr = null; } }
+    }
+    function stop() { clearTimeout(rt); if (sc) { sc.stop(); sc = null; } }
     async function start() {
-      if (!alive || qr) return;
-      try {
-        const Q = await loadQ(); const F = Q.Html5QrcodeSupportedFormats;
-        if (!alive || !document.body.contains(pg)) return;
-        qr = new Q.Html5Qrcode('zdr-qr', { verbose: false, useBarCodeDetectorIfSupported: true,
-          formatsToSupport: [F.CODE_128, F.CODE_39, F.CODE_93, F.ITF, F.EAN_13, F.EAN_8, F.CODABAR, F.UPC_A] });
-        await qr.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.floor(w * 0.92), height: Math.max(80, Math.floor(Math.min(h * 0.5, 170))) }) }, onCode, () => {});
-      } catch (e) { qr = null; res.className = 'zdr-res wa'; res.textContent = t('cam_fail'); }
+      if (!alive || sc) return;
+      try { await loadZ(); } catch (e) { res.className = 'zdr-res wa'; res.textContent = t('net'); return; }
+      if (!alive) return;
+      sc = Scanner.create({ video, confirmReads: 2,
+        onCode: text => { onCode(text); rt = setTimeout(() => { if (alive && sc) sc.resume(); }, 900); },
+        onStatus: () => {} });
+      const caps = await sc.startCamera();
+      if (!caps) { sc = null; res.className = 'zdr-res wa'; res.textContent = t('cam_fail'); return; }
+      const tb = pg.querySelector('[data-torch]'), zb = pg.querySelector('[data-zoom]'); let on = false, z = false;
+      if (caps.torch) { tb.hidden = false; tb.onclick = () => { on = !on; sc && sc.torch(on); tb.classList.toggle('pri', on); }; }
+      if (caps.zoom) { zb.hidden = false; zb.onclick = () => { z = !z; sc && sc.zoom(z); zb.textContent = z ? '×1' : '×2'; }; }
     }
     pg.querySelector('[data-type]').onclick = () => { const v = prompt(t('type_q'), ''); if (v) { last = ''; onCode(v); } };
+    pg.querySelector('[data-shot]').onclick = async () => {
+      const f = await pickPhoto(); if (!f) return;
+      res.className = 'zdr-res mu'; res.textContent = '…';
+      try { const codes = await readPhoto(f); if (!codes.length) { res.className = 'zdr-res wa'; res.textContent = t('no_code'); return; }
+            for (const x of codes) { last = ''; onCode(x.text); } }
+      catch (e) { res.className = 'zdr-res wa'; res.textContent = t('no_code'); }
+    };
     pg.querySelector('[data-done]').onclick = () => pg.remove();
-    const watch = setInterval(() => { if (!document.body.contains(pg)) { alive = false; clearInterval(watch); stop(); drawTrip(); refreshPoint(p.pid); } }, 400);
+    loadZ().then(() => { if (alive) unHw = Scanner.listenHardware(text => { last = ''; onCode(text); }); }).catch(() => {});   // сканер ТСД
+    const watch = setInterval(() => { if (!document.body.contains(pg)) { alive = false; clearInterval(watch); stop(); if (unHw) unHw(); drawTrip(); refreshPoint(p.pid); } }, 400);
     start();
   }
 
