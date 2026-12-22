@@ -1,4 +1,4 @@
-// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0
+// Зеніт-Авто · Водій і склад у застосунку працівника · v1.0.1
 // Вкладка «Рейси» (водій) / «Талони» (комірник): велика кнопка «Сфотографувати талон» → фото в Cloudinary →
 // розпізнавання (…/zenit-crm/talon) → перевірки → рейс водію. Рейс: точки, оплата, повернення, «Доставлено», «Завершити рейс».
 // Без інтернету події рейсу й фото талону чекають у черзі й ідуть самі, коли з’явиться зв’язок. Без опитування сервера за таймером.
@@ -29,7 +29,8 @@
       not_all: 'Ще не всі точки відмічено', pending_ev: 'не відправлено', sent: 'відправлено', net: 'Немає зв’язку. Спробуйте ще раз',
       wait_upl: 'Зачекайте, фото ще завантажується', back: 'Назад', status_closed: 'завершено', status_open: 'в дорозі',
       found_dbl: 'номер прочитано двічі однаково', found_human: 'перевірено людиною', not_in_sheets: 'немає в листах',
-      cam_p: 'Покладіть талон цілком у кадр, без відблисків', crossed: 'закреслено', pickup_done: 'Повернення забрано'
+      cam_p: 'Покладіть талон цілком у кадр, без відблисків', keep_all: 'Усі номери вірні, як на фото',
+      docs_h: 'Накладних немає в листах логіста: {n}. Звірте номери з талоном — якщо всі вірні, натисніть одну кнопку.', crossed: 'закреслено', pickup_done: 'Повернення забрано'
     },
     ru: {
       trips: 'Рейсы', talons: 'Талоны', shoot: 'Сфотографировать талон', shoot_next: 'Сфотографировать следующую страницу', reshoot: 'Переснять',
@@ -51,7 +52,8 @@
       not_all: 'Ещё не все точки отмечены', pending_ev: 'не отправлено', sent: 'отправлено', net: 'Нет связи. Попробуйте ещё раз',
       wait_upl: 'Подождите, фото ещё загружается', back: 'Назад', status_closed: 'завершён', status_open: 'в пути',
       found_dbl: 'номер прочитан дважды одинаково', found_human: 'проверено человеком', not_in_sheets: 'нет в листах',
-      cam_p: 'Положите талон целиком в кадр, без бликов', crossed: 'зачёркнуто', pickup_done: 'Возврат забран'
+      cam_p: 'Положите талон целиком в кадр, без бликов', keep_all: 'Все номера верны, как на фото',
+      docs_h: 'Накладных нет в листах логиста: {n}. Сверьте номера с талоном — если все верны, нажмите одну кнопку.', crossed: 'зачёркнуто', pickup_done: 'Возврат забран'
     }
   };
   const t = k => (TX[L()] || TX.uk)[k] || TX.uk[k] || k;
@@ -190,6 +192,8 @@
     }
     if (tal.status === 'check' || tal.status === 'done') body += `<div class="zdr-kv">${chkRow('rows')}${chkRow('weight')}${chkRow('sheets')}${chkRow('sum')}${chkRow('places')}</div>`;
     if (tal.status === 'check') {
+      const nd = iss.filter(x => x.kind === 'doc').length;
+      if (nd > 1) body += `<div class="zdr-iss"><div>${esc(t('docs_h').replace('{n}', nd))}</div><button class="btn pri" type="button" data-keepall>${esc(t('keep_all'))}</button></div>`;
       body += iss.map((x, i) => {
         if (x.kind === 'doc') return `<div class="zdr-iss"><span class="zdr-tag wa">${esc((L() === 'ru' ? 'Строка ' : 'Рядок ') + x.n)}</span><b>${esc(x.client || '')}</b>
           <div class="mono">${esc(x.doc || '—')}</div><div class="zdr-mu">${esc(x.text)}${x.alt ? ' · ' + esc(x.alt) : ''}</div>
@@ -216,6 +220,7 @@
     pg.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.fix].n, what: 'fix', value: b.dataset.v }));
     pg.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => fix({ n: iss[+b.dataset.keep].n, what: 'keep' }));
     pg.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => { const v = prompt(t('enter_q'), iss[+b.dataset.enter].doc || 'ПТ00-'); if (v) fix({ n: iss[+b.dataset.enter].n, what: 'fix', value: v }); });
+    const ka = pg.querySelector('[data-keepall]'); if (ka) ka.onclick = () => fix({ what: 'keep_all' });
     const acc = pg.querySelector('[data-accept]'); if (acc) acc.onclick = () => fix({ n: 0, what: 'accept' });
     pg.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { if (confirm(t('cancel_q'))) fix({ what: 'cancel' }); });
     pg.querySelectorAll('[data-next]').forEach(b => b.onclick = () => { pg.remove(); shoot(ch.has_total === false && tal.status === 'fail' ? tal.id : null); });
